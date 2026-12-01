@@ -886,7 +886,7 @@ img.logo,.p-logo,#splash .sp-logo img{aspect-ratio:900/307;object-fit:contain}
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.49-2026';
+const APP_VERSION = '3.50-2026';
 const APP_CREDIT = 'Designed and developed by Sajid';
 /* branding comes from config.js, so the same app works for any company */
 const BR = Object.assign({ company: 'Thomson Rent A Car LLC', name: 'Thomson Rent A Car', short: 'Thomson', tagline: 'Rent A Car', service: 'Car Rental Booking Service' }, window.BRAND || {});
@@ -1111,6 +1111,12 @@ async function handleAuth(u) {
   if (!snap || !snap.exists || snap.data().active === false) {
     document.body.classList.add('no-nav');
     $('#app').innerHTML = `<div class="auth"><div class="auth-card">${brand()}<h1>Account not active</h1><p class="muted">Ask your admin to activate your account.</p><button class="btn primary block" data-act="signout">Sign out</button></div></div>`;
+    hideSplash();
+    return;
+  }
+  if (snap.data().role === 'reader') { // read-only login used by the Thomson Reporting System link, not for people
+    document.body.classList.add('no-nav');
+    $('#app').innerHTML = `<div class="auth"><div class="auth-card">${brand()}<h1>Reporting link login</h1><p class="muted">This login is only used by the Thomson Reporting System to read agreements. It cannot open the booking app.</p><button class="btn primary block" data-act="signout">Sign out</button></div></div>`;
     hideSplash();
     return;
   }
@@ -3385,7 +3391,7 @@ ACT['sp-edit'] = ({ id }) => {
 };
 function viewUsers() {
   if (!isAdmin()) return deny();
-  const RL = { admin: 'Admin', sales: 'Sales', driver: 'Driver' };
+  const RL = { admin: 'Admin', sales: 'Sales', driver: 'Driver', reader: 'Reader (Reporting link)' };
   const html = `<div class="toolbar"><button class="btn primary" data-act="user-new">Create user</button></div>
   ${S.users.map(u => `<div class="list-row"><div class="lr-top"><strong>${esc(u.name)}</strong><span class="chip ${u.active === false ? 'cancelled' : 'booked'}">${u.active === false ? 'Inactive' : RL[u.role] || u.role}</span></div>
     <div class="lr-sub">Username: ${esc(u.username)}</div>
@@ -3403,7 +3409,7 @@ ACT['user-new'] = () => {
     <label class="f">Full name<input id="u-name" placeholder="Ahmed Ali"></label>
     <label class="f">Username<input id="u-user" autocapitalize="none" autocomplete="off" placeholder="ahmed.driver"></label>
     <label class="f">Password<input id="u-pass" type="text" autocomplete="off" placeholder="At least 6 characters"></label>
-    <label class="f">Role<select id="u-role"><option value="driver">Driver: full daily access, gets delivery and pickup reminders</option><option value="sales">Sales: full daily access, gets reminders for own bookings</option><option value="admin">Admin: also own cars, deleting, users, settings and reset</option></select></label>
+    <label class="f">Role<select id="u-role"><option value="driver">Driver: full daily access, gets delivery and pickup reminders</option><option value="sales">Sales: full daily access, gets reminders for own bookings</option><option value="reader">Reader: read-only login for the Thomson Reporting System link. Cannot open the app.</option><option value="admin">Admin: also own cars, deleting, users, settings and reset</option></select></label>
     <label class="f" id="u-linkwrap"><select id="u-link"><option value="1">Also add as salesperson, with reminders</option><option value="0">Don't add as salesperson</option></select></label>
     <p class="err" id="u-err"></p>
     <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="u-save">Create user</button></div>`);
@@ -3446,7 +3452,7 @@ ACT['user-edit'] = ({ id }) => {
   const u = S.users.find(x => x.id === id); if (!u) return;
   const o = openSheet(`<h2>Edit ${esc(u.name)}</h2><p class="small muted" style="margin:4px 0 0">Username: ${esc(u.username)} (can't be changed)</p>
     <label class="f">Full name<input id="ue-name" value="${esc(u.name)}"></label>
-    ${u.id !== S.me.id ? `<label class="f">Role<select id="ue-role">${[['admin', 'Admin'], ['sales', 'Sales'], ['driver', 'Driver']].map(([k, l]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
+    ${u.id !== S.me.id ? `<label class="f">Role<select id="ue-role">${[['admin', 'Admin'], ['sales', 'Sales'], ['driver', 'Driver'], ['reader', 'Reader (Reporting link)']].map(([k, l]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
     <label class="f">WhatsApp numbers for the available cars message<textarea id="ue-nums" rows="3" placeholder="+971505226338&#10;+971562909072">${esc(splitNums(u.waNumbers).join('\n'))}</textarea></label>
     <p class="small muted" style="margin:4px 0 0">One per line. For drivers you can put the company numbers here. Leave empty to use the company numbers from Settings.</p>
     <p class="err" id="ue-err"></p><div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="ue-save">Save</button></div>`);
