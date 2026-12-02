@@ -1111,7 +1111,7 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 
 .q-vat{min-height:40px;padding:4px 6px;border:1px solid var(--line-2);border-radius:8px;font-size:12.5px;background:#fff;color:var(--ink)}
 .q-price{gap:6px}
-@media (max-width:560px){.q-list .q-row{flex-wrap:wrap;row-gap:8px}.q-list .q-row .q-car{flex:1 1 calc(100% - 34px)}.q-list .q-row .q-price{width:100%;padding-left:30px;justify-content:flex-end}.q-list .q-row .q-price .q-amt{flex:1;max-width:160px}.q-extra .q-row .q-price{padding-left:0}}
+@media (max-width:560px){.q-list .q-row{flex-wrap:wrap;row-gap:8px}.q-list .q-row .q-car{flex:1 1 calc(100% - 44px);min-width:0}.q-list .q-row .q-price{width:100%;padding-left:30px;justify-content:flex-end}.q-list .q-row .q-price .q-amt{flex:1;max-width:160px}.q-extra .q-row .q-price{padding-left:0}}
 
 .sh-prices{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .shp-row{display:grid;grid-template-columns:1fr 96px auto;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:#fff}
@@ -1119,6 +1119,13 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .shp-amt{min-height:40px;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;font-size:15px;text-align:right;width:100%}
 
 .av-row .av-main{display:flex;align-items:center;gap:6px}.av-row .av-go{margin-left:auto;color:#9AA8B8;font-size:20px;line-height:1}
+.q-bar{position:fixed;left:0;right:0;bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;padding:0 12px;pointer-events:none}
+.q-bar-in{pointer-events:auto;max-width:760px;margin:0 auto;display:flex;align-items:center;gap:8px;background:#16324F;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px rgba(12,28,51,.28)}
+.q-bar-n{flex:1;font-size:14px}.q-bar-n b{font-size:18px;color:#F3D58A}
+.q-bar .btn{min-height:40px}.q-bar .btn:not(.wa){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+@media (max-width:420px){.q-bar .btn.wa{padding:8px 10px;font-size:13.5px}.q-bar-n{font-size:12.5px}}
+body:has(.q-bar) main.main{padding-bottom:150px}
+
 :root{color-scheme:only light}
 .chip.broker{background:#FBF3DF;color:#7A5A12;border:1px solid #EAD9AE}
 </style>
@@ -1151,7 +1158,7 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.69-2026';
+const APP_VERSION = '3.70-2026';
 const APP_CREDIT = 'Designed and developed by Sajid';
 /* branding comes from config.js, so the same app works for any company */
 const BR = Object.assign({ company: 'Thomson Rent A Car LLC', name: 'Thomson Rent A Car', short: 'Thomson', tagline: 'Rent A Car', service: 'Car Rental Booking Service' }, window.BRAND || {});
@@ -5429,7 +5436,9 @@ function viewQuoteNew() {
   <section class="card"><label class="f" style="margin-top:0">Note for the client (optional)<input id="q-note" value="${esc(d.note)}" placeholder="Free delivery in Dubai. Deposit AED 3,000."></label>
     <label class="cat-rent" style="margin:10px 0 0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="q-ph" ${d.photos ? 'checked' : ''}> Add car photos to the PDF (where saved)</label>
     <p class="err" id="q-err"></p>
-    <div class="btnrow"><button class="btn primary" data-act="qsave" data-how="wa">Save and send on WhatsApp</button><button class="btn" data-act="qsave" data-how="pdf">Save and make PDF</button><a class="btn" href="#/quotes">Saved quotes</a></div></section>`;
+    <div class="btnrow"><a class="btn" href="#/quotes">Saved quotes</a></div></section>
+  <div class="q-bar" role="region" aria-label="Send quote"><div class="q-bar-in"><span class="q-bar-n"><b class="num q-n2">${n + d.extra.length}</b> car${n + d.extra.length === 1 ? '' : 's'} selected</span>
+    <button class="btn" data-act="qsave" data-how="pdf">PDF</button><button class="btn wa" data-act="qsave" data-how="wa">Save and send on WhatsApp</button></div></div>`;
   const mount = () => {
     const sync = re => { d.client = $('#q-client').value; d.phone = $('#q-phone').value; d.from = `${$('#q-date').value}T${$('#q-time').value || '10:00'}`; d.rateType = $('#q-rt').value;
       const len = Math.max(1, parseInt($('#q-len').value, 10) || 1); if (re && d.rateType !== (per)) { } else if (d.rateType === 'day') d.days = len; else d.months = len;
@@ -5440,8 +5449,8 @@ function viewQuoteNew() {
     $$('.q-vat-c').forEach(x => x.addEventListener('change', () => { d.vat[x.dataset.id] = x.value; }));
     $$('.q-vat-x').forEach(x => x.addEventListener('change', () => { const r = d.extra[+x.dataset.i]; if (r) r.vat = x.value; }));
     $$('.q-vat').forEach(x => x.addEventListener('click', e => e.stopPropagation()));
-    $$('.q-pick').forEach(cb => cb.addEventListener('change', () => { const id = cb.dataset.id, amt = $(`.q-amt[data-id="${id}"]`); if (cb.checked) d.pick[id] = amt.value; else delete d.pick[id]; sync(false); cb.closest('.q-row').classList.toggle('on', cb.checked); const ch = $('.q-n'), k = Object.keys(d.pick).length; if (ch) { ch.textContent = k + ' selected'; ch.className = 'chip q-n ' + (k ? 'done' : 'cancelled'); } }));
-    $$('.q-amt:not(.q-x-amt)').forEach(a => a.addEventListener('input', () => { const id = a.dataset.id; if (a.value && !(id in d.pick)) { d.pick[id] = a.value; const cb = $(`.q-pick[data-id="${id}"]`); cb.checked = true; cb.closest('.q-row').classList.add('on'); } else if (id in d.pick) d.pick[id] = a.value; const ch = $('.q-n'), k = Object.keys(d.pick).length; if (ch) { ch.textContent = k + ' selected'; ch.className = 'chip q-n ' + (k ? 'done' : 'cancelled'); } }));
+    $$('.q-pick').forEach(cb => cb.addEventListener('change', () => { const id = cb.dataset.id, amt = $(`.q-amt[data-id="${id}"]`); if (cb.checked) d.pick[id] = amt.value; else delete d.pick[id]; sync(false); cb.closest('.q-row').classList.toggle('on', cb.checked); const ch = $('.q-n'), k = Object.keys(d.pick).length; if (ch) { ch.textContent = k + ' selected'; ch.className = 'chip q-n ' + (k ? 'done' : 'cancelled'); } const b2 = $('.q-bar-n'), t2 = k + d.extra.length; if (b2) b2.innerHTML = `<b class="num q-n2">${t2}</b> car${t2 === 1 ? '' : 's'} selected`; }));
+    $$('.q-amt:not(.q-x-amt)').forEach(a => a.addEventListener('input', () => { const id = a.dataset.id; if (a.value && !(id in d.pick)) { d.pick[id] = a.value; const cb = $(`.q-pick[data-id="${id}"]`); cb.checked = true; cb.closest('.q-row').classList.add('on'); } else if (id in d.pick) d.pick[id] = a.value; const ch = $('.q-n'), k = Object.keys(d.pick).length; if (ch) { ch.textContent = k + ' selected'; ch.className = 'chip q-n ' + (k ? 'done' : 'cancelled'); } const b2 = $('.q-bar-n'), t2 = k + d.extra.length; if (b2) b2.innerHTML = `<b class="num q-n2">${t2}</b> car${t2 === 1 ? '' : 's'} selected`; }));
     let t; $('#q-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { sync(false); d.q = e.target.value; render(); const i = $('#q-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); });
     $$('.q-x-name,.q-x-col,.q-x-amt').forEach(x => x.addEventListener('input', () => { const r = d.extra[+x.dataset.i]; if (!r) return; if (x.classList.contains('q-x-name')) r.name = x.value; else if (x.classList.contains('q-x-col')) r.color = x.value; else r.price = x.value; }));
   };
@@ -5455,7 +5464,7 @@ ACT.qsave = async ({ how }, el) => {
   const to0 = qEnd(d);
   const items = Object.entries(d.pick).map(([id, price]) => { const c = S.cars.find(x => x.id === id); return c ? { carId: id, name: carTitle(c), plate: c.plate, color: c.color || '', category: c.category || '', sub: isSub(c), supplier: c.supplier || '', price: r2(parseFloat(price) || 0), vat: d.vat[id] || d.vatMode, busy: qFree(id, d.from, to0) ? '' : qBusy(id, d.from, to0) } : null; }).filter(Boolean)
     .concat(d.extra.filter(x => x.name.trim() || x.price).map(x => ({ carId: '', manual: true, name: x.name.trim(), plate: '', color: x.color.trim(), category: 'External (sub-lease)', sub: true, supplier: '', price: r2(parseFloat(x.price) || 0), vat: x.vat || d.vatMode })));
-  const err = t => { $('#q-err').textContent = t; };
+  const err = t => { $('#q-err').textContent = t; toast(t); };
   if (!items.length) return err('Tick at least one car.');
   if (items.some(i => i.manual && !i.name)) return err('Type the car name for every car not in the list.');
   if (items.some(i => !i.price)) return err('Type the price for every ticked car.');
