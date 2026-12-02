@@ -959,6 +959,43 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .br-rate strong{color:#16324F}
 .br-foot{margin-top:12px;text-align:center;color:#7A6A4A;font-size:10.5px;border-top:2px solid #C9A048;padding-top:6px}
 
+/* ---- 3.58 professional Settings screen ---- */
+.st-wrap{max-width:1120px;margin:0 auto;padding-bottom:8px}
+.st-profile{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#16324F,#24476B);color:#fff;border-radius:16px;padding:16px 18px;margin:4px 0 18px;box-shadow:0 6px 20px rgba(22,50,79,.18);flex-wrap:wrap}
+.st-av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;letter-spacing:.04em;color:#3B2A06;background:linear-gradient(135deg,#FFF1C2,#E2B84E 55%,#B8913A);box-shadow:0 0 0 3px rgba(255,255,255,.18);flex:none}
+.st-who{flex:1;min-width:160px;display:flex;flex-direction:column;gap:4px}
+.st-who strong{font-size:18px}
+.st-who>span{font-size:13px;opacity:.85;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.st-role{background:rgba(226,184,78,.22);color:#FFE2A0;border:1px solid rgba(226,184,78,.45);border-radius:999px;padding:1px 9px;font-weight:700;font-size:12px;opacity:1}
+.st-pacts{display:flex;gap:8px}
+.st-profile .btn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}
+.st-profile .btn:hover{background:rgba(255,255,255,.18)}
+.st-profile .btn svg,.st-about .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-3px;margin-right:4px}
+.st-grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media (min-width:900px){.st-grid{grid-template-columns:1fr 1fr}}
+.st-sec{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.st-sec h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:13px 16px 9px;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8A6A26}
+.st-tag{font-size:10.5px;letter-spacing:.06em;background:#16324F;color:#fff;border-radius:999px;padding:2px 8px}
+.st-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;text-align:left;cursor:pointer;font:inherit;transition:background .15s}
+.st-item:hover{background:#F7F9FC}
+.st-item:focus-visible{outline:2px solid #C9A048;outline-offset:-2px}
+.st-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:#F7EFDC;color:#8A6A26}
+.st-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.st-t strong{font-size:15px;font-weight:600}
+.st-t small{font-size:12.5px;color:var(--muted);line-height:1.35}
+.st-badge{flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:#EEF2F6;color:#3D4F63;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.st-badge.warn{background:#FFF1DC;color:#9A5B00}
+.st-badge.ok{background:#E5F4EA;color:#1B6B3A}
+.st-badge.gold{background:#FBF3DF;color:#7A5A12;border:1px solid #EAD9AE}
+.st-chev{color:#9AA8B8;font-size:22px;line-height:1;flex:none}
+.st-about{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;flex-wrap:wrap}
+.st-about .st-logo{height:34px;width:auto;aspect-ratio:1000/278}
+.st-about>div{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}
+.st-about>div strong{font-size:14px}
+.st-about>div span{font-size:12.5px;color:var(--muted)}
+@media (max-width:520px){.st-badge{max-width:36%}.st-t small{display:none}.st-profile{padding:14px}.st-pacts{width:100%}.st-pacts .btn{flex:1;justify-content:center}}
+
 :root{color-scheme:only light}
 .chip.broker{background:#FBF3DF;color:#7A5A12;border:1px solid #EAD9AE}
 </style>
@@ -991,7 +1028,7 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.56-2026';
+const APP_VERSION = '3.58-2026';
 const APP_CREDIT = 'Designed and developed by Sajid';
 /* branding comes from config.js, so the same app works for any company */
 const BR = Object.assign({ company: 'Thomson Rent A Car LLC', name: 'Thomson Rent A Car', short: 'Thomson', tagline: 'Rent A Car', service: 'Car Rental Booking Service' }, window.BRAND || {});
@@ -1354,8 +1391,24 @@ const SND_MAX = 800 * 1024;
 let sndEl = null;
 function welcomeAudio() { if (!sndEl) { sndEl = new Audio(); sndEl.preload = 'auto'; } let src = ''; try { src = localStorage.getItem('tb-sound') || ''; } catch (e) { } if (src && sndEl.src !== src) sndEl.src = src; return src ? sndEl : null; }
 const sndMode = () => { let m = ''; try { m = localStorage.getItem('tb-sound-mode') || ''; } catch (e) { } return (S.settings && S.settings.soundOn) || m || 'login'; };
-function playWelcome() { const a = welcomeAudio(); if (!a) return; try { a.currentTime = 0; a.volume = Math.max(0, Math.min(1, ((S.settings && S.settings.soundVol) ?? 80) / 100)); const p = a.play(); if (p) p.catch(() => { }); } catch (e) { } }
-function primeWelcome() { const a = welcomeAudio(); if (!a) return; try { a.muted = true; const p = a.play(); if (p) p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); } catch (e) { } }
+/* built-in welcome chime (used until the admin uploads a sound): three soft bell notes */
+function playChime() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const ac = playChime.ac || (playChime.ac = new C()); if (ac.state === 'suspended') ac.resume();
+    const vol = Math.max(0, Math.min(1, ((S.settings && S.settings.soundVol) ?? 80) / 100)) * 0.35, t0 = ac.currentTime + 0.05;
+    [[659.25, 0], [830.61, 0.18], [987.77, 0.36], [1318.5, 0.54]].forEach(([f, d], i) => {
+      [1, 2.01, 3.02].forEach((h, k) => {
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f * h;
+        const a = vol * [1, .35, .12][k] * (i === 3 ? 1.1 : 1), st = t0 + d, len = i === 3 ? 2.2 : 1.3;
+        g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(a, st + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, st + len);
+        o.connect(g); g.connect(ac.destination); o.start(st); o.stop(st + len + 0.05);
+      });
+    });
+  } catch (e) { }
+}
+function playWelcome() { const a = welcomeAudio(); if (!a) { if (sndMode() !== 'off' || playWelcome.force) playChime(); return; } try { a.currentTime = 0; a.volume = Math.max(0, Math.min(1, ((S.settings && S.settings.soundVol) ?? 80) / 100)); const p = a.play(); if (p) p.catch(() => { }); } catch (e) { } }
+function primeWelcome() { try { const C = window.AudioContext || window.webkitAudioContext; if (C) { const ac = playChime.ac || (playChime.ac = new C()); if (ac.state === 'suspended') ac.resume(); } } catch (e) { } const a = welcomeAudio(); if (!a) return; try { a.muted = true; const p = a.play(); if (p) p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); } catch (e) { } }
 async function syncSound() {   // after sign-in: keep this device's copy of the sound up to date
   const st = S.settings || {}, mode = st.soundOn || 'login';
   try { localStorage.setItem('tb-sound-mode', mode); } catch (e) { }
@@ -1628,7 +1681,7 @@ function render() {
     home: viewHome, bookings: viewBookings, new: () => viewForm(null), edit: () => viewForm(id), booking: () => viewDetail(id),
     settle: () => viewSettle(id), onrent: viewOnRent, more: viewMore, cars: viewCars, sales: viewSales, users: viewUsers,
     settings: viewSettings, account: viewAccount, calendar: viewCalendar, sublease: viewSublease,
-    client: () => viewClient(id), agreements: viewAgreements, expiry: viewExpiry, car: () => viewCarHistory(id), events: viewEvents, import: viewImport, categories: viewCategories, garage: viewGarage, nrm: viewNrm, reset: viewReset
+    client: () => viewClient(id), agreements: viewAgreements, expiry: viewExpiry, car: () => viewCarHistory(id), events: viewEvents, photos: viewPhotoCars, import: viewImport, categories: viewCategories, garage: viewGarage, nrm: viewNrm, reset: viewReset
   };
   if (r !== 'cars') S.carSel = null;
   if (!['booking', 'edit', 'settle'].includes(r) && S.detailId) { S.detailUnsub.forEach(f => f()); S.detailUnsub = []; S.detailId = null; }
@@ -1642,7 +1695,7 @@ function render() {
 function navBar(r) {
   const items = [['home', 'Dashboard', 'home'], ['bookings', 'Bookings', 'list'], ['quick', 'New', 'plus'], ['agreements', 'Agreements', 'agr'], ['more', 'Settings', 'gear']];
   const cb = S.detailId && getB(S.detailId);
-  const map = { calendar: 'more', expiry: 'more', booking: cb && kindOf(cb) === 'agreements' ? 'agreements' : 'bookings', edit: 'bookings', settle: 'bookings', client: 'bookings', new: 'quick', car: 'more', cars: 'more', sublease: 'more', import: 'more', categories: 'more', garage: 'more', nrm: 'more', reset: 'more', sales: 'more', users: 'more', settings: 'more', account: 'more', onrent: 'more', events: 'more' };
+  const map = { calendar: 'more', expiry: 'more', booking: cb && kindOf(cb) === 'agreements' ? 'agreements' : 'bookings', edit: 'bookings', settle: 'bookings', client: 'bookings', new: 'quick', car: 'more', cars: 'more', sublease: 'more', import: 'more', categories: 'more', garage: 'more', nrm: 'more', reset: 'more', sales: 'more', users: 'more', settings: 'more', account: 'more', onrent: 'more', events: 'more', photos: 'more' };
   const cur = map[r] || r;
   return `<nav class="nav" aria-label="Main">${items.map(([k, label, ic]) => k === 'quick'
     ? `<a href="#" role="button" data-act="quick" class="add ${cur === k ? 'on' : ''}" aria-label="New: quick actions"><span class="plus">${ico(ic)}</span>${label}</a>`
@@ -3285,7 +3338,8 @@ async function loadPhotos(carId) {
 }
 function photosCard(c) {
   const list = S.photos.get(c.id);
-  if (!list) { loadPhotos(c.id).then(() => { if (S.route === 'car') render(); }).catch(e => { S.photos.set(c.id, []); console.warn(e); }); }
+  if (!list && !S.photoErr) { loadPhotos(c.id).then(() => { if (S.route === 'car') render(); }).catch(e => { S.photoErr = /permission/i.test((e && (e.code || e.message)) || '') ? 'rules' : 'other'; console.warn(e); if (S.route === 'car') render(); }); }
+  if (!list && S.photoErr) { const m = S.photoErr === 'rules' ? 'Photos are blocked by the database rules. The admin needs to publish the new Firestore rules (version 3.56 or later) in Firebase, then reopen the app.' : 'Photos could not load. Check the internet connection and reopen this page.'; S.photoErr = null; return `<section class="card"><h2 style="margin:0">Photos</h2><p class="warn" style="margin:8px 0 0">${m}</p></section>`; }
   const ph = list || [];
   return `<section class="card"><div class="t-top" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Photos${ph.length ? ` (${ph.length})` : ''}</h2>
       ${ph.length ? `<button class="btn primary sm" data-act="br-open" data-id="${c.id}">Share PDF</button>` : ''}</div>
@@ -3356,6 +3410,17 @@ ACT['br-make'] = async ({ id }) => {
   await doPrint(html, false, `${title} ${p.year || ''}`.trim(), true);
 };
 
+/* list of cars to add photos and share brochures */
+function viewPhotoCars() {
+  if (!isStaff()) return deny();
+  const cars = S.cars.filter(c => c.active !== false && !c.sold).sort((a, b) => (isSub(a) - isSub(b)) || categoryRank(a.category) - categoryRank(b.category) || String(a.name).localeCompare(String(b.name)));
+  let last = null;
+  const html = `<p class="small muted" style="margin:4px 0 12px">Tap a car to add photos (up to 6) and make a PDF brochure to send to a client on WhatsApp.${canPhoto() ? '' : ' Only admin and sales can add photos.'}</p>
+    <div class="card" style="padding:4px 14px">${cars.length ? cars.map(c => { const p = carParts(c), h = last !== (isSub(c) ? 'Ext' : c.category) ? `<div class="cat-h" style="margin:12px 0 4px">${esc(isSub(c) ? 'External cars (sub-lease)' : c.category || 'Other')}</div>` : ''; last = isSub(c) ? 'Ext' : c.category;
+      return `${h}<a class="ev-row" href="#/car/${c.id}" style="color:inherit;text-decoration:none"><div><strong>${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</strong> <span class="plate">${esc(c.plate)}</span><div class="small muted">${esc([c.color, isSub(c) ? c.supplier : ''].filter(Boolean).join(', '))}</div></div><span class="btn sm">Photos ›</span></a>`; }).join('') : '<div class="empty"><h3>No cars yet</h3></div>'}</div>`;
+  return { title: 'Car photos and brochures', back: '#/more', html };
+}
+
 /* ========================================================= car calendar */
 async function loadCal(start, end) {
   const s = await db.collection('bookings').where('deliveryDate', '>=', addDays(start, -60)).where('deliveryDate', '<', end).get();
@@ -3424,30 +3489,76 @@ function viewOnRent() {
   return { title: 'Open agreements', html, mount: () => { $('#fr-date').addEventListener('change', e => { S.freeDate = e.target.value; render(); }); } };
 }
 /* ========================================================= more / admin */
+/* ========================================================= Settings: grouped, with icons, descriptions and live status */
+const ST_IC = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+  car: '<path d="M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-11v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h18"/><circle cx="7.5" cy="15.5" r="1"/><circle cx="16.5" cy="15.5" r="1"/>',
+  ext: '<path d="M3 13l2-5.5A2 2 0 0 1 6.9 6h6.6"/><path d="M3 13h12v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M16 4h5v5M21 4l-6 6"/>',
+  tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  cam: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  doc: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>',
+  wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.3-.6-.6-2.3z"/>',
+  badge: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c.8-1.8 2.2-2.6 4-2.6s3.2.8 4 2.6"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.8 6.5-5.8s6.5 2.2 6.5 5.8"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.4c2.2.6 3.5 2.6 3.5 5.6"/>',
+  star: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  build: '<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M2 21h20"/><path d="M8 8h3M8 12h3M8 16h3"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  db: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
+  ref: '<path d="M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4"/>'
+};
+const stIco = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ST_IC[n] || ''}</svg>`;
 function viewMore() {
-  const a = isAdmin();
-  const html = `<div class="menu">
-    <a href="#/account">My account<span class="muted small">${esc(S.me.username || '')}</span></a>
-    <a href="#/sublease">External cars (sub-lease)<span class="muted small">${S.cars.filter(c => isSub(c) && c.active !== false).length} active</span></a>
-    <a href="#/calendar">Car calendar<span></span></a>
-    <a href="#/expiry">Registration and insurance<span class="muted small">${expiryItems().length ? expiryItems().length + ' due' : ''}</span></a>
-    <a href="#/garage">Garage<span class="muted small">${moveCount('garage') ? moveCount('garage') + ' in garage' : ''}</span></a>
-    <a href="#/nrm">NRM, staff use<span class="muted small">${moveCount('nrm') ? moveCount('nrm') + ' out' : ''}</span></a>
-    <a href="#/agreements">Agreements<span class="muted small">cars delivered to clients</span></a>
-    <a href="#/onrent">Cars with clients, free cars on a date<span></span></a>
+  const a = isAdmin(), me = S.users.find(u => u.id === S.me.id) || S.me;
+  const own = S.cars.filter(c => !isSub(c) && !c.sold && c.active !== false).length, ext = S.cars.filter(c => isSub(c) && c.active !== false).length;
+  const due = expiryItems().length, gar = moveCount('garage'), nrm = moveCount('nrm'), ev = activeEvent(evList(), todayStr());
+  const initials = String(me.name || me.username || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  const roleName = { admin: 'Administrator', sales: 'Sales', driver: 'Driver' }[role()] || role();
+  const badge = (t, k) => t === '' || t == null ? '' : `<span class="st-badge ${k || ''}">${esc(String(t))}</span>`;
+  const item = (href, ic, title, desc, b, act) => `<${act ? `button type="button" data-act="${act}"` : `a href="${href}"`} class="st-item"><span class="st-ic">${stIco(ic)}</span><span class="st-t"><strong>${esc(title)}</strong><small>${esc(desc)}</small></span>${b || ''}<span class="st-chev" aria-hidden="true">›</span></${act ? 'button' : 'a'}>`;
+  const sec = (title, items, tag) => `<section class="st-sec"><h3>${esc(title)}${tag ? `<span class="st-tag">${esc(tag)}</span>` : ''}</h3>${items.filter(Boolean).join('')}</section>`;
+  const html = `<div class="st-wrap">
+  <section class="st-profile">
+    <div class="st-av" aria-hidden="true">${esc(initials)}</div>
+    <div class="st-who"><strong>${esc(me.name || '')}</strong><span><span class="st-role">${esc(roleName)}</span> @${esc(me.username || S.me.username || '')}</span></div>
+    <div class="st-pacts"><a class="btn sm" href="#/account">My account</a><button class="btn sm" data-act="signout">${stIco('out')} Sign out</button></div>
+  </section>
+  <div class="st-grid">
+    ${sec('Fleet', [
+      a && item('#/cars', 'car', 'Own cars and plates', 'Add, edit, sell or deactivate company cars', badge(own + ' in fleet')),
+      item('#/sublease', 'ext', 'External cars (sub-lease)', 'Cars rented from other companies', badge(ext + ' active')),
+      a && item('#/categories', 'tag', 'Car types', 'Luxury, Economy, Small… and their order', badge(catList().length)),
+      item('#/photos', 'cam', 'Car photos and brochures', 'Photos and PDF brochures for WhatsApp', badge('Share PDF', 'gold')),
+      item('#/expiry', 'shield', 'Registration and insurance', 'Expiry dates, reminders and renewals', due ? badge(due + ' due', 'warn') : badge('Up to date', 'ok'))
+    ])}
+    ${sec('Operations', [
+      item('#/calendar', 'cal', 'Car calendar', 'Two-week view of every car', ''),
+      item('#/agreements', 'doc', 'Agreements', 'Cars delivered to clients', ''),
+      item('#/onrent', 'key', 'Cars with clients', 'Who has which car, and free cars on a date', ''),
+      item('#/garage', 'wrench', 'Garage', 'Repairs, service and oil changes', gar ? badge(gar + ' in garage', 'warn') : ''),
+      item('#/nrm', 'badge', 'NRM, staff use', 'Cars used by staff, no revenue', nrm ? badge(nrm + ' out', 'warn') : '')
+    ])}
+    ${a ? sec('Team and company', [
+      item('#/users', 'users', 'Users and roles', 'Logins for admin, sales and drivers', badge(S.users.length)),
+      item('#/sales', 'star', 'Salespeople', 'Names used on bookings and reports', badge(S.sales.length)),
+      item('#/settings', 'build', 'Company and VAT settings', 'Company details, VAT, CC charges, PINs, WhatsApp numbers', badge('VAT ' + (S.settings.vatRate ?? 5) + '%')),
+      item('#/events', 'spark', 'Events, greetings and sound', 'National Day, New Year, Eid and the welcome sound', ev ? badge('Now: ' + ev.name, 'ok') : badge(evList().length + ' events'))
+    ], 'Admin') : ''}
+    ${a ? sec('Data', [
+      item('#/import', 'upload', 'Import open agreements', 'Bring in agreements from the Excel report', badge('Excel')),
+      item('#/reset', 'db', 'Backup and reset', 'Download a full backup or erase test data', '')
+    ], 'Admin') : ''}
   </div>
-  ${a ? `<h2 class="cat-h">Admin settings</h2><div class="menu">
-    <a href="#/cars">Own cars and plates<span class="muted small">${S.cars.filter(c => !isSub(c) && !c.sold && c.active !== false).length} in fleet</span></a>
-    <a href="#/categories">Car types (categories)<span class="muted small">${catList().length}</span></a>
-    <a href="#/events">Events, greetings and welcome sound<span class="muted small">${(e => e ? 'Now: ' + esc(e.name) : evList().length + ' events')(activeEvent(evList(), todayStr()))}</span></a>
-    <a href="#/users">Users and roles<span class="muted small">${S.users.length}</span></a>
-    <a href="#/sales">Salespeople<span class="muted small">${S.sales.length}</span></a>
-    <a href="#/settings">Company and VAT settings<span></span></a>
-    <a href="#/import">Import open agreements<span class="muted small">From Excel</span></a>
-  </div>` : ''}
-  <div class="menu"><button data-act="signout">Sign out<span></span></button></div>
-  <div class="credit"><strong>${esc(BR.short)} ${esc(BR.service)}</strong><span>Version ${APP_VERSION}</span><span>${APP_CREDIT}</span><button class="linkbtn" data-act="checkver">Check for updates</button></div>`;
-  return { title: 'Settings', html };
+  <section class="st-about">
+    <img src="${esc(LOGO_URL || '')}" alt="" class="st-logo" ${LOGO_URL ? '' : 'hidden'}>
+    <div><strong>${esc(BR.short)} ${esc(BR.service)}</strong><span>Version ${esc(APP_VERSION)} · ${APP_CREDIT}</span></div>
+    <button class="btn sm" data-act="checkver">${stIco('ref')} Check for updates</button>
+  </section></div>`;
+  return { title: 'Settings', html, wide: true };
 }
 const CAT_COLORS = ['#1F6FD1', '#C47A12', '#2B8A57', '#7B4BC4', '#C8372D', '#0F8A8A', '#5A6A7B'];
 const catColor = c => { const cats = [...new Set(S.cars.map(x => x.category || 'Other'))].sort(); return CAT_COLORS[Math.max(0, cats.indexOf(c || 'Other')) % CAT_COLORS.length]; };
@@ -4362,8 +4473,8 @@ function viewEvents() {
       <div class="ev-acts"><button class="btn sm" data-act="ev-preview" data-i="${i}">Preview</button><button class="btn sm" data-act="ev-edit" data-i="${i}">Edit</button><button class="btn sm danger" data-act="ev-del" data-i="${i}" aria-label="Delete ${esc(e.name)}">✕</button></div></div>`).join('') : '<div class="empty"><h3>No events</h3><p>Add National Day, New Year or Eid below.</p></div>'}</div>
   <div class="btnrow"><button class="btn primary" data-act="ev-edit" data-i="new">Add event</button></div>
   <h2 class="cat-h">Welcome sound</h2>
-  <div class="card"><p class="small muted" style="margin:0 0 10px">A short sound (MP3 or M4A, up to 800 KB, about 10 seconds) that plays when someone signs in. Phones and browsers only allow sound after the user has tapped something, so <strong>Every time the app opens</strong> works only where the browser allows it; otherwise it stays quiet.</p>
-    <div class="snd-box">${st.soundAt ? `<span><strong>${esc(st.soundName || 'Welcome sound')}</strong> <span class="muted small">${esc(fmtDT(st.soundAt))}</span></span><button class="btn sm" data-act="snd-play">Play</button><button class="btn sm danger" data-act="snd-del">Remove</button>` : '<span class="muted">No sound uploaded yet.</span>'}
+  <div class="card"><p class="small muted" style="margin:0 0 10px">A short sound that plays when someone signs in. A built-in chime is used until you upload your own (MP3 or M4A, up to 800 KB, about 10 seconds). Phones and browsers only allow sound after the user has tapped something, so <strong>Every time the app opens</strong> works only where the browser allows it; otherwise it stays quiet.</p>
+    <div class="snd-box">${st.soundAt ? `<span><strong>${esc(st.soundName || 'Welcome sound')}</strong> <span class="muted small">${esc(fmtDT(st.soundAt))}</span></span><button class="btn sm" data-act="snd-play">Play</button><button class="btn sm danger" data-act="snd-del">Remove</button>` : '<span><strong>Built-in chime</strong> <span class="muted small">(until you upload your own)</span></span><button class="btn sm" data-act="snd-play">Play</button>'}
       <label class="btn sm primary" style="cursor:pointer">${st.soundAt ? 'Replace sound' : 'Upload sound'}<input type="file" id="snd-file" accept="audio/*" hidden></label></div>
     <div class="grid2"><label class="f">Play the sound<select id="snd-mode"><option value="login" ${(st.soundOn || 'login') === 'login' ? 'selected' : ''}>When someone signs in</option><option value="open" ${st.soundOn === 'open' ? 'selected' : ''}>Every time the app opens</option><option value="off" ${st.soundOn === 'off' ? 'selected' : ''}>Off</option></select></label>
     <label class="f">Volume<select id="snd-vol">${[30, 50, 70, 80, 100].map(v => `<option value="${v}" ${(st.soundVol ?? 80) === v ? 'selected' : ''}>${v}%</option>`).join('')}</select></label></div>
@@ -4423,7 +4534,7 @@ async function uploadSound(file) {
   try { localStorage.setItem('tb-sound', data); localStorage.setItem('tb-sound-at', at); } catch (e) { }
   toast('Welcome sound saved.'); playWelcome();
 }
-ACT['snd-play'] = () => playWelcome();
+ACT['snd-play'] = () => { playWelcome.force = true; playWelcome(); playWelcome.force = false; };
 ACT['snd-del'] = async () => {
   if (!(await ask({ title: 'Remove the welcome sound?', ok: 'Remove', danger: true }))) return;
   await db.doc('meta/sound').delete().catch(() => { });
