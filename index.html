@@ -1126,6 +1126,16 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 @media (max-width:420px){.q-bar .btn.wa{padding:8px 10px;font-size:13.5px}.q-bar-n{font-size:12.5px}}
 body:has(.q-bar) main.main{padding-bottom:150px}
 
+.qm{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(12,28,51,.05)}
+.qm-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.qm-h>div{display:flex;flex-direction:column;gap:2px;min-width:0}.qm-h strong{font-size:16px}.qm-h span:not(.chip){font-size:12.5px;color:var(--muted)}
+.qm-dates{font-size:13px;color:#1E4F8F;margin:6px 0 4px;font-weight:600}
+.qm-list{list-style:none;margin:6px 0 0;padding:8px 10px;background:#F6F8FB;border-radius:10px;display:flex;flex-direction:column;gap:6px}
+.qm-list li{display:flex;align-items:baseline;gap:6px;font-size:14px}.qm-list li span{flex:1;min-width:0}.qm-list li small{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.qm-list li em{font-style:normal;font-size:11px;background:#EFE6FB;color:#6B3FA0;border-radius:999px;padding:1px 6px}
+.qm-list li.bk{background:#E5F4EA;border-radius:6px;padding:2px 6px;margin:0 -6px}.qm-list li.bk span{font-weight:700;color:#1B6B3A}.qm-list li.bk span::after{content:" ✓ booked";font-size:11.5px}
+.qm-f{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;justify-content:flex-end}
+
 :root{color-scheme:only light}
 .chip.broker{background:#FBF3DF;color:#7A5A12;border:1px solid #EAD9AE}
 </style>
@@ -1158,7 +1168,7 @@ body:has(.q-bar) main.main{padding-bottom:150px}
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.70-2026';
+const APP_VERSION = '3.71-2026';
 const APP_CREDIT = 'Designed and developed by Sajid';
 /* branding comes from config.js, so the same app works for any company */
 const BR = Object.assign({ company: 'Thomson Rent A Car LLC', name: 'Thomson Rent A Car', short: 'Thomson', tagline: 'Rent A Car', service: 'Car Rental Booking Service' }, window.BRAND || {});
@@ -5416,7 +5426,7 @@ function viewQuoteNew() {
     return `${head}<label class="q-row ${on ? 'on' : ''} ${hint ? 'busy' : ''}"><input type="checkbox" class="q-pick" data-id="${c.id}" ${on ? 'checked' : ''}><span class="q-car"><strong>${esc(carTitle(c))}</strong><small><span class="plate">${esc(c.plate)}</span> ${esc([c.color, isSub(c) ? c.supplier : ''].filter(Boolean).join(', '))}</small>${hint ? `<em class="q-hint">⚠ ${esc(hint)}. Hire a sub-lease if the client chooses it.</em>` : ''}</span>
       <span class="q-price"><input class="q-amt num" data-id="${c.id}" type="number" inputmode="decimal" min="0" step="1" placeholder="Price" value="${esc(on ? d.pick[c.id] : qPrice(c.id))}">${vatSel('q-vat-c', `data-id="${c.id}"`, d.vat[c.id] || d.vatMode)}</span></label>`; };
   const html = `<section class="card"><h2>Client and dates</h2>
-    <div class="grid2"><label class="f">Client name<input id="q-client" value="${esc(d.client)}" placeholder="Mr. Ahmed"></label><label class="f">Phone (for WhatsApp)<input id="q-phone" type="tel" value="${esc(d.phone)}" placeholder="050 123 4567"></label></div>
+    <div class="grid2"><label class="f">Reference (client or company)<input id="q-client" value="${esc(d.client)}" placeholder="Mr. Ahmed / ABC Trading"></label><label class="f">Phone (for WhatsApp)<input id="q-phone" type="tel" value="${esc(d.phone)}" placeholder="050 123 4567"></label></div>
     <div class="grid2"><label class="f">From date<input id="q-date" type="date" value="${d.from.slice(0, 10)}"></label><label class="f">Time<input id="q-time" type="time" value="${tOf(d.from)}"></label></div>
     <div class="grid3"><label class="f">Price per<select id="q-rt"><option value="day" ${per === 'day' ? 'selected' : ''}>Day</option><option value="month" ${per === 'month' ? 'selected' : ''}>Month</option></select></label>
       <label class="f">${per === 'day' ? 'Days' : 'Months'}<input id="q-len" type="number" inputmode="numeric" min="1" value="${per === 'day' ? d.days : d.months}"></label>
@@ -5479,9 +5489,15 @@ ACT.qsave = async ({ how }, el) => {
 const qPeriod = q => q.rateType === 'month' ? `${q.months} month${q.months == 1 ? '' : 's'}` : `${q.days} day${q.days == 1 ? '' : 's'}`;
 const qTotal = (q, i) => q.rateType === 'month' ? i.price * (q.months || 1) : i.price * (q.days || 1);
 const iVat = (q, i) => (i.vat || q.vatMode) === 'incl' ? 'Incl. VAT' : '+ VAT';
-function qMsgSimple(q) {
+function qMsgSimple(q, em) {
   const nums = contactNumbers(), per = q.rateType === 'month' ? 'Monthly' : 'Daily', sameDay = q.from.slice(0, 10) === q.to.slice(0, 10);
   const d1 = parseDT(q.from).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), d2 = parseDT(q.to).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  if (em) {
+    const head = waIcon('Head', 'flag'), ic = waIcon('Car', 'diamond'), sep = String.fromCodePoint(0x2796), light = String.fromCodePoint(0x1F6A6), phone = String.fromCodePoint(0x1F4F1), note = String.fromCodePoint(0x1F4DD);
+    return [`${head} *${S.settings.companyName || COMPANY}* ${head}`, '', `${light} ${per} rates, ${d1}${sameDay ? '' : ' to ' + d2} ${light}`, '',
+      ...q.items.map(i => `${ic}${i.name} ${sep} AED ${amt(i.price)} ${iVat(q, i)}`),
+      ...(q.note ? ['', `${note} ${q.note}`] : []), ...(nums.length ? ['', `${phone} For booking: ${nums.join(' / ')}`] : [])].join('\n');
+  }
   return [`*${S.settings.companyName || COMPANY}*`, `${per} rates, ${d1}${sameDay ? '' : ' to ' + d2}:`, '',
     ...q.items.map(i => `${i.name} - AED ${amt(i.price)} ${iVat(q, i)}`),
     ...(q.note ? ['', q.note] : []), ...(nums.length ? ['', `For booking: ${nums.join(' / ')}`] : [])].join('\n');
@@ -5497,15 +5513,17 @@ function qMsg(q) {
 ACT.qwa = ({ id }) => {
   const q = S.quote && S.quote.id === id ? S.quote : null; if (!q) return;
   let style = 'simple'; try { style = localStorage.getItem('tb-qstyle') || 'simple'; } catch (e) { }
-  const ph = q.phone ? waNum(q.phone) : '', txt = () => style === 'simple' ? qMsgSimple(q) : qMsg(q);
+  const ph = q.phone ? waNum(q.phone) : '', txt = () => style === 'simple' ? qMsgSimple(q, waStyle() === 'emoji') : qMsg(q);
   const o = openSheet(`<h2>Send quote ${esc(q.no)}</h2>
     <div class="seg left" role="group" aria-label="Message style">${[['simple', 'Simple list'], ['detail', 'Detailed']].map(([k, l]) => `<button type="button" data-qs="${k}" class="${style === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div id="qw-em" class="${style === 'simple' ? '' : 'hidden'}">${styleToggle('qw')}</div>
     <textarea class="f-in" id="qw-text" rows="12" style="font-size:13px;font-family:var(--body);margin-top:8px">${esc(txt())}</textarea>
     <p class="small muted" style="margin:4px 0 0">You can edit the text before sending.</p>
     <div class="btnrow"><a class="btn wa" id="qw-wa" target="_blank" rel="noopener">${ph ? 'Open WhatsApp to ' + esc(q.client || q.phone) : 'Open WhatsApp'}</a><button class="btn primary" id="qw-copy">Copy text</button><button class="btn" data-act="close">Close</button></div>`);
   const ta = o.querySelector('#qw-text'), wa = o.querySelector('#qw-wa'), link = () => { wa.href = `https://wa.me/${ph}?text=${encodeURIComponent(ta.value)}`; };
   ta.addEventListener('input', link); link();
-  o.querySelectorAll('[data-qs]').forEach(bt => bt.onclick = () => { style = bt.dataset.qs; try { localStorage.setItem('tb-qstyle', style); } catch (e) { } o.querySelectorAll('[data-qs]').forEach(x => x.classList.toggle('on', x === bt)); ta.value = txt(); link(); });
+  o.querySelectorAll('[data-qs]').forEach(bt => bt.onclick = () => { style = bt.dataset.qs; try { localStorage.setItem('tb-qstyle', style); } catch (e) { } o.querySelectorAll('[data-qs]').forEach(x => x.classList.toggle('on', x === bt)); o.querySelector('#qw-em').classList.toggle('hidden', style !== 'simple'); ta.value = txt(); link(); });
+  wireStyle(o, () => { ta.value = txt(); link(); });
   o.querySelector('#qw-copy').onclick = () => { navigator.clipboard.writeText(ta.value).then(() => toast('Copied. Paste it in WhatsApp.')).catch(() => { ta.select(); toast('Select the text and copy it.'); }); };
 };
 ACT.qpdf = async ({ id }) => {
@@ -5523,17 +5541,34 @@ ACT.qpdf = async ({ id }) => {
     <div class="br-foot">${esc(st.companyName || COMPANY)} · Dubai, United Arab Emirates</div></div>`;
   await doPrint(html, false, `Quotation ${q.no}${q.client ? ' ' + q.client : ''}`, true);
 };
-async function loadQuotes() { const s = await db.collection('quotes').get(); S.quotes = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at))); }
+/* saved quotes: one message card each, newest first, kept for 7 days */
+const Q_KEEP_DAYS = 7;
+async function loadQuotes() {
+  const s = await db.collection('quotes').get(), cut = localStr(new Date(Date.now() - Q_KEEP_DAYS * 864e5));
+  const all = s.docs.map(d => ({ id: d.id, ...d.data() }));
+  const old = all.filter(q => String(q.at || '') < cut);
+  for (const q of old) { try { await db.doc('quotes/' + q.id).delete(); } catch (e) { } }   // older than 7 days: removed
+  S.quotes = all.filter(q => String(q.at || '') >= cut).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
 const Q_ST = { sent: ['Sent', 'pickup'], booked: ['Booked', 'done'], lost: ['Not taken', 'cancelled'] };
 function viewQuotes() {
   if (!isAdmin()) return deny();
   if (!S.quotes) { loadQuotes().then(render).catch(e => { S.quotes = []; S.quotesErr = true; console.warn(e); render(); }); return { title: 'Quotes', back: '#/more', html: loading() }; }
-  const html = `${S.quotesErr ? '<p class="warn">Quotes are blocked by the database rules. Publish the new Firestore rules (3.65), then reopen the app.</p>' : ''}
+  const per = q => q.rateType === 'month' ? 'month' : 'day';
+  const age = q => { const d = Math.floor((Date.now() - parseDT(q.at)) / 864e5); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : `${d} days ago`; };
+  const html = `${S.quotesErr ? '<p class="warn">Quotes are blocked by the database rules. Publish the Firestore rules (3.65 or later), then reopen the app.</p>' : ''}
     <div class="toolbar"><button class="btn primary" data-act="quote">+ New quote</button></div>
-    ${S.quotes.length ? S.quotes.map(q => `<a class="list-row" href="#/quote/${q.id}" style="display:block;color:inherit;text-decoration:none"><div class="lr-top"><strong>${esc(q.no)} · ${esc(q.client || 'No name')}</strong><span class="chip ${Q_ST[q.status || 'sent'][1]}">${Q_ST[q.status || 'sent'][0]}</span></div>
-      <div class="lr-sub">${esc(fmtDT(q.from))} to ${esc(fmtDT(q.to))} · ${esc(qPeriod(q))} · ${q.items.length} car${q.items.length === 1 ? '' : 's'}</div><div class="lr-sub muted">${esc(q.items.map(i => i.name).join(', '))}</div></a>`).join('') : '<div class="empty"><h3>No quotes yet</h3><p>Make a quote: pick the dates, tick the free cars, type the prices and send it to the client.</p></div>'}`;
+    <p class="small muted" style="margin:0 0 10px">Newest first. Each quote is kept for ${Q_KEEP_DAYS} days, then removed. Bookings made from a quote are not affected.</p>
+    ${S.quotes.length ? S.quotes.map(q => { const stt = Q_ST[q.status || 'sent']; return `<article class="qm">
+      <header class="qm-h"><div><strong>${esc(q.client || 'No reference')}</strong><span>${esc(q.no)} · ${esc(fmtDT(q.at))} · ${esc(age(q))}</span></div><span class="chip ${stt[1]}">${stt[0]}</span></header>
+      <div class="qm-dates">${esc(fmtDT(q.from))} to ${esc(fmtDT(q.to))} · ${esc(qPeriod(q))}</div>
+      <ul class="qm-list">${q.items.map((i, k) => `<li class="${q.bookedIdx === k ? 'bk' : ''}"><span>${esc(i.name)}${i.manual ? ' <em>to hire</em>' : ''}</span><b class="num">AED ${amt(i.price)}</b><small>/${per(q)} ${iVat(q, i)}</small></li>`).join('')}</ul>
+      <footer class="qm-f"><button class="btn sm" data-act="qmcopy" data-id="${q.id}">Copy</button><button class="btn sm wa" data-act="qmwa" data-id="${q.id}">WhatsApp</button><a class="btn sm primary" href="#/quote/${q.id}">Open / Book</a></footer></article>`; }).join('')
+      : '<div class="empty"><h3>No quotes in the last 7 days</h3><p>Make a quote: pick the dates, tick the cars, type the prices and send it.</p></div>'}`;
   return { title: 'Quotes', back: '#/more', html };
 }
+ACT.qmcopy = ({ id }) => { const q = (S.quotes || []).find(x => x.id === id); if (!q) return; const t = qMsgSimple(q, waStyle() === 'emoji'); navigator.clipboard.writeText(t).then(() => toast('Copied. Paste it in WhatsApp.')).catch(() => toast('Could not copy here. Open the quote and copy from there.')); };
+ACT.qmwa = ({ id }) => { const q = (S.quotes || []).find(x => x.id === id); if (!q) return; S.quote = q; ACT.qwa({ id }); };
 async function loadQuote(id) { const d = await db.doc('quotes/' + id).get(); S.quote = d.exists ? { id: d.id, ...d.data() } : { id, missing: true }; }
 function viewQuote(id) {
   if (id === 'new') return viewQuoteNew();
