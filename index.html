@@ -1070,7 +1070,7 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .attn-pill.info{background:#EAF2FC;border-color:#BFD6F3;color:#1E4F8F}
 .stats{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .stats .stat.prog{grid-column:span 3}
-.stats.m1 .stat.mini{grid-column:span 6}.stats.m2 .stat.mini{grid-column:span 3}.stats.m3 .stat.mini{grid-column:span 2}
+.stats.m1 .stat.mini{grid-column:span 6}.stats.m2 .stat.mini{grid-column:span 3}.stats.m3 .stat.mini{grid-column:span 2}.stats.m4 .stat.mini{grid-column:span 3}
 .stat.mini{padding:10px 10px 9px;position:relative;align-items:flex-start}
 .stat.mini .st-i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);margin-bottom:4px}
 .stat.mini .st-i svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -1081,7 +1081,7 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .stat.s-s.alert{background:#FFF8EE;box-shadow:0 0 0 2px #F1C27A,0 6px 18px rgba(12,28,51,.07)}
 @media (max-width:640px){.stat.mini em{display:none}.stat.mini{padding:8px 6px;align-items:center;text-align:center}.stat.mini span:not(.st-i){font-size:11.5px}.stat.mini strong{font-size:21px}
   .stats.m1 .stat.mini,.stats.m2 .stat.mini{flex-direction:row;align-items:center;justify-content:center;gap:8px;text-align:left}.stats.m1 .stat.mini .st-i,.stats.m2 .stat.mini .st-i{margin:0}.stats.m1 .stat.mini span:not(.st-i){font-size:13px}}
-@media (min-width:1000px){.stats.m1{grid-template-columns:1.25fr 1.25fr 1fr!important}.stats.m2{grid-template-columns:1.2fr 1.2fr 1fr 1fr!important}.stats.m3{grid-template-columns:1.15fr 1.15fr 1fr 1fr 1fr!important}.stats .stat.prog,.stats .stat.mini{grid-column:auto!important}}
+@media (min-width:1000px){.stats.m1{grid-template-columns:1.25fr 1.25fr 1fr!important}.stats.m2{grid-template-columns:1.2fr 1.2fr 1fr 1fr!important}.stats.m3{grid-template-columns:1.15fr 1.15fr 1fr 1fr 1fr!important}.stats.m4{grid-template-columns:1.1fr 1.1fr 1fr 1fr 1fr 1fr!important}.stats .stat.prog,.stats .stat.mini{grid-column:auto!important}}
 @media(min-width:1000px) and (min-height:620px){body.dash .attn{flex:none;margin:0 0 8px;padding:6px 10px}body.dash .stat.mini{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;padding:8px 10px 7px}body.dash .stat.mini .st-i{position:absolute;right:8px;top:8px;margin:0}body.dash .stat.mini strong{font-size:22px}}
 
 /* ---- 3.65 quotes ---- */
@@ -1118,6 +1118,7 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .shp-row:last-child{border-bottom:0}.shp-row span{font-weight:600;font-size:14px;min-width:0}
 .shp-amt{min-height:40px;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;font-size:15px;text-align:right;width:100%}
 
+.av-row .av-main{display:flex;align-items:center;gap:6px}.av-row .av-go{margin-left:auto;color:#9AA8B8;font-size:20px;line-height:1}
 :root{color-scheme:only light}
 .chip.broker{background:#FBF3DF;color:#7A5A12;border:1px solid #EAD9AE}
 </style>
@@ -1150,7 +1151,7 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.67-2026';
+const APP_VERSION = '3.69-2026';
 const APP_CREDIT = 'Designed and developed by Sajid';
 /* branding comes from config.js, so the same app works for any company */
 const BR = Object.assign({ company: 'Thomson Rent A Car LLC', name: 'Thomson Rent A Car', short: 'Thomson', tagline: 'Rent A Car', service: 'Car Rental Booking Service' }, window.BRAND || {});
@@ -1996,7 +1997,7 @@ function dayWordFor(D) { const t = todayStr(); return D === t ? 'Today' : D === 
 function availRow(x) {
   const c = x.c, p = carParts(c);
   const note = x.st.state === 'from' ? `<span class="chip pickup">Back at ${time12(tOf(x.st.at))}</span>` : x.st.state === 'until' ? `<span class="chip delivery">Free until ${time12(tOf(x.st.at))}</span>` : '';
-  return `<a class="av-row" href="#/car/${c.id}"><span class="av-main"><span class="plate big">${esc(c.plate)}</span> <strong>${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</strong></span>
+  return `<a class="av-row" href="#/car/${c.id}" data-act="avpick" data-id="${c.id}"><span class="av-main"><span class="plate big">${esc(c.plate)}</span> <strong>${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</strong><span class="av-go" aria-hidden="true">›</span></span>
     <span class="av-sub">${esc([c.color, isSub(c) ? 'External: ' + (c.supplier || '') : c.category].filter(Boolean).join(', '))} ${ownChip(c)} ${note}</span></a>`;
 }
 
@@ -2083,6 +2084,7 @@ function viewHome() {
     </div>
     <div class="hero-tools">${bellHtml(true)}<button class="btn sm" data-act="findplate">Find plate</button><a class="btn sm" href="#/calendar">Calendar</a><button class="btn sm" data-act="daysheet">Delivery sheet PDF</button>${isStaff() ? '<a class="btn sm amber" href="#/new">New booking</a>' : ''}</div></div></section>
   ${(() => { const minis = [
+      `<button class="stat mini s-f" data-act="tab" data-t="a"><span class="st-i">${stIco('car')}</span><strong class="num">${ownCount}${subCount ? `<small>+${subCount}</small>` : ''}</strong><span>Cars available</span><em>${subCount ? `${ownCount} own, ${subCount} external` : 'Own cars'}</em></button>`,
       `<a class="stat mini s-r" href="#/agreements"><span class="st-i">${stIco('key')}</span><strong class="num">${onrent}</strong><span>Open agreements</span><em>Cars with clients</em></a>`,
       svcDue().length ? `<a class="stat mini s-s alert" href="#/service"><span class="st-i">${stIco('wrench')}</span><strong class="num">${svcDue().length}</strong><span>Service due</span><em>Tap to see the cars</em></a>` : '',
       moveCount('garage') ? `<a class="stat mini s-g" href="#/garage"><span class="st-i">${stIco('build')}</span><strong class="num">${moveCount('garage')}</strong><span>In garage</span><em>${moveCount('nrm') ? moveCount('nrm') + ' on NRM' : 'Repairs and service'}</em></a>` : ''].filter(Boolean);
@@ -2147,6 +2149,29 @@ function groupCars(list) {
 const mPrices = () => { try { return JSON.parse(localStorage.getItem('tb-mp') || '{}'); } catch (e) { return {}; } };
 const mPriceSet = (k, v) => { try { const m = mPrices(); m[k] = v; localStorage.setItem('tb-mp', JSON.stringify(m)); } catch (e) { } };
 const mPriceTxt = (r, P) => { const x = P && P[r.key]; return x && +x.p ? ` - AED ${amt(+x.p)} ${x.v === 'incl' ? 'Incl. VAT' : '+ VAT'}` : ''; };
+
+/* tap a free car: book it, see its history, or its photos */
+ACT.avpick = ({ id }) => {
+  const c = S.cars.find(x => x.id === id); if (!c) return;
+  const D = S.viewDate, st = carDayStatus(id, D), p = carParts(c);
+  const when = st.state === 'from' ? `Free from ${time12(tOf(st.at))} (back from ${esc(st.b.clientName)})` : st.state === 'until' ? `Free until ${time12(tOf(st.at))}, then booked for ${esc(st.b.clientName)}` : `Free all day`;
+  const it = (act, ic, label, sub, attrs = '') => `<button class="tm-item" data-act="${act}" data-id="${c.id}" ${attrs}><span class="tm-ic">${ic}</span><span><strong>${label}</strong><small>${sub}</small></span></button>`;
+  openSheet(`<h2 style="margin-bottom:2px"><span class="plate big">${esc(c.plate)}</span> ${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</h2>
+    <p class="muted small" style="margin:0 0 10px">${esc([c.color, isSub(c) ? 'External: ' + (c.supplier || '') : c.category].filter(Boolean).join(', '))}<br><strong>${esc(dayWordFor(D))}:</strong> ${when}</p>
+    <div class="tm-list">
+      ${isStaff() ? it('avbook', '➕', 'Book this car', `New booking from ${esc(fmtDate(D))}, car already chosen`) : ''}
+      ${it('avhist', '📋', 'Car history', 'Bookings, garage visits and service')}
+      ${it('go-photos', '📷', 'Photos and brochure', 'Share the car PDF on WhatsApp')}
+    </div><div class="btnrow"><button class="btn" data-act="close">Close</button></div>`);
+};
+ACT.avbook = ({ id }) => {
+  const D = S.viewDate, st = carDayStatus(id, D), now = nowLocal();
+  let time = '10:00';
+  if (st.state === 'from') { const t = new Date(parseDT(st.at).getTime() + 60 * 60000); time = `${pad(t.getHours())}:${pad(Math.floor(t.getMinutes() / 15) * 15)}`; }
+  else if (D === now.slice(0, 10)) { const t = new Date(Date.now() + 60 * 60000); time = `${pad(t.getHours())}:00`; }
+  S.prefillCar = id; S.prefillQ = { carId: id, date: D, time }; go('#/new');
+};
+ACT.avhist = ({ id }) => go('#/car/' + id);
 function availMessage(D, mode, P) {
   const list = sortCars(availableOn(D, mode)).filter(x => x.st.state !== 'until');
   const name = S.settings.shareName || BR.name, em = waStyle() === 'emoji';
