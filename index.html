@@ -1136,6 +1136,63 @@ body:has(.q-bar) main.main{padding-bottom:150px}
 .qm-list li.bk{background:#E5F4EA;border-radius:6px;padding:2px 6px;margin:0 -6px}.qm-list li.bk span{font-weight:700;color:#1B6B3A}.qm-list li.bk span::after{content:" ✓ booked";font-size:11.5px}
 .qm-f{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;justify-content:flex-end}
 
+/* ---- 3.72 disputed agreements ---- */
+.disp-card{border-left:4px solid var(--late);background:#FFF8F7}
+.disp-card.pending{border-left-color:#E8A33D;background:#FFFBF2}
+.disp-card.rej{border-left-color:#9AA8B8;background:#F7F9FC}
+.disp-card h2{font-size:16px}
+.disp-box{margin-top:6px;padding:8px 12px;border:1px dashed #E9A39C;border-radius:12px;background:#FFF8F7}
+.dv-disp{display:block;font-style:normal;font-size:11.5px;color:var(--late);font-weight:700;margin-top:2px}
+.disp-chip{font-weight:700}
+
+/* ---- 3.73 disputed agreements box (light red, red text) ---- */
+.disp-list{background:#FDEEEE;border:1px solid #F3B9B4;border-left:5px solid #C62828;border-radius:14px;padding:10px 12px;margin:0 0 12px;color:#B71C1C}
+.disp-list header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}
+.disp-list h2{margin:0;font-size:15px;color:#B71C1C}.disp-list h2 .num{background:#C62828;color:#fff;border-radius:999px;padding:0 8px;font-size:12.5px;margin-left:4px}
+.disp-list header>span{font-size:12px;color:#C0392B}
+.disp-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.disp-row{display:flex;flex-direction:column;gap:3px;background:#FFF6F5;border:1px solid #F5C6C2;border-radius:10px;padding:8px 10px;color:#B71C1C;text-decoration:none}
+.disp-row:hover{background:#FFEDEB}
+.dr-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.dr-top strong{font-size:14px;color:#B71C1C}
+.dr-days,.dr-pend{flex:none;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;background:#C62828;color:#fff}
+.dr-pend{background:#fff;color:#B45309;border:1px solid #E8A33D}
+.dr-car{font-size:13px;color:#8E1B1B}.dr-car .plate{border-color:#E57373}
+.dr-why{font-size:12.5px;color:#B71C1C}.dr-when{font-size:12px;color:#C0392B}
+@media(min-width:1000px) and (min-height:620px){body.dash .disp-list{flex:none;padding:6px 10px;margin:0 0 8px}body.dash .disp-list header{margin-bottom:4px}body.dash .disp-rows{display:flex;overflow-x:auto;gap:8px}body.dash .disp-row{min-width:250px;padding:6px 10px}body.dash .disp-row .dr-when{display:none}}
+
+/* ---- 3.74 disputed: tile and red cards ---- */
+.stat.s-x{--c:#C62828;background:#FDEEEE;color:#B71C1C;box-shadow:0 0 0 1.5px #F3B9B4,0 6px 18px rgba(198,40,40,.10)}
+.stat.s-x strong,.stat.s-x span:not(.st-i),.stat.s-x em{color:#B71C1C}
+.stat.s-x .st-i{background:#C62828;color:#fff;font-size:15px;font-weight:700}
+.ag-stat.c-disp{background:#FDEEEE;border-color:#F3B9B4;color:#B71C1C}.ag-stat.c-disp b{color:#C62828}.ag-stat.c-disp.on{background:#C62828;color:#fff}.ag-stat.c-disp.on b,.ag-stat.c-disp.on span{color:#fff}
+@media (min-width:900px){.ag-strip:has(.c-disp){grid-template-columns:repeat(7,minmax(0,1fr))!important}}
+.ag-card.is-disp{background:#FDEEEE;border-color:#F3B9B4}.ag-card.is-disp .ag-title,.ag-card.is-disp .ag-amt,.ag-card.is-disp .ag-dates,.ag-card.is-disp .ag-foot{color:#B71C1C}
+.stats.m5 .stat.mini{grid-column:span 2}.stats.m5 .stat.mini:nth-last-child(-n+2){grid-column:span 3}
+@media (min-width:1000px){.stats.m5{grid-template-columns:1.1fr 1.1fr 1fr 1fr 1fr 1fr 1fr!important}}
+
+/* ---- 3.75 late cards and late notifications: blue for deliveries, brown for pickups ---- */
+.task.delivery.late .t-card{background:#EAF3FD;border-color:#A9CBF0;box-shadow:inset 4px 0 0 #1E63C4}
+.task.pickup.late .t-card{background:#F7EEE3;border-color:#DDBE97;box-shadow:inset 4px 0 0 #8A5A1E}
+.task.delivery.late .tc-av{background:linear-gradient(135deg,#3B7BD8,#1E5BB8)}
+.task.pickup.late .tc-av{background:linear-gradient(135deg,#B07A3C,#7A4A14)}
+
+/* ---- 3.76 elegant late notifications ---- */
+.toast.al-del,.toast.al-pick{display:flex;align-items:flex-start;gap:12px;padding:12px 12px 12px 14px;border-radius:14px;border:1px solid;box-shadow:0 10px 28px rgba(12,28,51,.16),0 2px 6px rgba(12,28,51,.06);position:relative;overflow:hidden;animation:tnIn .35s cubic-bezier(.2,.8,.2,1)}
+.toast.al-del::before,.toast.al-pick::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+.toast.al-del{background:linear-gradient(135deg,#F3F8FF,#E6F0FC);border-color:#C4DAF5;color:#163E72}
+.toast.al-del::before{background:#2F6FD0}
+.toast.al-pick{background:linear-gradient(135deg,#FCF7F0,#F5EADB);border-color:#E3CBA8;color:#5C3A10}
+.toast.al-pick::before{background:#A86A24}
+.tn-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;margin-top:1px}
+.al-del .tn-ic{background:linear-gradient(135deg,#4D8BE6,#2A63C0)}
+.al-pick .tn-ic{background:linear-gradient(135deg,#C48A45,#8F5A1D)}
+.tn-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.35}
+.tn-tx strong{font-size:14.5px;font-weight:700}
+.tn-tx span{font-size:13px;opacity:.82}
+.tn-x{flex:none;background:none;border:0;color:inherit;opacity:.5;font-size:14px;cursor:pointer;padding:2px 4px;border-radius:6px}
+.tn-x:hover{opacity:.9;background:rgba(0,0,0,.05)}
+@keyframes tnIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+
 :root{color-scheme:only light}
 .chip.broker{background:#FBF3DF;color:#7A5A12;border:1px solid #EAD9AE}
 </style>
@@ -1168,7 +1225,7 @@ body:has(.q-bar) main.main{padding-bottom:150px}
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.71-2026';
+const APP_VERSION = '3.76-2026';
 const APP_CREDIT = 'Designed and developed by Sajid';
 /* branding comes from config.js, so the same app works for any company */
 const BR = Object.assign({ company: 'Thomson Rent A Car LLC', name: 'Thomson Rent A Car', short: 'Thomson', tagline: 'Rent A Car', service: 'Car Rental Booking Service' }, window.BRAND || {});
@@ -1244,7 +1301,27 @@ function calcSettlement(s, v = vatRate()) {
   const advance = r2(s.advance);
   return { rows, taxable, vat, nonTaxable, subtotal, cc, ccVat, total, advance, balance: r2(total - advance) };
 }
+/* ===== disputed agreements: rent not charged and days counted as 0 for the disputed period ===== */
+const DISPUTE_REASONS = ['Key lost', 'Client travelled', 'Accident / police case', 'Payment dispute', 'Client not reachable', 'Other'];
+const dispOn = b => !!(b && b.dispute && b.dispute.status === 'approved');
+const dispPending = b => !!(b && b.dispute && b.dispute.status === 'pending');
+function dispRange(b) {
+  const d = b.dispute || {}, start = b.deliveredAt || b.deliveryAt, end = b.pickedUpAt || (b.status === 'onrent' && b.pickupAt < nowLocal() ? nowLocal() : b.pickupAt);
+  const from = d.from && d.from > start ? d.from : start, to = d.to ? (d.to < end ? d.to : end) : end;
+  return { from, to };
+}
+function dispDays(b) {
+  if (!dispOn(b)) return 0;
+  const { from, to } = dispRange(b); if (!from || !to || to <= from) return 0;
+  return Math.min(+b.days || 0, Math.max(0, Math.ceil((parseDT(to) - parseDT(from)) / 864e5 - 0.0417)));
+}
+const chargeDays = b => Math.max(0, (+b.days || 0) - dispDays(b));
+/* plain numbers saved on the booking, so other systems (e.g. the reporting system) can use them directly */
+const dispNums = b => ({ disputeDays: dispDays(b), chargedDays: chargeDays(b) });
+const dispReasonTxt = d => d ? (d.reason === 'Other' ? (d.note || 'Other') : d.reason + (d.note ? `: ${d.note}` : '')) : '';
+const dispChip = b => dispOn(b) ? `<span class="chip late disp-chip" title="${esc(dispReasonTxt(b.dispute))}">Disputed${dispDays(b) ? ` · ${dispDays(b)} day${dispDays(b) === 1 ? '' : 's'}` : ''}</span>` : dispPending(b) ? '<span class="chip pickup">Dispute pending approval</span>' : '';
 function rentAmount(b, f) {
+  if (dispOn(b)) { const bd = chargeDays(b); return rentAmount({ ...b, days: bd, dispute: null }, f); }
   if (f.rateType === 'month') return r2((+f.rate || 0) / 30 * (+b.days || 0));
   const rc = (f.rateChanges || []).slice().sort((x, y) => x.at.localeCompare(y.at));
   if (!rc.length || !b.deliveryAt) return (+b.days || 0) * (+f.rate || 0);
@@ -1670,6 +1747,7 @@ function startListeners() {
   L.push(db.collection('users').onSnapshot(s => { S.users = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || '')); refresh(); }, onErr));
   L.push(db.doc('meta/settings').onSnapshot(d => { S.settings = d.exists ? d.data() : {}; cacheEvents(); syncSound().then(() => { if (S.playSoundAfterLogin) { S.playSoundAfterLogin = false; playWelcome(); } }); refresh(); }, onErr));
   L.push(db.collection('garage').where('status', '==', 'open').onSnapshot(s => { S.garage = new Map(s.docs.map(d => [d.data().carId, { id: d.id, ...d.data() }])); refresh(); }, onErr));
+  if (isAdmin()) L.push(db.collection('bookings').where('disputeStatus', '==', 'pending').onSnapshot(s => { S.dispReq = s.docs.map(d => ({ id: d.id, ...d.data() })); s.docs.forEach(d => { const x = { id: d.id, ...d.data() }; if (!getB(x.id)) S.cache.set(x.id, x); }); refresh(); setTimeout(dispPopup, 3000); }, e => console.warn(e)));
   L.push(db.collection('garages').onSnapshot(s => { S.garages = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name).localeCompare(String(b.name))); refresh(); }, e => { S.garagesErr = true; console.warn(e); }));
   L.push(db.collection('carSvc').onSnapshot(s => { S.svc = new Map(s.docs.map(d => [d.id, d.data()])); refresh(); setTimeout(svcPopup, 2500); }, e => { S.svcErr = true; console.warn(e); }));
   L.push(db.collection('bookings').where('status', 'in', ACTIVE).onSnapshot(s => { S.active = new Map(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); refresh(); tick(true); }, onErr));
@@ -1722,7 +1800,12 @@ function refresh() {
 
 /* ========================================================= ui primitives */
 function toast(msg, kind) {
-  const el = document.createElement('div'); el.className = 'toast' + (kind ? ' ' + kind : ''); el.setAttribute('role', 'status'); el.textContent = msg;
+  const el = document.createElement('div'); el.className = 'toast' + (kind ? ' ' + kind : ''); el.setAttribute('role', 'status');
+  if (/al-(del|pick)/.test(kind || '')) {   // late / due-soon notice: elegant card with title, details and close
+    const i = msg.indexOf(': '), title = i > 0 ? msg.slice(0, i) : msg, det = i > 0 ? msg.slice(i + 2) : '', del = /al-del/.test(kind);
+    el.innerHTML = `<span class="tn-ic" aria-hidden="true">${del ? '➜' : '↩'}</span><span class="tn-tx"><strong>${esc(title)}</strong>${det ? `<span>${esc(det)}</span>` : ''}</span><button type="button" class="tn-x" aria-label="Close">✕</button>`;
+    el.querySelector('.tn-x').onclick = () => el.remove();
+  } else el.textContent = msg;
   $('#toast').appendChild(el); setTimeout(() => el.remove(), kind === 'alert' ? 9000 : 3800);
 }
 function openSheet(html) {
@@ -1837,7 +1920,7 @@ function tick(silentRender) {
     try { localStorage.setItem('tb-notified', JSON.stringify([...S.notified].slice(-300))); } catch (e) { }
     beep();
     const msgTxt = `${t.type === 'delivery' ? 'Delivery' : 'Pickup'} ${stage === 'soon' ? 'in ' + durText(ms) : 'is late by ' + durText(ms)}: ${t.b.carName} ${t.b.plate || ''}, ${t.b.clientName}, ${time12(tOf(t.at))}`;
-    toast(msgTxt, 'alert');
+    toast(msgTxt, 'alert ' + (t.type === 'delivery' ? 'al-del' : 'al-pick'));
     if (typeof phoneNotify === 'function') phoneNotify(t.type === 'delivery' ? 'Delivery due' : 'Pickup due', msgTxt, key);
   });
   if (silentRender !== true && S.route === 'home') refresh();
@@ -1934,7 +2017,7 @@ function taskCard(t) {
   const drvName = t.type === 'delivery' ? b.deliveryDriverName : b.pickupDriverName;
   const loc = t.type === 'pickup' ? (b.pickupLocation || b.location) : b.location;
   const who = b.oldRef ? b.clientName : b.clientName, ini = String(who || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
-  const chips = [b.extendable && t.type === 'pickup' && !t.done ? '<span class="chip ext">Extendable</span>' : '', !t.done && missingInfo(b).length ? `<span class="chip needs" title="${esc(missingInfo(b).join(', '))}">Needs details: ${missingInfo(b).length}</span>` : '',
+  const chips = [dispChip(b), b.extendable && t.type === 'pickup' && !t.done ? '<span class="chip ext">Extendable</span>' : '', !t.done && missingInfo(b).length ? `<span class="chip needs" title="${esc(missingInfo(b).join(', '))}">Needs details: ${missingInfo(b).length}</span>` : '',
     b.collectDocs && t.type === 'delivery' && !b.docsCollected ? '<span class="chip docs">📄 Collect documents</span>' : '', isStaff() ? subTag(b) : '', mine && !t.done ? '<span class="chip mine">Yours</span>' : ''].filter(Boolean).join('');
   const main = t.done ? `<a class="btn sm" href="#/booking/${b.id}">View</a>`
     : `${b.carTba ? `<button class="btn sm primary" data-act="assigncar" data-id="${b.id}">Assign car</button>` : ''}<button class="btn sm good" data-act="done" data-id="${b.id}" data-type="${t.type}">${t.type === 'delivery' ? 'Mark delivered' : 'Mark picked up'}</button><a class="btn sm" href="#/booking/${b.id}">View</a><button class="btn sm more-btn" data-act="tmenu" data-id="${b.id}" data-type="${t.type}" aria-label="More actions">⋯ More</button>`;
@@ -2060,6 +2143,7 @@ function attentionItems() {
   const ld = act.filter(b => b.status === 'booked' && b.deliveryDate < t); if (ld.length) out.push({ k: 'late', n: ld.length, t: `late deliver${ld.length === 1 ? 'y' : 'ies'}`, list: ld.map(b => ({ href: '#/booking/' + b.id, a: `${b.ref}, ${b.clientName}`, b: `was due ${fmtDT(b.deliveryAt)}` })) });
   const tba = act.filter(b => b.carTba && b.status === 'booked'); if (tba.length) out.push({ k: 'warn', n: tba.length, t: `car${tba.length === 1 ? '' : 's'} to assign`, list: tba.map(b => ({ href: '#/booking/' + b.id, a: `${b.ref}, ${b.clientName}`, b: `${b.carName}, ${fmtDT(b.deliveryAt)}` })) });
   const mi = act.filter(b => b.status === 'booked' && b.deliveryDate <= addDays(t, 1) && !b.carTba && missingInfo(b).length); if (mi.length) out.push({ k: 'warn', n: mi.length, t: `missing details`, list: mi.map(b => ({ href: '#/booking/' + b.id, a: `${b.ref}, ${b.clientName}`, b: missingInfo(b).join(', ') })) });
+  const dr = isAdmin() ? (S.dispReq || []) : []; if (dr.length) out.push({ k: 'late', n: dr.length, t: `dispute request${dr.length === 1 ? '' : 's'}`, list: dr.map(b => ({ href: '#/booking/' + b.id, a: `${b.oldRef ? 'Agreement ' + b.oldRef : b.ref}, ${b.clientName}`, b: `${dispReasonTxt(b.dispute)}, by ${b.dispute.reqBy}` })) });
   const sd = svcDue(); if (sd.length) out.push({ k: 'warn', n: sd.length, t: `service due`, href: '#/service', list: sd.map(({ c, st }) => ({ href: '#/car/' + c.id, a: `${c.plate}, ${carTitle(c)}`, b: svcText(st) })) });
   const gl = [...S.garage.values()].filter(g => !isNrm(g) && g.expectedOut && g.expectedOut < t); if (gl.length) out.push({ k: 'warn', n: gl.length, t: `late from garage`, href: '#/garage', list: gl.map(g => ({ href: '#/job/' + g.id, a: `${g.plate}, ${g.garage}`, b: `expected ${fmtDate(g.expectedOut)}` })) });
   const ex = expWhoOk() ? expiryItems() : []; if (ex.length) out.push({ k: 'info', n: ex.length, t: `registration / insurance`, href: '#/expiry', list: [] });
@@ -2076,6 +2160,18 @@ ACT.attn = ({ i }) => {
   openSheet(`<h2>${x.n} ${esc(x.t)}</h2><div class="tm-list">${x.list.map(r => `<a class="tm-item" href="${r.href}" data-act="close"><span><strong>${esc(r.a)}</strong><small>${esc(r.b)}</small></span><span class="st-chev">›</span></a>`).join('')}</div>
     <div class="btnrow">${x.href ? `<a class="btn" href="${x.href}" data-act="close">Open the full list</a>` : ''}<button class="btn primary" data-act="close">Close</button></div>`);
 };
+
+/* disputed agreements whose car is not back yet: a separate light-red box (dashboard and Agreements) */
+const dispOpenList = () => [...S.active.values()].filter(b => b.status === 'onrent' && (dispOn(b) || dispPending(b))).sort((a, b) => String((a.dispute || {}).from).localeCompare(String((b.dispute || {}).from)));
+function dispBox(list, full) {
+  if (!list || !list.length) return '';
+  return `<section class="disp-list" role="region" aria-label="Disputed agreements"><header><h2>⚠ Disputed agreements <span class="num">${list.length}</span></h2><span>Until the car is returned · rent not charged for the disputed days</span></header>
+    <div class="disp-rows">${list.map(b => { const d = b.dispute || {}, pend = dispPending(b); return `<a class="disp-row" href="#/booking/${b.id}">
+      <div class="dr-top"><strong>${b.oldRef ? esc(b.oldRef) + ' : ' + esc(b.clientName) : esc(b.ref) + ' : ' + esc(b.clientName)}</strong>${pend ? '<span class="dr-pend">Waiting for admin</span>' : `<span class="dr-days">${dispDays(b)} day${dispDays(b) === 1 ? '' : 's'} not charged</span>`}</div>
+      <div class="dr-car"><span class="plate">${esc(b.plate || '')}</span> ${esc(b.carName || '')}</div>
+      <div class="dr-why"><b>${esc(d.reason || '')}</b>${d.note ? ' · ' + esc(d.note) : ''}</div>
+      ${full ? `<div class="dr-when">Since ${esc(fmtDT(d.from))}${d.to ? ' until ' + esc(fmtDT(d.to)) : ', until the car is returned'} · Due back ${esc(fmtDT(b.pickupAt))}</div>` : `<div class="dr-when">Since ${esc(fmtDT(d.from))}</div>`}</a>`; }).join('')}</div></section>`;
+}
 function viewHome() {
   const D = S.viewDate, today = todayStr(), tomorrow = addDays(today, 1);
   const tasks = tasksFor(D);
@@ -2103,6 +2199,7 @@ function viewHome() {
   ${(() => { const minis = [
       `<button class="stat mini s-f" data-act="tab" data-t="a"><span class="st-i">${stIco('car')}</span><strong class="num">${ownCount}${subCount ? `<small>+${subCount}</small>` : ''}</strong><span>Cars available</span><em>${subCount ? `${ownCount} own, ${subCount} external` : 'Own cars'}</em></button>`,
       `<a class="stat mini s-r" href="#/agreements"><span class="st-i">${stIco('key')}</span><strong class="num">${onrent}</strong><span>Open agreements</span><em>Cars with clients</em></a>`,
+      dispOpenList().length ? `<a class="stat mini s-x" href="#/agreements" data-act="go-disp"><span class="st-i">⚠</span><strong class="num">${dispOpenList().length}</strong><span>Disputed</span><em>${dispOpenList().filter(dispPending).length ? dispOpenList().filter(dispPending).length + ' waiting for admin' : 'Rent not charged'}</em></a>` : '',
       svcDue().length ? `<a class="stat mini s-s alert" href="#/service"><span class="st-i">${stIco('wrench')}</span><strong class="num">${svcDue().length}</strong><span>Service due</span><em>Tap to see the cars</em></a>` : '',
       moveCount('garage') ? `<a class="stat mini s-g" href="#/garage"><span class="st-i">${stIco('build')}</span><strong class="num">${moveCount('garage')}</strong><span>In garage</span><em>${moveCount('nrm') ? moveCount('nrm') + ' on NRM' : 'Repairs and service'}</em></a>` : ''].filter(Boolean);
     return `<div class="stats wide m${minis.length}">
@@ -2263,7 +2360,7 @@ function pickupRead() {
 function pickupCalc(b, f, pc) {
   const vm = f.vatMode || 'plus', v = vatRate(), rows = [];
   const rent = estimate({ ...b, days: (+b.days || 0) + (f.rateType === 'month' ? 0 : pc.extraDays) }, f);
-  rows.push({ label: `Rent ${(+b.days || 0) + (f.rateType === 'month' ? 0 : pc.extraDays)} days${pc.extraDays && f.rateType !== 'month' ? ` (incl. ${pc.extraDays} extra)` : ''}`, gross: rent.gross });
+  rows.push({ label: `Rent ${chargeDays(b) + (f.rateType === 'month' ? 0 : pc.extraDays)} days${dispDays(b) ? ` (${dispDays(b)} disputed)` : ''}${pc.extraDays && f.rateType !== 'month' ? ` (incl. ${pc.extraDays} extra)` : ''}`, gross: rent.gross });
   chargeRows(f, [...(f.extras || []), ...(pc.extras || []), ...legacyCharges(pc)]).forEach(r => rows.push({ label: r.label, gross: r.gross }));
   const subtotal = r2(rows.reduce((s, r) => s + r.gross, 0));
   const cc = pc.method === 'card' ? r2(subtotal * (pc.ccPct || 0) / 100) : 0, ccVat = r2(cc * v);
@@ -2336,8 +2433,11 @@ ACT.done = ({ id, type }) => {
     <div class="grid2"><label class="f">Payment collected (AED)<input id="h-pay" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
     <label class="f">Paid by<select id="h-paym"><option value="cash">Cash</option><option value="card">Card</option><option value="bank">Bank transfer</option></select></label></div>
     ${del ? '' : `<div id="h-ccbox" class="hidden"><div class="f" style="margin-top:10px;color:var(--muted);font-size:14px">CC charges</div><div class="pill-choice" role="radiogroup" aria-label="CC charges">${String(S.settings.ccOptions || '4,5').split(',').map(s => +s.trim()).filter(n => n > 0).map((p, i, arr) => `<label><input type="radio" name="h-cc" value="${p}" ${p === +(S.settings.defaultCc || arr[arr.length - 1]) ? 'checked' : ''}><span>${p}%</span></label>`).join('')}</div></div>`}
+    ${del || dispOn(b) || dispPending(b) || (!isAdmin() && b.disputeReqUsed) ? '' : `<label class="check" style="margin-top:12px"><input type="checkbox" id="h-disp"> <span><strong>Disputed period (not charged)</strong><br><span class="small muted">${isAdmin() ? 'Those days count as 0.' : 'Sent to the admin for approval.'}</span></span></label>
+    <div id="h-dbox" class="hidden disp-box">${dispFields('hd', b)}</div>`}
     <p class="err" id="h-err"></p>
     <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn good" id="h-save">${del ? 'Confirm delivery' : 'Confirm pickup'}</button></div>`);
+  { const dc = o.querySelector('#h-disp'); if (dc) { dc.onchange = () => o.querySelector('#h-dbox').classList.toggle('hidden', !dc.checked); wireDispFields(o, 'hd'); } }
   (async () => {
     let f = S.fin.get(id); if (!f) { try { const d = await db.doc('finance/' + id).get(); f = d.exists ? d.data() : null; if (f) S.fin.set(id, f); } catch (e) { f = null; } }
     const box = o.querySelector('#h-due'); if (!box) return;
@@ -2398,6 +2498,11 @@ ACT.done = ({ id, type }) => {
     }
     if (agr && agr !== (b.oldRef || '')) upd.oldRef = agr;
     if (del && b.collectDocs) { const dc = !!($('#h-docs') || {}).checked; upd.docsCollected = dc; if (dc) upd.docsCollectedBy = `${S.me.name}, ${fmtDT(at)}`; }
+    if (!del && ($('#h-disp') || {}).checked) {
+      const dv = readDispFields('hd', b, at); if (dv.err) { ev.target.disabled = false; $('#h-err').textContent = dv.err; return; }
+      Object.assign(upd, dispUpdate(b, dv));
+    }
+    if (!del && (upd.dispute || dispOn(b))) Object.assign(upd, dispNums({ ...b, ...upd, dispute: upd.dispute || b.dispute }));
     upd.updatedAt = FV.serverTimestamp(); upd.updatedBy = S.me.name;
     const logs = [{ at, by: S.me.name, text: del ? `Delivered on ${fmtDT(at)} (KM ${ho.km || '-'}, fuel ${ho.fuel})` : `Returned on ${fmtDT(at)} (KM ${ho.km || '-'}, fuel ${ho.fuel})` }];
     moveLog.forEach(text => logs.push({ at: nowLocal(), by: S.me.name, text }));
@@ -2792,6 +2897,90 @@ ACT.reopen = async ({ id }) => {
   };
 };
 
+/* ---------- dispute: fields, request, approval ---------- */
+function dispFields(p, b) {
+  const start = b.deliveredAt || b.deliveryAt, d = b.dispute || {};
+  return `<div class="grid2"><label class="f">Disputed from<input type="date" id="${p}-fd" value="${esc((d.from || nowLocal()).slice(0, 10) < start.slice(0, 10) ? start.slice(0, 10) : (d.from || nowLocal()).slice(0, 10))}"></label><label class="f">Time<input type="time" id="${p}-ft" value="${esc(tOf(d.from || start))}"></label></div>
+    <label class="check" style="margin-top:8px"><input type="checkbox" id="${p}-open" ${d.to ? '' : 'checked'}> <span>Until the car is returned</span></label>
+    <div class="grid2 ${d.to ? '' : 'hidden'}" id="${p}-tbox"><label class="f">Disputed until<input type="date" id="${p}-td" value="${esc((d.to || b.pickupAt).slice(0, 10))}"></label><label class="f">Time<input type="time" id="${p}-tt" value="${esc(tOf(d.to || b.pickupAt))}"></label></div>
+    <label class="f">Reason<select id="${p}-why">${DISPUTE_REASONS.map(r => `<option ${r === d.reason ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
+    <label class="f">Notes <span id="${p}-nreq" class="muted small"></span><input id="${p}-note" value="${esc(d.note || '')}" placeholder="What happened"></label>`;
+}
+function wireDispFields(o, p) {
+  const op = o.querySelector('#' + p + '-open'), why = o.querySelector('#' + p + '-why'), req = () => { o.querySelector('#' + p + '-nreq').textContent = why.value === 'Other' ? '(required)' : '(optional)'; };
+  op.onchange = () => o.querySelector('#' + p + '-tbox').classList.toggle('hidden', op.checked); why.onchange = req; req();
+}
+function readDispFields(p, b, endAt) {
+  const v = id => ($('#' + p + '-' + id) || {}).value || '', start = b.deliveredAt || b.deliveryAt;
+  const from = `${v('fd')}T${v('ft') || '00:00'}`, to = $('#' + p + '-open').checked ? '' : `${v('td')}T${v('tt') || '00:00'}`, reason = v('why'), note = v('note').trim();
+  if (!v('fd')) return { err: 'Choose the date the dispute starts.' };
+  if (from < start.slice(0, 16)) return { err: `The dispute can't start before the delivery (${fmtDT(start)}).` };
+  if (to && to <= from) return { err: '"Disputed until" must be after "Disputed from".' };
+  if (endAt && from >= endAt) return { err: 'The dispute must start before the return time.' };
+  if (reason === 'Other' && !note) return { err: 'Write a note for "Other".' };
+  return { from, to, reason, note };
+}
+/* admin: approved straight away; other users: a request the admin must approve (once per agreement) */
+function dispUpdate(b, dv) {
+  const adm = isAdmin(), d = { ...dv, status: adm ? 'approved' : 'pending', reqBy: S.me.name, reqAt: nowLocal(), ...(adm ? { decidedBy: S.me.name, decidedAt: nowLocal() } : {}) };
+  return { dispute: d, disputeStatus: d.status, ...dispNums({ ...b, dispute: d }), ...(adm ? {} : { disputeReqUsed: true }),
+    log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `${adm ? 'Marked as disputed' : 'Dispute requested'}: ${fmtDT(dv.from)} to ${dv.to ? fmtDT(dv.to) : 'return'}, ${dispReasonTxt(d)}` }) };
+}
+ACT['disp-open'] = ({ id }) => {
+  const b = getB(id); if (!b) return;
+  if (!isAdmin() && (b.disputeReqUsed || dispPending(b) || dispOn(b))) return ACT['disp-locked']({ id });
+  const o = openSheet(`<h2>${isAdmin() ? 'Mark as disputed' : 'Request dispute'}</h2><p class="muted" style="margin:4px 0 0">${b.oldRef ? agrTitle(b) : esc(b.ref + ', ' + b.clientName)}<br>${carLabel(b)}</p>
+    <div class="strip info" style="margin-top:10px"><p class="small" style="margin:0">The agreement stays as it is, but rent is <strong>not charged</strong> for the disputed period and those days count as <strong>0</strong> (not in occupancy).${isAdmin() ? '' : ' Your request goes to the admin for approval. You can send one request per agreement.'}</p></div>
+    ${dispFields('dp', b)}<p class="err" id="dp-err"></p>
+    <div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="dp-save">${isAdmin() ? 'Mark as disputed' : 'Send request to admin'}</button></div>`);
+  wireDispFields(o, 'dp');
+  o.querySelector('#dp-save').onclick = async ev => {
+    const dv = readDispFields('dp', b, b.pickedUpAt || ''); if (dv.err) { o.querySelector('#dp-err').textContent = dv.err; return; }
+    ev.target.disabled = true;
+    try { await db.doc('bookings/' + id).update({ ...dispUpdate(b, dv), updatedAt: FV.serverTimestamp(), updatedBy: S.me.name }); closeSheet(); toast(isAdmin() ? 'Marked as disputed.' : 'Request sent to the admin.'); render(); }
+    catch (e) { ev.target.disabled = false; o.querySelector('#dp-err').textContent = friendlyError(e); }
+  };
+};
+ACT['disp-locked'] = async ({ id }) => {
+  const b = getB(id); const d = b && b.dispute;
+  await ask({ title: dispOn(b) ? 'This agreement is disputed' : dispPending(b) ? 'Dispute request is waiting for the admin' : 'Dispute request already used', text: `${d ? `${esc(dispReasonTxt(d))}, from ${esc(fmtDT(d.from))} to ${d.to ? esc(fmtDT(d.to)) : 'the return'}.<br><br>` : ''}Only the administrator can change a dispute. Please contact the administrator for help.`, ok: 'OK' });
+};
+async function dispDecide(id, ok, note) {
+  const b = getB(id) || (S.dispReq || []).find(x => x.id === id); if (!b || !b.dispute) return;
+  const d = { ...b.dispute, status: ok ? 'approved' : 'rejected', decidedBy: S.me.name, decidedAt: nowLocal(), ...(note ? { rejNote: note } : {}) };
+  await db.doc('bookings/' + id).update({ dispute: d, disputeStatus: d.status, ...dispNums({ ...b, dispute: d }), updatedAt: FV.serverTimestamp(), updatedBy: S.me.name,
+    log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: ok ? `Dispute approved (requested by ${d.reqBy})` : `Dispute rejected${note ? ': ' + note : ''} (requested by ${d.reqBy})` }) });
+  toast(ok ? 'Dispute approved.' : 'Dispute rejected.');
+}
+ACT['disp-approve'] = async ({ id }) => { if (!isAdmin()) return; closeSheet(); await dispDecide(id, true); render(); };
+ACT['disp-reject'] = async ({ id }) => { if (!isAdmin()) return; closeSheet(); const n = await ask({ title: 'Reject the dispute request?', ok: 'Reject', danger: true, input: { label: 'Note for the team (optional)', value: '' } }); if (n === false || n == null) return; await dispDecide(id, false, typeof n === 'string' ? n : ''); render(); };
+ACT['disp-remove'] = async ({ id }) => {
+  if (!isAdmin()) return; const b = getB(id); if (!b) return;
+  if (!(await ask({ title: 'Mark as undisputed?', text: 'The disputed days count again and the rent is charged as normal.', ok: 'Mark as undisputed' }))) return;
+  await db.doc('bookings/' + id).update({ dispute: { ...b.dispute, status: 'removed', removedBy: S.me.name, removedAt: nowLocal() }, disputeStatus: 'removed', disputeDays: 0, chargedDays: +b.days || 0, updatedAt: FV.serverTimestamp(), updatedBy: S.me.name,
+    log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: 'Marked as undisputed: rent charged as normal' }) });
+  toast('Marked as undisputed.'); render();
+};
+function dispCard(b) {
+  const d = b.dispute; if (!d || !['approved', 'pending', 'rejected'].includes(d.status)) return '';
+  const r = dispRange(b), days = dispDays(b);
+  if (d.status === 'rejected') return `<section class="card disp-card rej"><h2>Dispute request rejected</h2><p class="small" style="margin:0">${esc(dispReasonTxt(d))}. Requested by ${esc(d.reqBy)}, rejected by ${esc(d.decidedBy || '')}${d.rejNote ? ': ' + esc(d.rejNote) : ''}.</p></section>`;
+  return `<section class="card disp-card ${d.status}"><div class="t-top" style="justify-content:space-between"><h2 style="margin:0">${d.status === 'approved' ? '⚠ Disputed agreement' : '⏳ Dispute waiting for admin approval'}</h2>${d.status === 'approved' ? `<span class="chip late">${days} day${days === 1 ? '' : 's'} not charged</span>` : ''}</div>
+    <dl class="kv"><dt>Reason</dt><dd><strong>${esc(d.reason)}</strong>${d.note ? `<br>${esc(d.note)}` : ''}</dd><dt>Period</dt><dd>${esc(fmtDT(r.from))} to ${d.to ? esc(fmtDT(r.to)) : (b.pickedUpAt ? esc(fmtDT(r.to)) + ' (return)' : 'the return')}</dd>
+      <dt>Requested</dt><dd>${esc(d.reqBy)}, ${esc(fmtDT(d.reqAt))}</dd>${d.decidedBy ? `<dt>Approved</dt><dd>${esc(d.decidedBy)}, ${esc(fmtDT(d.decidedAt))}</dd>` : ''}</dl>
+    ${d.status === 'pending' && isAdmin() ? `<div class="btnrow"><button class="btn good" data-act="disp-approve" data-id="${b.id}">Approve</button><button class="btn danger-soft" data-act="disp-reject" data-id="${b.id}">Reject</button></div>` : ''}</section>`;
+}
+/* admin: dispute requests waiting for approval (pop-up once per app opening, and in Needs attention) */
+function dispPopup() {
+  if (!isAdmin() || S.dispShown || !(S.dispReq || []).length) return;
+  if ($('#overlay') || S.formOpen || document.getElementById('splash')) { setTimeout(dispPopup, 4000); return; }
+  S.dispShown = true;
+  openSheet(`<h2>Dispute requests (${S.dispReq.length})</h2><p class="muted" style="margin:4px 0 0">Approve to stop charging rent for the period; reject to keep it charged.</p>
+    ${S.dispReq.map(b => `<div class="alert-row" style="margin-top:8px"><strong>${b.oldRef ? 'Agreement ' + esc(b.oldRef) : esc(b.ref)} · ${esc(b.clientName)}</strong><br><span class="small">${esc(dispReasonTxt(b.dispute))}. From ${esc(fmtDT(b.dispute.from))} to ${b.dispute.to ? esc(fmtDT(b.dispute.to)) : 'the return'}. Requested by ${esc(b.dispute.reqBy)}.</span>
+      <div class="t-actions" style="margin-top:6px"><button class="btn sm good" data-act="disp-approve" data-id="${b.id}">Approve</button><button class="btn sm danger-soft" data-act="disp-reject" data-id="${b.id}">Reject</button><a class="btn sm" href="#/booking/${b.id}" data-act="close">Open</a></div></div>`).join('')}
+    <div class="btnrow"><button class="btn primary" data-act="close">Later</button></div>`);
+}
+
 /* planned vs actual delivery and return, shown at the top of the booking history */
 function histSummaryHtml(b) {
   const pd = b.plannedDeliveryAt || b.deliveryAt, pp = b.plannedPickupAt || b.pickupAt;
@@ -2877,6 +3066,10 @@ function viewDetail(id) {
   if (staff && ['booked', 'onrent'].includes(b.status)) acts.push(`<button class="btn primary" data-act="extend" data-id="${id}">Extend rental</button>`);
   if (b.status === 'onrent') acts.push(`<button class="btn" data-act="earlyret" data-id="${id}">Early return</button>`);
   if (staff && (b.status === 'returned' || b.status === 'pending' || b.status === 'closed') && b.pickedUpAt) acts.push(`<a class="btn" href="#/settle/${id}">Final bill (optional)</a>`);
+  if (staff && (b.deliveredAt || b.status === 'onrent') && b.status !== 'cancelled') {
+    if (isAdmin()) acts.push(dispOn(b) ? `<button class="btn danger-soft" data-act="disp-remove" data-id="${id}">Mark as undisputed</button>` : dispPending(b) ? '' : `<button class="btn warnbtn" data-act="disp-open" data-id="${id}">Mark as disputed</button>`);
+    else acts.push(dispOn(b) || dispPending(b) ? `<button class="btn" data-act="disp-locked" data-id="${id}">${dispOn(b) ? 'Disputed' : 'Dispute requested'}</button>` : b.disputeReqUsed ? `<button class="btn" data-act="disp-locked" data-id="${id}">Dispute: ask admin</button>` : `<button class="btn warnbtn" data-act="disp-open" data-id="${id}">Request dispute</button>`);
+  }
   if (staff && reopenable(b)) { const r = reopenRight(b); acts.push(r.ok ? `<button class="btn warnbtn" data-act="reopen" data-id="${id}">Reopen agreement</button>` : `<button class="btn" disabled title="${esc(r.why)}">Reopen: admin only now</button>`); }
   if (staff && ['booked', 'onrent'].includes(b.status)) acts.push(`<button class="btn" data-act="assign" data-id="${id}">Assign drivers</button>`);
   if (staff && b.status !== 'cancelled' && b.status !== 'closed') acts.push(`<a class="btn" href="#/edit/${id}">Edit booking</a>`);
@@ -2910,7 +3103,7 @@ function viewDetail(id) {
     const pays = [...(+f.advance ? [{ amount: +f.advance, method: f.advanceMethod || 'cash', stage: 'booking', by: '', at: '' }] : []), ...(f.payments || [])];
     const paid = paidSoFar(f), PM = { cash: 'cash', card: 'card', bank: 'bank transfer' };
     charges = `<table class="dv-tbl num"><thead><tr><th>Description</th><th class="r">Amount</th><th class="r">VAT ${S.settings.vatRate ?? 5}%</th><th class="r">Total AED</th></tr></thead><tbody>
-      <tr><td>${mo ? `Rent, ${esc(b.days)} days of ${esc(rateText(f))} (estimate)` : `Rent ${esc(b.days)} day${+b.days === 1 ? '' : 's'} × AED ${money(f.rate)}`} <span class="muted small">(${esc(MODE_LABEL[f.vatMode] || '')})</span></td><td class="r">${money(e.net)}</td><td class="r">${money(e.vat)}</td><td class="r">${money(e.gross)}</td></tr>
+      <tr><td>${mo ? `Rent, ${chargeDays(b)} days of ${esc(rateText(f))} (estimate)` : `Rent ${chargeDays(b)} day${chargeDays(b) === 1 ? '' : 's'} × AED ${money(f.rate)}`}${dispDays(b) ? ` (${dispDays(b)} disputed, not charged)` : ''} <span class="muted small">(${esc(MODE_LABEL[f.vatMode] || '')})</span></td><td class="r">${money(e.net)}</td><td class="r">${money(e.vat)}</td><td class="r">${money(e.gross)}</td></tr>
       ${xs.map(({ c, src, i }) => { const r = chargeRows(f, [c])[0]; return r ? `<tr><td>${esc(chargeName(c))} <span class="muted small">(${esc(MODE_LABEL[r.mode])}${c.by ? ', ' + esc(c.by) : ''})</span>${canRm && src ? ` <button class="btn sm ch-rm" data-act="rmcharge" data-id="${id}" data-src="${src}" data-i="${i}" aria-label="Remove ${esc(chargeName(c))}">×</button>` : ''}</td><td class="r">${money(r.net)}</td><td class="r">${money(r.vat)}</td><td class="r">${money(r.gross)}</td></tr>` : ''; }).join('')}
       </tbody><tfoot><tr class="dv-tot"><td colspan="3">Total</td><td class="r">${money(total)}</td></tr>
       ${pays.map(p => `<tr class="dv-pay"><td colspan="3">Paid ${esc(PM[p.method] || p.method || '')}${p.stage ? `, at ${esc(p.stage)}` : ''}${p.by ? ` <span class="muted small">(${esc(p.by)}${p.at ? ', ' + esc(fmtDT(p.at)) : ''})</span>` : ''}</td><td class="r">− ${money(p.amount)}</td></tr>`).join('')}
@@ -2952,7 +3145,7 @@ function viewDetail(id) {
     </div>
     <section class="dv-sec"><h3>Rental period</h3>
       <div class="dv-period"><div><div class="dv-lbl">${b.deliveredAt ? 'Delivered' : 'Delivery'}</div><div class="dv-dt">${esc(dmyLong(startAt))}</div></div>
-        <div class="dv-mid"><b class="num">${esc(b.days)}</b>${+b.days === 1 ? 'day' : 'days'}</div>
+        <div class="dv-mid"><b class="num">${esc(b.days)}</b>${+b.days === 1 ? 'day' : 'days'}${dispDays(b) ? `<em class="dv-disp">${dispDays(b)} disputed · ${chargeDays(b)} charged</em>` : ''}</div>
         <div class="dv-r"><div class="dv-lbl">${b.pickedUpAt ? 'Returned' : 'Return due'}</div><div class="dv-dt">${esc(dmyLong(endAt))}</div>${b.plannedPickupAt && b.plannedPickupAt !== b.pickupAt ? `<div class="muted small">Planned ${esc(fmtDT(b.plannedPickupAt))}${b.pickupAt < b.plannedPickupAt ? ', returned early' : ''}</div>` : ''}</div></div>
       ${pct ? `<div class="dv-bar ${mo ? 'mo' : ''}"><i style="width:${pct}%"></i></div>` : ''}
     </section>
@@ -2960,6 +3153,7 @@ function viewDetail(id) {
     ${b.deliveryHandover || b.pickupHandover ? `<section class="dv-sec"><h3>Handover</h3><dl class="dv-kv">${ho(b.deliveryHandover, 'At delivery')}${ho(b.pickupHandover, 'At pickup')}</dl></section>` : ''}
     <footer class="dv-acts">${[...acts].sort((x, y) => actRank(x) - actRank(y)).join('')}</footer>
   </article>
+  ${dispCard(b)}
   ${needs}
   ${(b.legs || []).length ? `<section class="card"><h2>Cars used in this rental</h2>${[...b.legs, { plate: b.plate, carName: b.carName, from: b.legStart, to: null, current: true }].map(l => `<div class="leg"><span class="plate big">${esc(l.plate)}</span> ${esc(l.carName)}<br><span class="small">${esc(fmtDT(l.from))} to ${l.to ? esc(fmtDT(l.to)) : (b.pickedUpAt ? esc(fmtDT(b.pickedUpAt)) : 'now')}${l.reason ? `, replaced: <strong>${esc(l.reason)}</strong>` : l.current ? ', <strong>current car</strong>' : ''}</span>${l.inHo ? `<br><span class="muted small">Came back KM ${esc(l.inHo.km || '-')}, fuel ${esc(l.inHo.fuel || '-')}${l.inHo.notes ? ', ' + esc(l.inHo.notes) : ''}</span>` : ''}</div>`).join('')}</section>` : ''}
   ${log.length || b.status !== 'cancelled' ? `<section class="card"><h2>History</h2>${histSummaryHtml(b)}${log.map(l => `<div class="small" style="padding:6px 0;border-top:1px solid var(--line)"><strong>${esc(fmtDT(l.at))}</strong>, ${esc(l.by)}<br>${esc(l.text)}</div>`).join('')}</section>` : ''}</div>`;
@@ -3319,7 +3513,7 @@ function viewSettle(id) {
   const vm = f.vatMode || 'plus', monthly = f.rateType === 'month', pc0 = f.pickupCharges || null;
   const ccOpts = String(S.settings.ccOptions || '4,5').split(',').map(s => +s.trim()).filter(n => n > 0);
   const init = {
-    rentDays: st.rentDays ?? ((+b.days || 0) + (pc0 && f.rateType !== 'month' ? (+pc0.extraDays || 0) : 0)), rentAmount: st.rentAmount ?? '', rentLines: st.rentLines || null,
+    rentDays: st.rentDays ?? (chargeDays(b) + (pc0 && f.rateType !== 'month' ? (+pc0.extraDays || 0) : 0)), rentAmount: st.rentAmount ?? '', rentLines: st.rentLines || null,
     lines: st.lines || (allCharges(f).filter(c => c.type !== 'fine').length ? allCharges(f).filter(c => c.type !== 'fine').map(c => ({ label: chargeName(c), amount: c.amount, mode: vm })) : [{ label: 'Salik', amount: '', mode: vm }, { label: 'Parking', amount: '', mode: vm }]),
     fines: st.fines ?? (r2(allCharges(f).filter(c => c.type === 'fine').reduce((s, c) => s + (+c.amount || 0), 0)) || ''), advance: st.advance ?? paidSoFar(f), method: st.method || (pc0 && pc0.method) || 'cash', ccPct: st.ccPct ?? ((pc0 && pc0.ccPct) || S.settings.defaultCc || ccOpts[ccOpts.length - 1] || 5), notes: st.notes || ''
   };
@@ -3490,10 +3684,10 @@ function agCard(b) {
   const total = Math.max(1, +b.days || Math.round((end - start) / 864e5) || 1);
   const day = st.k === 'done' ? total : Math.max(1, Math.min(total, Math.ceil((Date.now() - start) / 864e5)));
   const pct = st.k === 'done' ? 100 : Math.min(100, Math.max(3, Math.round((Date.now() - start) / Math.max(1, end - start) * 100)));
-  return `<a class="ag-card ${mo ? 'mo' : 'dy'} st-${st.k}" href="#/booking/${b.id}">
+  return `<a class="ag-card ${mo ? 'mo' : 'dy'} st-${st.k} ${dispOn(b) || dispPending(b) ? 'is-disp' : ''}" href="#/booking/${b.id}">
     ${st.k === 'done' ? `<span class="stamp ag-stamp"><b>RETURNED ✓</b><i>${esc(agShort(b.pickedUpAt || b.pickupAt))}</i></span>` : ''}
     <div class="ag-top"><strong class="ag-title">${agrTitle(b)}</strong><strong class="ag-amt num">AED ${money(bookingTotal(b, f))}</strong></div>
-    <div class="ag-car">${carLabel(b)} ${subTag(b)}${b.broker ? `<span class="chip broker">Broker: ${esc(b.broker)}</span>` : ''}<span class="ag-ref">${esc(b.ref)}</span></div>
+    <div class="ag-car">${carLabel(b)} ${subTag(b)}${dispChip(b)}${b.broker ? `<span class="chip broker">Broker: ${esc(b.broker)}</span>` : ''}<span class="ag-ref">${esc(b.ref)}</span></div>
     <div class="ag-dates num">${esc(agShort(agStart(b)))} → ${esc(fmtDT(b.status === 'onrent' ? b.pickupAt : (b.pickedUpAt || b.pickupAt)))}</div>
     <div class="ag-prog"><span class="ag-bar"><i style="width:${pct}%"></i></span><span class="num">${st.k === 'done' ? `${total} day${total === 1 ? '' : 's'}` : `Day ${Math.min(day, total)} of ${total}`}</span></div>
     <div class="ag-foot"><span><span class="ag-dot"></span>${esc(st.text)}</span><span class="muted">${b.extendable ? 'Extendable · ' : ''}${esc(b.salespersonName || '')}</span></div>
@@ -3501,15 +3695,16 @@ function agCard(b) {
 }
 function agBoardHtml(rows) {
   const sorted = rows.slice().sort((a, c) => ((a.status === 'onrent' ? 0 : 1) - (c.status === 'onrent' ? 0 : 1)) || String(agStart(c)).localeCompare(String(agStart(a))));
-  const q = S.agQuick || '', pass = b => !q || (q === 'due' ? agState(b).k === 'due' : q === 'late' ? agState(b).k === 'late' : true);
-  const list = sorted.filter(pass), dl = list.filter(b => rtypeOf(b) !== 'month'), ml = list.filter(b => rtypeOf(b) === 'month');
+  const q = S.agQuick || '', pass = b => !q || (q === 'due' ? agState(b).k === 'due' : q === 'late' ? agState(b).k === 'late' : q === 'disp' ? (dispOn(b) || dispPending(b)) : true);
+  const isDisp = b => dispOn(b) || dispPending(b), nDisp = rows.filter(b => b.status === 'onrent' && isDisp(b)).length;
+  const list = sorted.filter(pass).filter(b => q !== 'disp' || isDisp(b)), dl = list.filter(b => rtypeOf(b) !== 'month'), ml = list.filter(b => rtypeOf(b) === 'month');
   const sum = l => money(l.reduce((s, b) => s + bookingTotal(b, S.listFin.get(b.id)), 0));
   const open = rows.filter(b => b.status === 'onrent'), due = rows.filter(b => agState(b).k === 'due').length, late = rows.filter(b => agState(b).k === 'late').length;
   const tab = S.agTab || 'all';
   const chip = (k, n, l, cls) => `<button class="ag-stat ${cls} ${(k === 'day' || k === 'month' ? S.filter.rtype === k : q === k) ? 'on' : ''}" data-act="agq" data-k="${k}"><b class="num">${n}</b><span>${l}</span></button>`;
   const colH = (cls, l, items) => `<header class="ag-col-h ${cls}"><h2>${l}</h2><span class="num">${items.length} · AED ${sum(items)}</span></header>`;
   const empty = l => `<p class="col-empty">No ${l} agreements${q ? ' for this filter' : ''}.</p>`;
-  return `<div class="ag-strip">${chip('all', open.length, 'Open', 'c-open')}${chip('day', rows.filter(b => rtypeOf(b) !== 'month').length, 'Daily', 'c-day')}${chip('month', rows.filter(b => rtypeOf(b) === 'month').length, 'Monthly', 'c-mo')}${chip('due', due, 'Due back soon', 'c-due')}${chip('late', late, 'Overdue', 'c-late')}<div class="ag-stat c-val"><b class="num">AED ${sum(rows)}</b><span>Total value</span></div></div>
+  return `<div class="ag-strip">${chip('all', open.length, 'Open', 'c-open')}${chip('day', rows.filter(b => rtypeOf(b) !== 'month').length, 'Daily', 'c-day')}${chip('month', rows.filter(b => rtypeOf(b) === 'month').length, 'Monthly', 'c-mo')}${chip('due', due, 'Due back soon', 'c-due')}${chip('late', late, 'Overdue', 'c-late')}${nDisp || q === 'disp' ? chip('disp', nDisp, 'Disputed', 'c-disp') : ''}<div class="ag-stat c-val"><b class="num">AED ${sum(rows)}</b><span>Total value</span></div></div>
     <div class="ag-tabs seg" role="tablist">${[['all', `All ${list.length}`], ['day', `Daily ${dl.length}`], ['month', `Monthly ${ml.length}`]].map(([k, l]) => `<button role="tab" class="${tab === k ? 'on' : ''}" data-act="agtab" data-k="${k}">${l}</button>`).join('')}</div>
     <div class="ag-board tab-${tab}">
       <div class="ag-all">${list.length ? list.map(agCard).join('') : empty('')}</div>
@@ -3518,6 +3713,7 @@ function agBoardHtml(rows) {
     </div>`;
 }
 ACT.agtab = ({ k }) => { S.agTab = k; render(); };
+ACT['go-disp'] = () => { S.agQuick = 'disp'; if (S.filter) { S.filter.status = 'open'; S.filter.rtype = 'all'; } go('#/agreements'); };
 ACT.agq = ({ k }) => { if (k === 'day' || k === 'month') { S.filter.rtype = S.filter.rtype === k ? 'all' : k; S.agQuick = ''; } else if (k === 'all') { S.filter.rtype = 'all'; S.agQuick = ''; S.filter.status = 'open'; } else S.agQuick = S.agQuick === k ? '' : k; render(); };
 const viewAgreements = () => viewBookings('agreements');
 function viewBookings(kind) {
@@ -3595,10 +3791,10 @@ async function loadHist(kind, key) {
 }
 function histSummary(rows, fin) {
   const live = rows.filter(b => b.status !== 'cancelled');
-  const days = live.reduce((a, b) => a + (+b.days || 0), 0);
+  const days = live.reduce((a, b) => a + chargeDays(b), 0), dd = live.reduce((a, b) => a + dispDays(b), 0);
   const billed = live.reduce((a, b) => a + bookingTotal(b, fin.get(b.id)), 0);
   const due = live.reduce((a, b) => { const st = (fin.get(b.id) || {}).settlement; return a + (st && st.totals && st.totals.balance > 0 ? st.totals.balance : 0); }, 0);
-  return `<dl class="kv num"><dt>Bookings</dt><dd>${live.length}${rows.length > live.length ? ` (+${rows.length - live.length} cancelled)` : ''}</dd><dt>Total days</dt><dd>${days}</dd>
+  return `<dl class="kv num"><dt>Bookings</dt><dd>${live.length}${rows.length > live.length ? ` (+${rows.length - live.length} cancelled)` : ''}</dd><dt>Total days</dt><dd>${days}${dd ? ` <span class="muted small">(${dd} disputed, not counted)</span>` : ''}</dd>
     ${isStaff() ? `<dt>Total billed</dt><dd class="big">AED ${money(billed)}</dd><dt>Balance due</dt><dd>${due ? `<strong style="color:var(--late)">AED ${money(due)}</strong>` : 'None'}</dd>` : ''}</dl>`;
 }
 function viewClient(key) {
@@ -4500,7 +4696,7 @@ ACT.slip = ({ id }) => {
     <div class="p-sec"><h2>Vehicle</h2><dl class="p-kv"><dt>Car</dt><dd class="p-big">${esc(b.carName)}</dd><dt>Plate</dt><dd class="p-big">${esc(b.plate)}</dd>${(() => { const c = S.cars.find(x => x.id === b.carId); return c ? `<dt>Color</dt><dd>${esc(c.color || '-')}</dd><dt>Category</dt><dd>${esc(c.category || '-')}</dd>` : ''; })()}</dl></div>
     <div class="p-sec"><h2>Rental period</h2><dl class="p-kv"><dt>Delivery</dt><dd class="p-big">${esc(fmtDT(b.deliveryAt))}</dd><dt>Return</dt><dd class="p-big">${esc(fmtDT(b.pickupAt))}</dd><dt>Days</dt><dd>${b.days}${b.extendable ? ' (extendable)' : ''}</dd><dt>Salesperson</dt><dd>${esc(b.salespersonName || '-')}</dd></dl></div>
     ${e ? `<div class="p-sec"><h2>Charges</h2><table class="p-tbl"><thead><tr><th>Description</th><th class="r">Amount</th><th class="r">VAT ${S.settings.vatRate ?? 5}%</th><th class="r">Total AED</th></tr></thead>
-      <tbody><tr><td>${f.rateType === 'month' ? `Rent estimate, ${b.days} days at ${rateText(f)}` : `Rent ${b.days} days × AED ${money(f.rate)}`} (${MODE_LABEL[f.vatMode]})</td><td class="r">${money(e.net)}</td><td class="r">${money(e.vat)}</td><td class="r">${money(e.gross)}</td></tr>${chargeRows(f, allCharges(f)).map(r => `<tr><td>${esc(r.label)}</td><td class="r">${money(r.net)}</td><td class="r">${money(r.vat)}</td><td class="r">${money(r.gross)}</td></tr>`).join('')}</tbody>
+      <tbody><tr><td>${f.rateType === 'month' ? `Rent estimate, ${chargeDays(b)} days at ${rateText(f)}` : `Rent ${chargeDays(b)} days × AED ${money(f.rate)}`}${dispDays(b) ? ` (${dispDays(b)} disputed, not charged)` : ''} (${MODE_LABEL[f.vatMode]})</td><td class="r">${money(e.net)}</td><td class="r">${money(e.vat)}</td><td class="r">${money(e.gross)}</td></tr>${chargeRows(f, allCharges(f)).map(r => `<tr><td>${esc(r.label)}</td><td class="r">${money(r.net)}</td><td class="r">${money(r.vat)}</td><td class="r">${money(r.gross)}</td></tr>`).join('')}</tbody>
       <tfoot><tr class="p-total"><td colspan="3">Total</td><td class="r">${money(r2(e.gross + chargesGross(f)))}</td></tr>${+f.advance ? `<tr><td colspan="3">Advance paid (${esc(f.advanceMethod || 'cash')})</td><td class="r">${money(f.advance)}</td></tr><tr class="p-total"><td colspan="3">Balance</td><td class="r">${money(r2(e.gross + chargesGross(f) - f.advance))}</td></tr>` : ''}</tfoot></table>
       <p style="font-size:9.5px;color:#555">Salik, parking, traffic fines and other charges during the rental are billed at return. Card payments carry a card charge.</p></div>` : ''}
     ${b.notes ? `<div class="p-sec"><h2>Notes</h2><p>${esc(b.notes)}</p></div>` : ''}
@@ -4517,7 +4713,8 @@ ACT.bill = ({ id }) => {
       ${h(b.deliveryHandover, 'Out')}${h(b.pickupHandover, 'In')}${(b.legs || []).length ? `<dt>Vehicles used</dt><dd>${[...b.legs.map(l => l.plate), b.plate].map(esc).join(' → ')}</dd>` : ''}</dl></div>
     <div class="p-sec"><h2>Charges</h2><table class="p-tbl"><thead><tr><th>Description</th><th>VAT</th><th class="r">Amount</th><th class="r">VAT ${vr}%</th><th class="r">Total AED</th></tr></thead><tbody>
       ${t.rows.map(r => `<tr><td>${esc(r.label)}</td><td>${MODE_LABEL[r.mode]}</td><td class="r">${money(r.net)}</td><td class="r">${money(r.vat)}</td><td class="r">${money(r.gross)}</td></tr>`).join('')}
-      ${t.cc ? `<tr><td>CC charges ${esc(st.ccPct)}%</td><td>+VAT</td><td class="r">${money(t.cc)}</td><td class="r">${money(t.ccVat)}</td><td class="r">${money(t.cc + t.ccVat)}</td></tr>` : ''}</tbody>
+      ${t.cc ? `<tr><td>CC charges ${esc(st.ccPct)}%</td><td>+VAT</td><td class="r">${money(t.cc)}</td><td class="r">${money(t.ccVat)}</td><td class="r">${money(t.cc + t.ccVat)}</td></tr>` : ''}
+      ${dispDays(b) ? `<tr><td colspan="5"><strong>Disputed, not charged: ${dispDays(b)} day${dispDays(b) === 1 ? '' : 's'}</strong> (${esc(fmtDT(dispRange(b).from))} to ${esc(fmtDT(dispRange(b).to))}), ${esc(dispReasonTxt(b.dispute))}</td></tr>` : ''}</tbody>
       <tfoot><tr><td colspan="4">Taxable amount</td><td class="r">${money(t.taxable + t.cc)}</td></tr><tr><td colspan="4">VAT ${vr}%</td><td class="r">${money(t.vat + t.ccVat)}</td></tr>
       ${t.nonTaxable ? `<tr><td colspan="4">Non-taxable (traffic fines)</td><td class="r">${money(t.nonTaxable)}</td></tr>` : ''}
       <tr class="p-total"><td colspan="4">Total</td><td class="r">${money(t.total)}</td></tr>
