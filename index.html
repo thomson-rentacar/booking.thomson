@@ -6,15 +6,17 @@
 <title>Booking</title>
 <meta name="theme-color" content="#F6F8FB">
 <meta name="color-scheme" content="only light">
-<link rel="manifest" href="manifest.json?v=2">
+<link rel="manifest" href="manifest.json?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Booking">
-<link rel="apple-touch-icon" href="app-icon-180.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
-<link rel="icon" type="image/png" sizes="192x192" href="app-icon-192.png">
+<script>/* welcome photo: daylight Dubai from 6 am to 6 pm Dubai time, night Dubai otherwise */
+(function(){var h=(new Date().getUTCHours()+4)%24,t=h>=6&&h<18?'day':'night',f=matchMedia('(max-aspect-ratio: 1/1)').matches?'tall':'wide',u='splash-'+t+'-'+f+'.jpg';document.documentElement.setAttribute('data-sp',t);window.SPLASH_BG=u;var l=document.createElement('link');l.rel='preload';l.as='image';l.href=u;document.head.appendChild(l);})();</script>
+<link rel="apple-touch-icon" href="thomson-icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="thomson-fav-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="thomson-fav-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="thomson-icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -806,7 +808,7 @@ input.missing,select.missing,textarea.missing{border-color:#E4A94A!important;bac
 /* splash waits for the logo before animating */
 #splash:not(.go) *,#splash:not(.go)::before,#splash:not(.go)::after{animation-play-state:paused!important}
 /* logo keeps its shape while loading, never cut in half */
-img.logo,.p-logo,#splash .sp-logo img{aspect-ratio:900/307;object-fit:contain}
+img.logo,.p-logo,#splash .sp-logo img{aspect-ratio:1000/278;object-fit:contain}
 .hero-top{min-width:0}
 .hero-top .logo{flex:none}
 
@@ -814,7 +816,7 @@ img.logo,.p-logo,#splash .sp-logo img{aspect-ratio:900/307;object-fit:contain}
 .dv-wrap{max-width:980px;margin:0 auto}
 .dv{background:#fff;border:1px solid #E3E8EE;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 28px rgba(16,24,40,.06);overflow:hidden;margin-bottom:14px}
 .dv-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px 14px;border-bottom:2px solid var(--navy)}
-.dv-brand{flex:none}.dv-logo{display:block;width:clamp(120px,30vw,230px);height:auto;aspect-ratio:900/307}
+.dv-brand{flex:none}.dv-logo{display:block;width:clamp(120px,30vw,230px);height:auto;aspect-ratio:1000/278}
 .dv-id{text-align:right;min-width:0}
 .dv-eye{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8A6A26;font-weight:800}
 .dv-no{font-family:var(--head);font-size:clamp(24px,6vw,32px);font-weight:800;color:var(--navy);line-height:1.1;margin-top:2px}
@@ -857,20 +859,123 @@ img.logo,.p-logo,#splash .sp-logo img{aspect-ratio:900/307;object-fit:contain}
   .dv-tbl{font-size:13px}.dv-tbl th,.dv-tbl td{padding:7px 6px}
   .dv-acts .btn{flex:1 1 calc(50% - 8px)}
 }
+/* ---- 3.51 welcome screen: city photo, sun glow, light rays, gold logo rising out of the glow ---- */
+#splash{background:#120E16;color:#fff;padding:0}
+#splash::before,#splash::after{display:none}
+#splash.hide{opacity:0;transform:none;transition:opacity .7s ease}
+#splash.hide .sp-in{transform:scale(1.06);opacity:0;transition:transform .7s ease,opacity .6s ease}
+.sp-bg{position:absolute;inset:0;background:#120E16 url(splash-night-wide.jpg) center 30%/cover no-repeat;opacity:0;transform:scale(1.14);animation:spBgIn 1s ease-out both,spKen 9s ease-out both}
+html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
+@media (max-aspect-ratio:1/1){.sp-bg{background-image:url(splash-night-tall.jpg);background-position:center 30%}html[data-sp=day] .sp-bg{background-image:url(splash-day-tall.jpg)}}
+.sp-shade{position:absolute;inset:0;background:radial-gradient(ellipse 55% 30% at 50% 50%,rgba(10,8,16,.42),rgba(10,8,16,0) 100%),radial-gradient(ellipse at 50% 44%,rgba(10,8,16,0) 40%,rgba(10,8,16,.35) 85%),linear-gradient(rgba(8,10,20,.15),rgba(8,10,20,0) 30%,rgba(8,10,20,0) 70%,rgba(8,10,20,.4));opacity:1;animation:spShade 1.8s ease-out both}
+.sp-rays{position:absolute;left:50%;top:44%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,rgba(255,226,160,.07) 0deg 3deg,rgba(255,226,160,0) 3deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 18%,transparent 46%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 18%,transparent 46%);opacity:0;animation:spRaysIn 1.4s ease-out .7s both,spSpin 60s linear infinite;pointer-events:none;mix-blend-mode:screen}
+#splash .sp-glow{position:absolute;left:50%;top:44%;width:min(760px,130vw);aspect-ratio:1;height:auto;border-radius:50%;background:radial-gradient(circle,rgba(255,244,214,.95) 0,rgba(255,214,140,.55) 16%,rgba(240,170,80,.22) 38%,rgba(240,170,80,0) 66%);transform:translate(-50%,-50%) scale(.15);opacity:0;animation:spSun 1.5s cubic-bezier(.2,.8,.2,1) .25s both,spPulse 3.2s ease-in-out 1.8s infinite;mix-blend-mode:screen;pointer-events:none}
+#splash .sp-in{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;padding:0 16px;animation:none;width:auto}
+#splash .sp-logo{overflow:visible;animation:spRise 1.3s cubic-bezier(.2,.8,.2,1) .7s both;filter:drop-shadow(0 4px 14px rgba(0,0,0,.75))}
+#splash .sp-logo img{width:min(720px,88vw);aspect-ratio:1000/278}
+#splash .sp-logo::after{display:none}
+#splash .sp-logo .wordmark{background:rgba(0,0,0,.35);color:#F2D58A}
+#splash .sp-title{margin:clamp(18px,3.5vh,34px) 0 0;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:clamp(17px,3.6vw,30px);letter-spacing:.14em;color:#FFF3D6;text-shadow:0 2px 12px rgba(0,0,0,.7),0 0 24px rgba(255,200,120,.35);opacity:0;animation:spSub 1s ease-out 1.8s both;max-width:94vw;line-height:1.3}
+.sp-skip{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:2;font:600 13px/1 var(--body,system-ui);color:#fff;background:rgba(20,20,28,.55);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;animation:spFade .4s ease 1s both}
+.sp-skip:hover{background:rgba(20,20,28,.75)}
+#splash .sp-foot{left:0;right:0;color:rgba(255,240,215,.75);text-shadow:0 1px 4px rgba(0,0,0,.8);opacity:0;animation:spFade .5s ease 2s both}
+@keyframes spBgIn{to{opacity:1}}
+@keyframes spKen{from{transform:scale(1.14)}to{transform:scale(1)}}
+@keyframes spShade{from{background-color:rgba(6,6,12,.75)}to{background-color:rgba(6,6,12,0)}}
+@keyframes spRaysIn{to{opacity:1}}
+@keyframes spSpin{to{rotate:360deg}}
+@keyframes spSun{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}60%{opacity:1}100%{opacity:.32;transform:translate(-50%,-50%) scale(1)}}
+@keyframes spPulse{0%,100%{opacity:.32}50%{opacity:.24}}
+@keyframes spRise{0%{opacity:0;transform:scale(.3);filter:blur(10px) brightness(2.4) drop-shadow(0 6px 18px rgba(0,0,0,0))}60%{opacity:1;filter:blur(0) brightness(1.4) drop-shadow(0 6px 18px rgba(0,0,0,.3))}100%{opacity:1;transform:none;filter:blur(0) brightness(1) drop-shadow(0 4px 14px rgba(0,0,0,.75))}}
+@keyframes spSub{from{opacity:0;letter-spacing:.5em}to{opacity:1;letter-spacing:.14em}}
+@media (min-width:1000px){#splash .sp-logo img{width:min(760px,50vw)}}
+@media (max-height:520px) and (orientation:landscape){#splash .sp-logo img{width:min(460px,56vw)}}
+@media (prefers-reduced-motion:reduce){.sp-bg,.sp-shade,.sp-rays,#splash .sp-glow,#splash .sp-logo,#splash .sp-title,.sp-skip,#splash .sp-foot{animation:none!important;opacity:1;transform:none;filter:none}#splash .sp-glow{transform:translate(-50%,-50%);opacity:.7}.sp-rays{opacity:.6}}
+
+/* ---- 3.52 waving UAE flag ---- */
+.uae-flag{display:block;overflow:visible}
+.uae-flag .fl-pole{fill:url(#flPole)}
+#splash .sp-flag{width:clamp(90px,16vw,150px);height:auto;margin:0 0 clamp(6px,1.5vh,14px);opacity:0;animation:spFade .8s ease .5s both;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.hero-top .hero-flag{width:62px;height:auto;flex:none;margin-left:4px}
+@media (max-width:420px){.hero-top .hero-flag{width:50px}}
+@media (prefers-reduced-motion:reduce){#splash .sp-flag{animation:none;opacity:1}}
+
+/* ---- 3.53 full-screen waving UAE flag before the welcome screen ---- */
+.sp-uae{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block;background:#0E0E12;transition:opacity .9s ease,transform 1.1s cubic-bezier(.5,0,.3,1),filter 1s ease}
+.sp-uae.out{opacity:0;transform:scale(1.12);filter:blur(6px);pointer-events:none}
+.sp-uae.gone{display:none}
+#splash:not(.go) .sp-skip{animation-play-state:running!important}
+
+/* readable text on the bright daytime photo */
+#splash .sp-title{background:rgba(12,14,26,.42);padding:.35em 1.1em;border-radius:999px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#splash .sp-foot{left:50%;right:auto;transform:translateX(-50%);background:rgba(12,14,26,.4);padding:6px 14px;border-radius:12px;white-space:nowrap}
+
+/* ---- 3.55 event intro (flag, fireworks, Eid), dims to dark before the welcome picture ---- */
+.sp-uae{display:none}
+.sp-intro{position:absolute;inset:0;z-index:1;background:#0B0B12;transition:opacity .6s ease}
+.sp-intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter .5s ease}
+.sp-intro.dim canvas{filter:brightness(0)}
+.sp-intro.dim .intro-greet{opacity:0!important;transition:opacity .35s ease}
+.sp-intro.out{opacity:0;pointer-events:none}
+.sp-intro.gone{display:none}
+.intro-greet{position:absolute;left:0;right:0;padding:0 18px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:clamp(26px,6vw,58px);line-height:1.2;color:#FFE7A8;text-shadow:0 3px 18px rgba(0,0,0,.75),0 0 30px rgba(255,200,110,.35);opacity:0;animation:igIn .7s ease-out .25s both;pointer-events:none}
+.intro-greet.k-flag{bottom:14%;color:#fff;text-shadow:0 3px 16px rgba(0,0,0,.8)}
+.intro-greet.k-fireworks{top:58%}
+.intro-greet.k-eid{top:63%}
+@keyframes igIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#splash:not(.go) .intro-greet{animation-play-state:running!important}
+#splash .sp-greet2{margin:12px 0 0;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(15px,3vw,22px);color:#FFE2A0;letter-spacing:.06em;text-shadow:0 2px 8px rgba(0,0,0,.9);background:rgba(12,14,26,.5);padding:.3em 1em;border-radius:999px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;animation:spFade .8s ease 2.2s both}
+.ev-prev{position:fixed;inset:0;z-index:300}
+.ev-prev .sp-intro{z-index:auto}
+/* greeting chip on the dashboard */
+.hero-greet{flex:none;font-size:13px;font-weight:600;color:var(--gold-ink,#7A5A12);background:#FBF3DF;border:1px solid #EAD9AE;border-radius:999px;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hero-ev{display:flex;align-items:center;gap:8px;min-width:0}
+.hero-greet{display:none}
+@media (min-width:1500px){.hero-greet{display:inline-block}}
+.ev-row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ev-row:last-child{border-bottom:0}
+.ev-row .ev-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ev-now{background:#E3F4E8;color:#1B6B3A;border-radius:999px;font-size:12px;font-weight:700;padding:2px 8px;margin-left:6px}
+.snd-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ---- 3.56 car photos and client brochure ---- */
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+.ph-t{position:relative;border-radius:10px;overflow:hidden;background:#EEF2F6;aspect-ratio:4/3}
+.ph-t img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-t .ph-cover{position:absolute;left:6px;top:6px;background:rgba(201,160,72,.95);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
+.ph-t .ph-acts{position:absolute;right:4px;bottom:4px;display:flex;gap:4px}
+.ph-t .ph-acts button{background:rgba(15,20,30,.7);color:#fff;border:0;border-radius:8px;font-size:12px;padding:4px 7px;cursor:pointer}
+.ph-add{display:flex;align-items:center;justify-content:center;border:2px dashed var(--line-2);border-radius:10px;aspect-ratio:4/3;color:var(--muted);font-weight:600;cursor:pointer;text-align:center;font-size:13px;padding:6px}
+.br-doc{font:12px/1.45 var(--body);color:#1b1b1b}
+.br-name{font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:700;color:#16324F;margin:4px 0 2px}
+.br-sub{color:#8A6A26;font-weight:600;letter-spacing:.04em;margin:0 0 10px}
+.br-hero{width:100%;height:300px;object-fit:cover;border-radius:6px;display:block}
+.br-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.br-grid img{width:100%;height:150px;object-fit:cover;border-radius:6px;display:block}
+.br-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;page-break-inside:avoid}
+.br-box{border:1px solid #E2D3A8;border-radius:6px;padding:8px 10px;background:#FFFBF0}
+.br-box h3{margin:0 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8A6A26}
+.br-rate{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}
+.br-rate strong{color:#16324F}
+.br-foot{margin-top:12px;text-align:center;color:#7A6A4A;font-size:10.5px;border-top:2px solid #C9A048;padding-top:6px}
+
 :root{color-scheme:only light}
 .chip.broker{background:#FBF3DF;color:#7A5A12;border:1px solid #EAD9AE}
 </style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="Loading">
+  <div class="sp-bg" aria-hidden="true"></div>
+  <div class="sp-shade" aria-hidden="true"></div>
+  <div class="sp-rays" aria-hidden="true"></div>
   <div class="sp-glow" aria-hidden="true"></div>
   <div class="sp-in">
     <div class="sp-logo" id="sp-logo"></div>
-    <p class="sp-welcome"><span>Welcome to</span></p>
     <h1 class="sp-title" id="sp-name"></h1>
-    <div class="sp-line" aria-hidden="true"></div>
-    <div class="sp-road" aria-hidden="true"><span></span></div>
+    <p class="sp-greet2" id="sp-greet2" hidden></p>
   </div>
+  <div class="sp-intro" id="sp-intro" aria-hidden="true"><canvas></canvas></div>
+  <button class="sp-skip" type="button" id="sp-skip">Skip &rsaquo;</button>
   <p class="sp-foot" id="sp-foot"></p>
 </div>
 <div id="app"></div>
@@ -886,7 +991,7 @@ img.logo,.p-logo,#splash .sp-logo img{aspect-ratio:900/307;object-fit:contain}
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.50-2026';
+const APP_VERSION = '3.56-2026';
 const APP_CREDIT = 'Designed and developed by Sajid';
 /* branding comes from config.js, so the same app works for any company */
 const BR = Object.assign({ company: 'Thomson Rent A Car LLC', name: 'Thomson Rent A Car', short: 'Thomson', tagline: 'Rent A Car', service: 'Car Rental Booking Service' }, window.BRAND || {});
@@ -921,6 +1026,7 @@ const ICON = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   car: '<path d="M3.5 13.5 5.5 7h13l2 6.5V18h-17z M3.5 13.5h17 M7 16h.01 M17 16h.01 M6 18v2 M18 18v2"/>',
   more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   left: '<path d="M15 6l-6 6 6 6"/>',
   right: '<path d="M9 6l6 6-6 6"/>',
   agr: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M14 3v5h5 M9 13h7 M9 17h5"/>',
@@ -1060,23 +1166,225 @@ function friendlyError(e) {
   return (e && e.message) || 'Something went wrong. Try again.';
 }
 
+
+/* waving UAE flag on a gold pole, drawn as SVG and moved every frame */
+let FLAG_N = 0;
+function uaeFlag(cls) {
+  const id = 'fl' + (++FLAG_N);
+  return `<svg class="uae-flag ${cls}" viewBox="0 -4 150 114" aria-label="UAE flag" role="img" data-flag="${id}">
+    <defs><linearGradient id="${id}p" x1="0" x2="1"><stop offset="0" stop-color="#8A6A26"/><stop offset=".5" stop-color="#F3D58A"/><stop offset="1" stop-color="#9A7A33"/></linearGradient>
+    <radialGradient id="${id}b" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFF1C2"/><stop offset=".5" stop-color="#E2B84E"/><stop offset="1" stop-color="#8A6A26"/></radialGradient></defs>
+    <rect x="10" y="8" width="4" height="102" rx="2" fill="url(#${id}p)"/><circle cx="12" cy="7" r="5.5" fill="url(#${id}b)"/>
+    <g class="fl-cloth"><path fill="#00843D"/><path fill="#FFFFFF"/><path fill="#111111"/><path fill="#C8102E"/><g class="fl-shade"></g></g></svg>`;
+}
+(function flagLoop() {
+  const X0 = 14, W = 120, H = 60, Y0 = 12, N = 24;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wave = (x, t) => { const k = x / W; return k * (8 * Math.sin(k * 7.5 - t * 4.2) + 2.6 * Math.sin(k * 15 - t * 6.3)); };
+  const sway = (x, t) => { const k = x / W; return -k * k * 4 * (1 + Math.sin(t * 1.3)) ; };
+  const pt = (x, y, t) => { const dy = wave(x, t); return [X0 + x + sway(x, t) * 0.4, Y0 + y + dy + (y / H) * dy * 0.15]; };
+  const poly = (xa, xb, ya, yb, t) => {
+    const top = [], bot = [];
+    for (let i = 0; i <= N; i++) { const x = xa + (xb - xa) * i / N; top.push(pt(x, ya, t)); bot.push(pt(x, yb, t)); }
+    return 'M' + top.concat(bot.reverse()).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
+  };
+  function draw(t) {
+    document.querySelectorAll('svg.uae-flag').forEach(svg => {
+      const ps = svg.querySelectorAll('.fl-cloth>path'); if (ps.length < 4) return;
+      const r = W * 0.25;
+      ps[0].setAttribute('d', poly(r, W, 0, H / 3, t));
+      ps[1].setAttribute('d', poly(r, W, H / 3, 2 * H / 3, t));
+      ps[2].setAttribute('d', poly(r, W, 2 * H / 3, H, t));
+      ps[3].setAttribute('d', poly(0, r + 0.6, 0, H, t));
+      const g = svg.querySelector('.fl-shade'); let h = '';
+      for (let i = 0; i < 30; i++) {
+        const xa = W * i / 30, xb = W * (i + 1) / 30, xm = (xa + xb) / 2;
+        const slope = (wave(xm + 1, t) - wave(xm - 1, t)) / 2;
+        const o = Math.min(.3, Math.abs(slope) * .45);
+        h += `<path d="${poly(xa, xb + .4, 0, H, t)}" fill="${slope > 0 ? '#000' : '#fff'}" fill-opacity="${o.toFixed(2)}"/>`;
+      }
+      g.innerHTML = h;
+    });
+  }
+  if (reduce) { setTimeout(() => draw(0), 0); document.addEventListener('DOMContentLoaded', () => draw(0)); window.addEventListener('hashchange', () => setTimeout(() => draw(0), 50)); return; }
+  const loop = ts => { if (!document.hidden) draw(ts / 1000); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+})();
 /* start-up screen: shown while the app signs in, at least 1.5 seconds */
 const SPLASH_T0 = Date.now();
 function hideSplash() {
   const el = document.getElementById('splash'); if (!el || el.dataset.hiding) return;
   el.dataset.hiding = '1';
-  setTimeout(() => { el.classList.add('hide'); setTimeout(() => el.remove(), 450); }, Math.max(0, (matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 1700) - (Date.now() - (window.SPLASH_GO || SPLASH_T0))));
+  const fin = () => { el.classList.add('hide'); setTimeout(() => el.remove(), 750); };
+  const min = matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 3600;
+  const wait = () => {
+    if (window.SPLASH_SKIP) return fin();
+    if (!window.SPLASH_GO) return setTimeout(wait, 100);       // the flag is still waving
+    setTimeout(() => { if (document.getElementById('splash')) fin(); }, Math.max(0, min - (Date.now() - window.SPLASH_GO)));
+  };
+  wait();
 }
+/* ========================================================= events, start-up animations and welcome sound */
+const DEFAULT_EVENTS = [
+  { id: 'nd', name: 'UAE National Day', from: '2026-11-25', to: '2026-12-03', yearly: true, anim: 'flag', greet: 'Happy UAE National Day' },
+  { id: 'cd', name: 'Commemoration Day', from: '2026-11-30', to: '2026-11-30', yearly: true, anim: 'flag', greet: 'Commemoration Day' },
+  { id: 'fd', name: 'UAE Flag Day', from: '2026-11-01', to: '2026-11-03', yearly: true, anim: 'flag', greet: 'UAE Flag Day' },
+  { id: 'ny', name: 'New Year', from: '2026-12-31', to: '2027-01-02', yearly: true, anim: 'fireworks', greet: 'Happy New Year {year}' }
+];
+const ANIMS = [['flag', 'Waving UAE flag'], ['fireworks', 'Gold fireworks'], ['eid', 'Crescent moon and stars'], ['none', 'No animation, greeting only']];
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function evActive(e, day) {
+  if (!e || !e.from || !e.to) return false;
+  if (!e.yearly) return day >= e.from && day <= e.to;
+  const f = e.from.slice(5), t = e.to.slice(5), m = day.slice(5);
+  return f <= t ? m >= f && m <= t : m >= f || m <= t;
+}
+const evSpan = e => { const d = (new Date(e.to + 'T12:00') - new Date(e.from + 'T12:00')) / 864e5; return d < 0 ? d + 365 : d; };
+const activeEvent = (list, day) => (list || []).filter(e => evActive(e, day)).sort((x, y) => evSpan(x) - evSpan(y))[0] || null;
+const evGreet = (e, day) => String((e && e.greet) || '').replace(/\{year\}/gi, () => { const d = new Date((day || localDay()) + 'T12:00'); return d.getMonth() === 11 && d.getDate() > 20 ? d.getFullYear() + 1 : d.getFullYear(); });
+function cachedEvents() { try { const v = JSON.parse(localStorage.getItem('tb-events') || 'null'); if (Array.isArray(v)) return v; } catch (e) { } return DEFAULT_EVENTS; }
+const evList = () => Array.isArray(S.settings && S.settings.events) ? S.settings.events : DEFAULT_EVENTS;
+function cacheEvents() { try { localStorage.setItem('tb-events', JSON.stringify(evList())); } catch (e) { } }
+
+/* the full-screen intro: draws on a canvas inside host, then dims to dark and calls done() */
+function playIntro(kind, host, greet, done) {
+  const cv = host && host.querySelector('canvas');
+  const fin = () => { if (host) host.classList.add('gone'); done && done(); return () => {}; };
+  if (!cv || !cv.getContext || !kind || kind === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) return fin();
+  const ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  let W, H, tex, raf, stopped = false, ended = false, t0 = null;
+  if (greet) { const g = document.createElement('div'); g.className = 'intro-greet k-' + kind; g.textContent = greet; host.appendChild(g); }
+  /* --- UAE flag: drawn once, then sliced into thin columns that ripple like cloth --- */
+  function buildFlag() {
+    const TW = Math.round(W * 1.12), TH = Math.round(H * 1.24);
+    tex = document.createElement('canvas'); tex.width = TW; tex.height = TH;
+    const t = tex.getContext('2d'), r = Math.round(TW * (W > H ? .25 : .3));
+    t.fillStyle = '#00843D'; t.fillRect(r, 0, TW - r, TH / 3 + 1);
+    t.fillStyle = '#FFFFFF'; t.fillRect(r, TH / 3, TW - r, TH / 3 + 1);
+    t.fillStyle = '#141414'; t.fillRect(r, 2 * TH / 3, TW - r, TH / 3);
+    t.fillStyle = '#CE1126'; t.fillRect(0, 0, r + 1, TH);
+    t.globalAlpha = .05; t.fillStyle = '#000';
+    for (let y = 0; y < TH; y += 3 * dpr) t.fillRect(0, y, TW, dpr * .8);
+    for (let x = 0; x < TW; x += 3 * dpr) t.fillRect(x, 0, dpr * .8, TH);
+    t.globalAlpha = 1;
+  }
+  const wave = (k, tm) => 0.55 * Math.sin(k * 9.0 - tm * 3.3) + 0.3 * Math.sin(k * 15.5 - tm * 5.1 + 1.3) + 0.15 * Math.sin(k * 4.1 - tm * 1.7);
+  function drawFlag(tm) {
+    const step = Math.max(2, Math.round(2 * dpr)), TW = tex.width, TH = tex.height;
+    const A = Math.min(H * 0.055, W * 0.05), ox = (TW - W) / 2;
+    ctx.fillStyle = '#0E0E12'; ctx.fillRect(0, 0, W, H);
+    for (let x = 0; x < W; x += step) {
+      const k = x / W, amp = A * (0.35 + 0.65 * k);
+      const w0 = wave(k, tm), w1 = wave(k + step / W, tm);
+      const dy = w0 * amp, slope = (w1 - w0) * amp / step;
+      ctx.drawImage(tex, ox + x + Math.sin(k * 9.0 - tm * 3.3) * W * 0.006, 0, step, TH, x, dy - H * 0.12, step + 1, H * 1.24);
+      const l = Math.max(-1, Math.min(1, slope * 4.5));
+      ctx.fillStyle = l > 0 ? `rgba(0,0,0,${(l * .42).toFixed(3)})` : `rgba(255,255,255,${(-l * .22).toFixed(3)})`;
+      ctx.fillRect(x, 0, step + 1, H);
+    }
+    const g = ctx.createRadialGradient(W * .3, H * .2, 0, W * .5, H * .5, Math.max(W, H) * .85);
+    g.addColorStop(0, 'rgba(255,250,235,.10)'); g.addColorStop(.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  /* --- gold fireworks --- */
+  const parts = []; let nextBurst = 0;
+  const GOLD = ['#FFD46B', '#F3C24A', '#FFF1C2', '#E8A93A', '#FFFFFF', '#FFB54A'];
+  function burst() {
+    const x = W * (0.15 + Math.random() * 0.7), y = H * (0.12 + Math.random() * 0.38), n = 70 + (Math.random() * 40 | 0);
+    const col = GOLD[Math.random() * GOLD.length | 0], sp = Math.min(W, H) * (0.0045 + Math.random() * 0.003);
+    for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n + Math.random() * .1, v = sp * (0.6 + Math.random() * 0.5); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: Math.random() < .25 ? '#FFFFFF' : col }); }
+  }
+  function drawFire(tm) {
+    ctx.fillStyle = 'rgba(7,7,16,.22)'; ctx.fillRect(0, 0, W, H);
+    if (tm >= nextBurst) { burst(); nextBurst = tm + 0.28 + Math.random() * 0.22; }
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += Math.min(W, H) * 0.00006; p.vx *= .985; p.vy *= .985; p.life -= 0.0095;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.1 * dpr, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+  /* --- Eid: gold crescent and twinkling stars --- */
+  const stars = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random() * 0.8, r: Math.random() * 1.3 + .3, p: Math.random() * 6 }));
+  function drawEid(tm) {
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#060B1E'); g.addColorStop(1, '#14204A');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    stars.forEach(s => { ctx.globalAlpha = .35 + .65 * Math.abs(Math.sin(tm * 2 + s.p)); ctx.fillStyle = '#FFF6DA'; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r * dpr, 0, 7); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    const R = Math.min(W, H) * 0.17, cx = W / 2, cy = H * 0.38 - Math.min(1, tm / 1.2) * H * 0.02, k = Math.min(1, tm / 0.8);
+    const glow = ctx.createRadialGradient(cx, cy, R * .4, cx, cy, R * 2.4); glow.addColorStop(0, `rgba(255,214,120,${.35 * k})`); glow.addColorStop(1, 'rgba(255,214,120,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    const m = document.createElement('canvas'); m.width = W; m.height = H; const mc = m.getContext('2d');
+    const gg = mc.createLinearGradient(cx - R, cy - R, cx + R, cy + R); gg.addColorStop(0, '#FFF1C2'); gg.addColorStop(.5, '#E2B84E'); gg.addColorStop(1, '#9A7A33');
+    mc.fillStyle = gg; mc.beginPath(); mc.arc(cx, cy, R, 0, 7); mc.fill();
+    mc.globalCompositeOperation = 'destination-out'; mc.beginPath(); mc.arc(cx + R * .42, cy - R * .14, R * .86, 0, 7); mc.fill();
+    ctx.globalAlpha = k; ctx.drawImage(m, 0, 0);
+    // small star beside the crescent
+    const sx = cx + R * .55, sy = cy - R * .05, sr = R * .16; ctx.fillStyle = '#FFE7A8'; ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const rr = i % 2 ? sr * .42 : sr, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  function size() {
+    W = Math.round(cv.clientWidth * dpr) || 1; H = Math.round(cv.clientHeight * dpr) || 1; cv.width = W; cv.height = H;
+    if (kind === 'flag') buildFlag();
+  }
+  function frame(ts) {
+    if (stopped) return;
+    if (t0 == null) t0 = ts;
+    const tm = (ts - t0) / 1000;
+    if (kind === 'flag') drawFlag(ts / 1000); else if (kind === 'fireworks') drawFire(tm); else drawEid(tm);
+    raf = requestAnimationFrame(frame);
+  }
+  function end() {
+    if (ended) return; ended = true;
+    host.classList.add('dim');                                         // the intro dims to dark first
+    setTimeout(() => { done && done(); host.classList.add('out'); }, 500);  // then the welcome picture comes up
+    setTimeout(() => { stopped = true; cancelAnimationFrame(raf); host.classList.add('gone'); }, 1150);
+  }
+  size(); raf = requestAnimationFrame(frame);
+  addEventListener('resize', () => { if (!stopped) size(); });
+  setTimeout(end, kind === 'flag' ? 1500 : kind === 'fireworks' ? 2600 : 2400);
+  return end;
+}
+
+/* welcome sound: uploaded by the admin, kept on each device so it can play at once */
+const SND_MAX = 800 * 1024;
+let sndEl = null;
+function welcomeAudio() { if (!sndEl) { sndEl = new Audio(); sndEl.preload = 'auto'; } let src = ''; try { src = localStorage.getItem('tb-sound') || ''; } catch (e) { } if (src && sndEl.src !== src) sndEl.src = src; return src ? sndEl : null; }
+const sndMode = () => { let m = ''; try { m = localStorage.getItem('tb-sound-mode') || ''; } catch (e) { } return (S.settings && S.settings.soundOn) || m || 'login'; };
+function playWelcome() { const a = welcomeAudio(); if (!a) return; try { a.currentTime = 0; a.volume = Math.max(0, Math.min(1, ((S.settings && S.settings.soundVol) ?? 80) / 100)); const p = a.play(); if (p) p.catch(() => { }); } catch (e) { } }
+function primeWelcome() { const a = welcomeAudio(); if (!a) return; try { a.muted = true; const p = a.play(); if (p) p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); } catch (e) { } }
+async function syncSound() {   // after sign-in: keep this device's copy of the sound up to date
+  const st = S.settings || {}, mode = st.soundOn || 'login';
+  try { localStorage.setItem('tb-sound-mode', mode); } catch (e) { }
+  let have = ''; try { have = localStorage.getItem('tb-sound-at') || ''; } catch (e) { }
+  if (!st.soundAt) { try { localStorage.removeItem('tb-sound'); localStorage.removeItem('tb-sound-at'); } catch (e) { } return; }
+  if (have === st.soundAt) return;
+  try { const d = await db.doc('meta/sound').get(); if (d.exists && d.data().data) { localStorage.setItem('tb-sound', d.data().data); localStorage.setItem('tb-sound-at', st.soundAt); } } catch (e) { }
+}
+
 (function initSplash() {
   const f = document.getElementById('sp-foot'); if (f) f.innerHTML = `Version ${APP_VERSION}<br>${APP_CREDIT}`;
-  const l = document.getElementById('sp-logo'); if (l) l.innerHTML = LOGO_URL ? `<img src="${LOGO_URL}" alt="${esc(BR.name)}" width="900" height="307" decoding="async" fetchpriority="high">` : `<div class="wordmark"><span class="wm-1">${esc(BR.short)}</span><span class="wm-2">${esc(BR.tagline)}</span></div>`;
+  const l = document.getElementById('sp-logo'); if (l) l.innerHTML = LOGO_URL ? `<img src="${LOGO_URL}" alt="${esc(BR.name)}" width="1000" height="278" decoding="async" fetchpriority="high">` : `<div class="wordmark"><span class="wm-1">${esc(BR.short)}</span><span class="wm-2">${esc(BR.tagline)}</span></div>`;
   const words = (LOGO_URL ? BR.service : `${BR.name} ${BR.service}`).split(/\s+/).filter(Boolean);
   const tt = document.getElementById('sp-name'); if (tt) { tt.setAttribute('aria-label', words.join(' ')); tt.innerHTML = words.map((w, i) => `<span class="sp-w" style="--i:${i}" aria-hidden="true"><span>${esc(w)}</span></span>`).join(' '); }
   document.title = `${BR.short} Booking`;
   const sp = document.getElementById('splash'), go = () => { if (sp && !sp.classList.contains('go')) { sp.classList.add('go'); window.SPLASH_GO = Date.now(); } };
-  const im = l && l.querySelector('img');
-  if (!im || im.complete) go(); else { im.addEventListener('load', go); im.addEventListener('error', go); setTimeout(go, 1200); }
-  setTimeout(hideSplash, 7000);
+  /* the waving flag plays first; the welcome screen starts when the flag is done and the logo and photo are ready */
+  const im = l && l.querySelector('img'); let need = 3; const one = () => { if (--need <= 0) go(); };
+  const EV = activeEvent(cachedEvents(), localDay()), greet = EV ? evGreet(EV, localDay()) : '';
+  window.SPLASH_EV = EV;
+  const g2 = document.getElementById('sp-greet2'); if (g2 && greet) { g2.textContent = greet; g2.hidden = false; }
+  const endFlag = playIntro(EV && EV.anim, document.getElementById('sp-intro'), EV && EV.anim !== 'none' ? greet : '', one);
+  if (sndMode() === 'open') playWelcome();
+  if (!im || im.complete) one(); else { im.addEventListener('load', one); im.addEventListener('error', one); }
+  const bg = new Image(); bg.onload = bg.onerror = one; bg.src = window.SPLASH_BG || 'splash-night-wide.jpg';
+  setTimeout(go, 4300);
+  const sk = document.getElementById('sp-skip');
+  if (sk) sk.addEventListener('click', () => { window.SPLASH_SKIP = 1; endFlag(); go(); const el = document.getElementById('splash'); if (!el) return; if (el.dataset.hiding) { el.classList.add('hide'); setTimeout(() => el.remove(), 750); } });
+  setTimeout(hideSplash, 12000);
 })();
 function boot() {
   if (!configured) { document.body.classList.add('no-nav'); $('#app').innerHTML = viewNotConfigured(); hideSplash(); return; }
@@ -1139,7 +1447,7 @@ function startListeners() {
   L.push(db.collection('cars').onSnapshot(s => { S.loadedCars = true; S.cars = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => carTitle(a).localeCompare(carTitle(b)) || (a.plate || '').localeCompare(b.plate || '')); refresh(); }, onErr));
   L.push(db.collection('salespeople').onSnapshot(s => { S.loadedSales = true; S.sales = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || '')); refresh(); }, onErr));
   L.push(db.collection('users').onSnapshot(s => { S.users = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || '')); refresh(); }, onErr));
-  L.push(db.doc('meta/settings').onSnapshot(d => { S.settings = d.exists ? d.data() : {}; refresh(); }, onErr));
+  L.push(db.doc('meta/settings').onSnapshot(d => { S.settings = d.exists ? d.data() : {}; cacheEvents(); syncSound().then(() => { if (S.playSoundAfterLogin) { S.playSoundAfterLogin = false; playWelcome(); } }); refresh(); }, onErr));
   L.push(db.collection('garage').where('status', '==', 'open').onSnapshot(s => { S.garage = new Map(s.docs.map(d => [d.data().carId, { id: d.id, ...d.data() }])); refresh(); }, onErr));
   L.push(db.collection('bookings').where('status', 'in', ACTIVE).onSnapshot(s => { S.active = new Map(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); refresh(); tick(true); }, onErr));
   subscribeDay();
@@ -1217,7 +1525,7 @@ function ask({ title, text = '', ok = 'Confirm', input = null, danger = false })
   });
 }
 function brand(cls = '') {
-  return LOGO_URL ? `<img src="${esc(LOGO_URL)}" class="logo ${cls}" alt="${esc(BR.name)}" width="900" height="307" decoding="async">`
+  return LOGO_URL ? `<img src="${esc(LOGO_URL)}" class="logo ${cls}" alt="${esc(BR.name)}" width="1000" height="278" decoding="async">`
     : `<div class="wordmark ${cls}" aria-label="${esc(BR.name)}"><span class="wm-1">${esc(BR.short)}</span><span class="wm-2">${esc(BR.tagline)}</span></div>`;
 }
 const loading = () => `<div class="empty"><p>Loading…</p></div>`;
@@ -1320,7 +1628,7 @@ function render() {
     home: viewHome, bookings: viewBookings, new: () => viewForm(null), edit: () => viewForm(id), booking: () => viewDetail(id),
     settle: () => viewSettle(id), onrent: viewOnRent, more: viewMore, cars: viewCars, sales: viewSales, users: viewUsers,
     settings: viewSettings, account: viewAccount, calendar: viewCalendar, sublease: viewSublease,
-    client: () => viewClient(id), agreements: viewAgreements, expiry: viewExpiry, car: () => viewCarHistory(id), import: viewImport, categories: viewCategories, garage: viewGarage, nrm: viewNrm, reset: viewReset
+    client: () => viewClient(id), agreements: viewAgreements, expiry: viewExpiry, car: () => viewCarHistory(id), events: viewEvents, import: viewImport, categories: viewCategories, garage: viewGarage, nrm: viewNrm, reset: viewReset
   };
   if (r !== 'cars') S.carSel = null;
   if (!['booking', 'edit', 'settle'].includes(r) && S.detailId) { S.detailUnsub.forEach(f => f()); S.detailUnsub = []; S.detailId = null; }
@@ -1332,9 +1640,9 @@ function render() {
   if (v.mount) v.mount();
 }
 function navBar(r) {
-  const items = [['home', 'Dashboard', 'home'], ['bookings', 'Bookings', 'list'], ['quick', 'New', 'plus'], ['agreements', 'Agreements', 'agr'], ['more', 'More', 'more']];
+  const items = [['home', 'Dashboard', 'home'], ['bookings', 'Bookings', 'list'], ['quick', 'New', 'plus'], ['agreements', 'Agreements', 'agr'], ['more', 'Settings', 'gear']];
   const cb = S.detailId && getB(S.detailId);
-  const map = { calendar: 'more', expiry: 'more', booking: cb && kindOf(cb) === 'agreements' ? 'agreements' : 'bookings', edit: 'bookings', settle: 'bookings', client: 'bookings', new: 'quick', car: 'more', cars: 'more', sublease: 'more', import: 'more', categories: 'more', garage: 'more', nrm: 'more', reset: 'more', sales: 'more', users: 'more', settings: 'more', account: 'more', onrent: 'more' };
+  const map = { calendar: 'more', expiry: 'more', booking: cb && kindOf(cb) === 'agreements' ? 'agreements' : 'bookings', edit: 'bookings', settle: 'bookings', client: 'bookings', new: 'quick', car: 'more', cars: 'more', sublease: 'more', import: 'more', categories: 'more', garage: 'more', nrm: 'more', reset: 'more', sales: 'more', users: 'more', settings: 'more', account: 'more', onrent: 'more', events: 'more' };
   const cur = map[r] || r;
   return `<nav class="nav" aria-label="Main">${items.map(([k, label, ic]) => k === 'quick'
     ? `<a href="#" role="button" data-act="quick" class="add ${cur === k ? 'on' : ''}" aria-label="New: quick actions"><span class="plus">${ico(ic)}</span>${label}</a>`
@@ -1450,7 +1758,7 @@ function expectedBackOn(D, mode) {
   return S.cars.filter(c => c.active !== false && forRent(c) && (mode === 'both' || (mode === 'sub' ? isSub(c) : !isSub(c))))
     .map(c => ({ c, st: carDayStatus(c.id, D) })).filter(x => x.st.state === 'expected').sort((a, b) => a.st.at.localeCompare(b.st.at));
 }
-/* categories: defined once under More, Categories (kept in order) */
+/* categories: defined once under Settings, Categories (kept in order) */
 function catList() {
   if (Array.isArray(S.settings.categories)) return S.settings.categories;
   const order = String(S.settings.categoryOrder || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -1523,7 +1831,7 @@ function viewHome() {
   const dayWord = dayWordFor(D).toLowerCase().startsWith('to') ? dayWordFor(D).toLowerCase() : 'this day';
   const tab = S.homeTab;
   const head = `<section class="hero home">${SKYLINE}<div class="hero-in">
-    <div class="hero-top">${brand()}<div style="flex:1"></div><span class="bell-m">${bellHtml(true)}</span></div>
+    <div class="hero-top">${brand()}${(ev => ev ? `<span class="hero-ev">${ev.anim === 'flag' ? uaeFlag('hero-flag') : ''}${ev.greet ? `<span class="hero-greet">${esc(evGreet(ev, todayStr()))}</span>` : ''}</span>` : '')(activeEvent(evList(), todayStr()))}<div style="flex:1"></div><span class="bell-m">${bellHtml(true)}</span></div>
     <div class="hero-date">
       <button class="iconbtn dark" data-act="day" data-d="-1" aria-label="Previous day">${ico('left')}</button>
       <div>
@@ -1557,7 +1865,7 @@ function viewHome() {
     <section class="col col-a" aria-label="Available cars"><header class="col-h h-a"><h2>Available cars</h2><span class="num">${avCount}</span></header>
       <div class="seg left" role="group" aria-label="Car type">${[['own', `Own and investor ${ownCount}`], ['sub', `External ${subCount}`], ['both', 'All']].map(([k, l]) => `<button class="${mode === k ? 'on' : ''}" data-act="avmode" data-m="${k}">${l}</button>`).join('')}</div>
       <div class="btnrow" style="margin-top:8px"><button class="btn sm wa" data-act="shareavail">Share on WhatsApp</button></div>
-      <div class="av-list">${avAll.length ? avAll.map(availRow).join('') : `<p class="col-empty">${mode === 'sub' ? 'No sub-lease cars free. Add them under More, Sub-lease cars.' : 'Every car is booked or on rent ' + dayWord + '.'}</p>`}</div>
+      <div class="av-list">${avAll.length ? avAll.map(availRow).join('') : `<p class="col-empty">${mode === 'sub' ? 'No sub-lease cars free. Add them under Settings, Sub-lease cars.' : 'Every car is booked or on rent ' + dayWord + '.'}</p>`}</div>
       ${(() => { const ex = expectedBackOn(D, mode); return ex.length ? `<h3 class="sub-h" style="margin:14px 10px 6px">Expected back, not picked up yet (${ex.length})</h3><div class="av-list" style="margin-top:0">${ex.map(x => `<a class="av-row exp" href="#/booking/${x.st.b.id}"><span class="av-main"><span class="plate big">${esc(x.c.plate)}</span> <strong>${esc(carTitle(x.c))}</strong></span><span class="av-sub">With ${esc(x.st.b.clientName)}, due back ${esc(fmtDT(x.st.at))}</span></a>`).join('')}</div>` : ''; })()}
       ${['garage', 'nrm'].map(kind => { const list = [...S.garage.values()].filter(g => (kind === 'nrm') === isNrm(g)).sort((a, b) => a.inAt.localeCompare(b.inAt)); return list.length ? `<h3 class="sub-h" style="margin:14px 10px 6px">${kind === 'nrm' ? 'On NRM, staff use' : 'In garage'} (${list.length})</h3><div class="av-list" style="margin-top:0">${list.map(g => `<a class="av-row gar" href="#/${kind === 'nrm' ? 'nrm' : 'garage'}"><span class="av-main"><span class="plate big">${esc(g.plate)}</span> <strong>${esc(g.carName)}</strong></span><span class="av-sub">${kind === 'nrm' ? `${esc(g.purpose)}${g.staff ? ', ' + esc(g.staff) : ''}` : `${esc(g.purpose)} at ${esc(g.garage)}`}${g.expectedOut ? `, back ${esc(fmtDate(g.expectedOut))}` : ''}</span></a>`).join('')}</div>` : ''; }).join('')}
     </section>
@@ -1612,7 +1920,7 @@ ACT.shareavail = () => {
     <div id="sh-icons" class="${waStyle() === 'emoji' ? '' : 'hidden'}">${[['Head', 'Top line', 'flag'], ['Car', 'Each car', 'diamond']].map(([k, l, fb]) => `<div class="icon-pick"><span>${l}</span>${WA_ICONS.map(([key, ch]) => `<button type="button" class="${waIconKey(k, fb) === key ? 'on' : ''}" data-ik="${k}" data-iv="${key}" aria-label="${key}">${ch}</button>`).join('')}</div>`).join('')}</div>
     <label class="f">Message (you can edit it before sending)<textarea id="sh-text" rows="12" style="font-size:15px"></textarea></label>
     <p class="small muted" id="sh-count" style="margin:6px 0 0"></p>
-    ${contactNumbers().length ? '' : `<p class="warn">No contact numbers yet. ${isAdmin() ? 'Add company numbers under More, Company and VAT settings, or personal numbers under Users and roles.' : 'Ask the admin to add them.'}</p>`}
+    ${contactNumbers().length ? '' : `<p class="warn">No contact numbers yet. ${isAdmin() ? 'Add company numbers under Settings, Company and VAT settings, or personal numbers under Users and roles.' : 'Ask the admin to add them.'}</p>`}
     <div class="btnrow"><button class="btn" id="sh-copy">Copy</button><button class="btn wa" id="sh-send">Send on WhatsApp</button></div>`);
   const upd = () => { const m = availMessage($('#sh-date').value || S.viewDate, $('#sh-mode').value); $('#sh-text').value = m.text; $('#sh-count').textContent = `${m.count} line${m.count === 1 ? '' : 's'} in the list (same models are combined).${m.nums.length ? '' : ' No contact numbers set for this account.'}`; };
   o.querySelector('#sh-date').onchange = upd; o.querySelector('#sh-mode').onchange = upd;
@@ -1856,7 +2164,7 @@ ACT.assign = ({ id }) => {
   const o = openSheet(`<h2>Assign drivers</h2><p class="muted">${carLabel(b)}, ${esc(b.clientName)}</p>
     <label class="f">Delivery driver<select id="a-d">${opts(b.deliveryDriverId)}</select></label>
     <label class="f">Pickup driver<select id="a-p">${opts(b.pickupDriverId)}</select></label>
-    ${drivers().length ? '' : '<p class="warn">No driver accounts yet. An admin can add them under More, Users.</p>'}
+    ${drivers().length ? '' : '<p class="warn">No driver accounts yet. An admin can add them under Settings, Users.</p>'}
     <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="a-save">Save drivers</button></div>`);
   o.querySelector('#a-save').onclick = async () => {
     const d = $('#a-d').value, p = $('#a-p').value, nm = x => (S.users.find(u => u.id === x) || {}).name || '';
@@ -2255,7 +2563,7 @@ function viewDetail(id) {
       ${b.status !== 'cancelled' ? `<div style="margin:10px 0 4px"><button class="btn sm" data-act="addcharge" data-id="${id}">+ Add charge</button></div>` : ''}
       ${f.settlement && f.settlement.totals ? `<h4 class="dv-sub">Final bill</h4><div class="calc">${settlementRowsHtml(f.settlement)}</div>` : ''}`;
   }
-  const logoHtml = LOGO_URL ? `<img src="${esc(LOGO_URL)}" class="dv-logo" alt="${esc(BR.name)}" width="900" height="307">` : `<div class="wordmark"><span class="wm-1">${esc(BR.short)}</span><span class="wm-2">${esc(BR.tagline)}</span></div>`;
+  const logoHtml = LOGO_URL ? `<img src="${esc(LOGO_URL)}" class="dv-logo" alt="${esc(BR.name)}" width="1000" height="278">` : `<div class="wordmark"><span class="wm-1">${esc(BR.short)}</span><span class="wm-2">${esc(BR.tagline)}</span></div>`;
   const html = `<div class="dv-wrap">
   <article class="dv">
     <header class="dv-head">
@@ -2959,11 +3267,94 @@ function viewCarHistory(id) {
     ${c && inGarage(c.id) ? (g0 => `<div class="warn">${isNrm(g0) ? `On NRM: ${esc(g0.purpose)} with ${esc(g0.staff || '-')}` : `In the garage: ${esc(g0.purpose)} at ${esc(g0.garage)}`} since ${esc(fmtDT(g0.inAt))} (${esc(g0.no)})</div>`)(inGarage(c.id)) : ''}
     <div class="btnrow">${canEdit ? `<button class="btn" data-act="${isSub(c) ? 'sub-edit' : 'car-edit'}" data-id="${c.id}">Edit car</button>${isSub(c) ? `<button class="btn" data-act="sub-toggle" data-id="${c.id}">${c.active === false ? 'Enable again' : 'Return to supplier'}</button>${c.retired ? '' : `<button class="btn danger" data-act="sub-retire" data-id="${c.id}">Mark inactive</button>`}` : isAdmin() ? (c.sold ? `<button class="btn" data-act="car-unsold" data-id="${c.id}">Undo sold</button>` : `<button class="btn" data-act="car-active" data-id="${c.id}">${c.active === false ? 'Make active' : 'Make inactive'}</button><button class="btn danger" data-act="car-sold" data-id="${c.id}">Mark as sold</button>`) : ''}` : ''}
       ${c && c.active !== false ? (inGarage(c.id) ? (isNrm(inGarage(c.id)) ? `<button class="btn good" data-act="nrmback" data-car="${c.id}">Back from NRM</button>` : `<button class="btn good" data-act="garageout" data-car="${c.id}">Back from garage</button>`) : `<button class="btn" data-act="garagein" data-car="${c.id}">Send to garage</button><button class="btn" data-act="nrmstart" data-car="${c.id}">Start NRM</button>`) : ''}</div></section>
+    ${c ? photosCard(c) : ''}
     ${(S.hist.garage || []).filter(g => !isNrm(g)).length ? `<h2 class="cat-h">Garage visits (${S.hist.garage.filter(g => !isNrm(g)).length})</h2>${S.hist.garage.filter(g => !isNrm(g)).map(garageRow).join('')}` : ''}
     ${(S.hist.garage || []).filter(isNrm).length ? `<h2 class="cat-h">NRM, staff use (${S.hist.garage.filter(isNrm).length})</h2>${S.hist.garage.filter(isNrm).map(nrmRow).join('')}` : ''}
     <h2 class="cat-h">Upcoming and past bookings</h2>
     ${rows.length ? rows.map(listRowHtml).join('') : '<div class="empty"><h3>No bookings for this car yet</h3></div>'}` };
 }
+
+/* ========================================================= car photos and the client brochure (PDF for WhatsApp) */
+const PH_MAX = 6;
+const canPhoto = () => role() === 'admin' || role() === 'sales';
+S.photos = new Map();
+async function loadPhotos(carId) {
+  const q = await db.collection('carPhotos').where('carId', '==', carId).get();
+  const list = q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.at).localeCompare(String(b.at)));
+  S.photos.set(carId, list); return list;
+}
+function photosCard(c) {
+  const list = S.photos.get(c.id);
+  if (!list) { loadPhotos(c.id).then(() => { if (S.route === 'car') render(); }).catch(e => { S.photos.set(c.id, []); console.warn(e); }); }
+  const ph = list || [];
+  return `<section class="card"><div class="t-top" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Photos${ph.length ? ` (${ph.length})` : ''}</h2>
+      ${ph.length ? `<button class="btn primary sm" data-act="br-open" data-id="${c.id}">Share PDF</button>` : ''}</div>
+    ${!list ? '<p class="muted small">Loading photos…</p>' : `<div class="ph-grid">${ph.map((p, i) => `<div class="ph-t"><img src="${p.data}" alt="${esc(c.name || '')} photo ${i + 1}" loading="lazy">${i === 0 ? '<span class="ph-cover">Cover</span>' : ''}
+      ${canPhoto() ? `<span class="ph-acts">${i ? `<button data-act="ph-cover" data-car="${c.id}" data-id="${p.id}" title="Make cover photo">★</button>` : ''}<button data-act="ph-del" data-car="${c.id}" data-id="${p.id}" aria-label="Delete photo ${i + 1}">✕</button></span>` : ''}</div>`).join('')}
+      ${canPhoto() && ph.length < PH_MAX ? `<label class="ph-add">+ Add photos<br>${ph.length ? `(up to ${PH_MAX - ph.length} more)` : `(up to ${PH_MAX})`}<input type="file" accept="image/*" multiple hidden data-phcar="${c.id}"></label>` : ''}</div>
+    ${!ph.length ? `<p class="small muted" style="margin:8px 0 0">${canPhoto() ? 'Add 3 to 6 good photos (front, side, back, inside). The first one is the cover. Then tap Share PDF to send a brochure to a client on WhatsApp.' : 'No photos yet. Admin or sales can add them.'}</p>` : ''}`}</section>`;
+}
+/* shrink a photo in the phone before saving: longest side 1280 px, JPEG, under about 600 KB */
+async function shrinkPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not read ' + file.name)); i.src = url; });
+    const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+    let q = .78, data = cv.toDataURL('image/jpeg', q);
+    while (data.length > 800000 && q > .4) { q -= .1; data = cv.toDataURL('image/jpeg', q); }
+    return { data, w, h };
+  } finally { URL.revokeObjectURL(url); }
+}
+document.addEventListener('change', async e => {
+  const inp = e.target.closest && e.target.closest('input[data-phcar]'); if (!inp) return;
+  const carId = inp.dataset.phcar, have = (S.photos.get(carId) || []).length, files = [...inp.files].filter(f => /^image\//.test(f.type)).slice(0, PH_MAX - have);
+  if (!files.length) return;
+  toast(`Saving ${files.length} photo${files.length === 1 ? '' : 's'}…`);
+  try {
+    let order = have ? Math.max(...S.photos.get(carId).map(p => p.order ?? 0)) + 1 : 0;
+    for (const f of files) { const p = await shrinkPhoto(f); await db.collection('carPhotos').add({ carId, ...p, order: order++, at: nowLocal(), by: S.me.name }); }
+    await loadPhotos(carId); toast('Photos saved.'); render();
+  } catch (x) { onErr(x); }
+});
+ACT['ph-del'] = async ({ car, id }) => {
+  if (!(await ask({ title: 'Delete this photo?', ok: 'Delete', danger: true }))) return;
+  await db.doc('carPhotos/' + id).delete(); await loadPhotos(car); render();
+};
+ACT['ph-cover'] = async ({ car, id }) => {
+  const list = S.photos.get(car) || [], b = db.batch(), sorted = [list.find(p => p.id === id), ...list.filter(p => p.id !== id)];
+  sorted.forEach((p, i) => b.update(db.doc('carPhotos/' + p.id), { order: i })); await b.commit(); await loadPhotos(car); render(); toast('Cover photo changed.');
+};
+ACT['br-open'] = ({ id }) => {
+  const c = S.cars.find(x => x.id === id); if (!c) return;
+  let r = {}; try { r = JSON.parse(localStorage.getItem('tb-rate-' + id) || '{}'); } catch (e) { }
+  openSheet(`<h2>Share ${esc(carParts(c).make)} ${esc(carParts(c).model)}</h2>
+    <p class="small muted" style="margin:4px 0 0">Makes a PDF with your logo, the photos and your contact numbers. On a phone, choose WhatsApp and then the client.</p>
+    <label class="cat-rent" style="margin:12px 0 0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="br-rates" ${r.on ? 'checked' : ''}> Show rates</label>
+    <div class="grid2"><label class="f">Daily rate AED<input id="br-day" inputmode="decimal" value="${esc(r.day || '')}" placeholder="1500"></label><label class="f">Monthly rate AED<input id="br-month" inputmode="decimal" value="${esc(r.month || '')}" placeholder="25000"></label></div>
+    <label class="f">Note for the client (optional)<input id="br-note" value="${esc(r.note || '')}" placeholder="Free delivery in Dubai. Deposit AED 5,000."></label>
+    <div class="btnrow"><button class="btn primary" data-act="br-make" data-id="${c.id}">Make PDF</button><button class="btn" data-act="close">Cancel</button></div>`);
+};
+ACT['br-make'] = async ({ id }) => {
+  const c = S.cars.find(x => x.id === id), ph = S.photos.get(id) || []; if (!c || !ph.length) return;
+  const r = { on: $('#br-rates').checked, day: $('#br-day').value.trim(), month: $('#br-month').value.trim(), note: $('#br-note').value.trim() };
+  try { localStorage.setItem('tb-rate-' + id, JSON.stringify(r)); } catch (e) { }
+  closeSheet();
+  const p = carParts(c), title = `${p.make} ${p.model}`.trim(), nums = contactNumbers(), st = S.settings;
+  const rateRow = (l, v) => v ? `<div class="br-rate"><span>${l}</span><strong>AED ${money(+String(v).replace(/,/g, '') || 0)}</strong></div>` : '';
+  const html = `<div class="br-doc">${printHeader('Car details', '')}
+    <div class="br-name">${esc(title)}</div><p class="br-sub">${esc([p.year, c.color, c.category].filter(Boolean).join('  ·  '))}</p>
+    <img class="br-hero" src="${ph[0].data}" alt="">
+    ${ph.length > 1 ? `<div class="br-grid">${ph.slice(1, 5).map((x, i, a) => `<img src="${x.data}" alt=""${a.length % 2 && i === a.length - 1 ? ' style="grid-column:1/-1;height:200px"' : ''}>`).join('')}</div>` : ''}
+    <div class="br-info">
+      ${r.on && (r.day || r.month) ? `<div class="br-box"><h3>Rates</h3>${rateRow('Per day', r.day)}${rateRow('Per month', r.month)}<div class="small" style="color:#7A6A4A;margin-top:4px">VAT ${st.vatRate ?? 5}% extra unless stated.</div></div>` : ''}
+      <div class="br-box"><h3>Book now</h3>${nums.length ? nums.map(n => `<div style="font-size:13px"><strong>${esc(n)}</strong></div>`).join('') : `<div>${esc(st.phone || '')}</div>`}${st.email ? `<div class="small">${esc(st.email)}</div>` : ''}</div>
+      ${r.note ? `<div class="br-box" style="grid-column:1/-1"><h3>Note</h3>${esc(r.note)}</div>` : ''}
+    </div>
+    <div class="br-foot">${esc(st.companyName || COMPANY)}  ·  Dubai, United Arab Emirates</div></div>`;
+  await doPrint(html, false, `${title} ${p.year || ''}`.trim(), true);
+};
 
 /* ========================================================= car calendar */
 async function loadCal(start, end) {
@@ -3007,7 +3398,7 @@ function viewCalendar() {
   <div class="cal-legend small"><span><i class="bk"></i>Booked</span><span><i class="or"></i>On rent</span><span><i class="od"></i>Overdue, not closed</span><span><i class="dn"></i>Returned or replaced</span><span><i class="gr"></i>Garage</span><span><i class="nrm"></i>NRM</span></div>
   ${(() => { const t = [...S.active.values()].filter(b => b.carTba && b.status === 'booked').sort((a, c) => a.deliveryAt.localeCompare(c.deliveryAt)); return t.length ? `<div class="strip info"><h3>Car to assign (${t.length})</h3>${t.map(b => `<a class="row" href="#/booking/${b.id}"><span>${esc(b.carName)}, ${esc(b.clientName)}</span><strong>${esc(fmtDT(b.deliveryAt))}</strong></a>`).join('')}</div>` : ''; })()}
   ${!S.calRows ? loading() : cars.length ? `<div class="cal-wrap"><div class="cal-grid"><div class="cal-row cal-headrow"><div class="cal-car head">Car</div><div class="cal-days">${dayHead}</div></div>${rowsHtml}</div></div>
-    <p class="small muted">Tap a bar to open the booking, or a car to see its full history. Scroll sideways on a phone.</p>` : '<div class="empty"><h3>No cars yet</h3><p>Add cars under More, Cars and plates.</p></div>'}`;
+    <p class="small muted">Tap a bar to open the booking, or a car to see its full history. Scroll sideways on a phone.</p>` : '<div class="empty"><h3>No cars yet</h3><p>Add cars under Settings, Cars and plates.</p></div>'}`;
   return { title: 'Car calendar', html, wide: true, mount: () => { const j = $('#cal-jump'); j && j.addEventListener('change', () => { if (j.value) { S.calStart = j.value; render(); } }); } };
 }
 ACT.calmove = ({ n }) => { S.calStart = +n === 0 ? todayStr() : addDays(S.calStart || todayStr(), +n); render(); };
@@ -3048,6 +3439,7 @@ function viewMore() {
   ${a ? `<h2 class="cat-h">Admin settings</h2><div class="menu">
     <a href="#/cars">Own cars and plates<span class="muted small">${S.cars.filter(c => !isSub(c) && !c.sold && c.active !== false).length} in fleet</span></a>
     <a href="#/categories">Car types (categories)<span class="muted small">${catList().length}</span></a>
+    <a href="#/events">Events, greetings and welcome sound<span class="muted small">${(e => e ? 'Now: ' + esc(e.name) : evList().length + ' events')(activeEvent(evList(), todayStr()))}</span></a>
     <a href="#/users">Users and roles<span class="muted small">${S.users.length}</span></a>
     <a href="#/sales">Salespeople<span class="muted small">${S.sales.length}</span></a>
     <a href="#/settings">Company and VAT settings<span></span></a>
@@ -3055,7 +3447,7 @@ function viewMore() {
   </div>` : ''}
   <div class="menu"><button data-act="signout">Sign out<span></span></button></div>
   <div class="credit"><strong>${esc(BR.short)} ${esc(BR.service)}</strong><span>Version ${APP_VERSION}</span><span>${APP_CREDIT}</span><button class="linkbtn" data-act="checkver">Check for updates</button></div>`;
-  return { title: 'More', html };
+  return { title: 'Settings', html };
 }
 const CAT_COLORS = ['#1F6FD1', '#C47A12', '#2B8A57', '#7B4BC4', '#C8372D', '#0F8A8A', '#5A6A7B'];
 const catColor = c => { const cats = [...new Set(S.cars.map(x => x.category || 'Other'))].sort(); return CAT_COLORS[Math.max(0, cats.indexOf(c || 'Other')) % CAT_COLORS.length]; };
@@ -3397,7 +3789,7 @@ function viewUsers() {
     <div class="lr-sub">Username: ${esc(u.username)}</div>
     <div class="lr-sub">WhatsApp numbers: ${splitNums(u.waNumbers).length ? esc(splitNums(u.waNumbers).join(', ')) : '<span class="muted">none, uses company numbers</span>'}${u.id === S.me.id ? ' <span class="muted">(this is you)</span>' : ''}</div>
     <div class="t-actions"><button class="btn sm" data-act="user-edit" data-id="${u.id}">Edit</button>${u.id !== S.me.id ? `<button class="btn sm" data-act="user-toggle" data-id="${u.id}">${u.active === false ? 'Activate' : 'Deactivate'}</button><button class="btn sm danger" data-act="user-del" data-id="${u.id}">Delete</button>` : ''}</div></div>`).join('')}
-  <p class="small muted">Forgotten password: deactivate the old login and create a new one. People can change their own password under More, My account.</p>`;
+  <p class="small muted">Forgotten password: deactivate the old login and create a new one. People can change their own password under Settings, My account.</p>`;
   const mount = () => $$('[data-role]').forEach(s => s.addEventListener('change', async () => {
     try { await db.doc('users/' + s.dataset.role).update({ role: s.value }); toast('Role updated.'); } catch (e) { onErr(e); }
   }));
@@ -3505,7 +3897,7 @@ function viewSettings() {
     try { await db.doc('meta/settings').set(d, { merge: true }); if (pin || rpin) await db.doc('meta/secure').set({ ...(pin ? { pin } : {}), ...(rpin ? { resetPin: rpin } : {}) }, { merge: true }); S.formOpen = false; toast('Settings saved.'); go('#/home'); }
     catch (e) { $('#st-err').textContent = friendlyError(e); }
   };
-  return { title: 'Settings', back: '#/more', html, mount, form: true };
+  return { title: 'Company settings', back: '#/more', html, mount, form: true };
 }
 function viewAccount() {
   const html = `<section class="card"><dl class="kv"><dt>Name</dt><dd>${esc(S.me.name)}</dd><dt>Username</dt><dd>${esc(S.me.username)}</dd><dt>Role</dt><dd>${esc(role())}</dd><dt>App version</dt><dd>${APP_VERSION}<br><span class="muted small">${APP_CREDIT}</span></dd></dl></section>
@@ -3538,6 +3930,7 @@ function mountLogin() {
     const u = $('#l-user').value.trim(), p = $('#l-pass').value;
     if (!u || !p) { $('#l-err').textContent = 'Enter your username and password.'; return; }
     $('#l-go').disabled = true;
+    primeWelcome(); S.playSoundAfterLogin = sndMode() !== 'off';
     try { await auth.signInWithEmailAndPassword(emailOf(u), p); } catch (e) { $('#l-err').textContent = friendlyError(e); $('#l-go').disabled = false; }
   };
   $('#l-go').onclick = go; $('#l-pass').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
@@ -3590,9 +3983,9 @@ function browserPrint(html, landscape) {
   if (!n) return go();
   imgs.forEach(i => { if (i.complete) { if (--n === 0) go(); } else { i.onload = i.onerror = () => { if (--n === 0) go(); }; } });
 }
-async function doPrint(html, landscape, fileName) {
+async function doPrint(html, landscape, fileName, forceFile) {
   const name = (fileName || BR.short).replace(/[^\w.-]+/g, '-') + '.pdf';
-  if (!useFilePdf()) return browserPrint(html, landscape);
+  if (!forceFile && !useFilePdf()) return browserPrint(html, landscape);
   openSheet(`<h2>Preparing PDF…</h2><p class="muted">${esc(name)}</p><div class="pdf-spin" aria-hidden="true"></div>`);
   let wrap;
   try {
@@ -3955,6 +4348,88 @@ ACT['car-unsold'] = async ({ id }) => {
   if (!(await ask({ title: `Undo sold for ${c.plate}?`, ok: 'Undo sold', text: 'The car comes back into the fleet as active and bookable.' }))) return;
   await db.doc('cars/' + id).update({ sold: FV.delete(), active: true }); delete c.sold; c.active = true;
   toast(`${c.plate} is back in the fleet.`); render();
+};
+
+/* ========================================================= events page (Settings) */
+const md = d => { const x = new Date(d + 'T12:00'); return x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+const evDates = e => e.yearly ? `${md(e.from)} to ${md(e.to)}, every year` : `${fmtDate(e.from)} to ${fmtDate(e.to)}`;
+function viewEvents() {
+  if (!isAdmin()) return deny();
+  const list = evList(), today = todayStr(), now = activeEvent(list, today), st = S.settings;
+  const html = `<p class="small muted" style="margin:4px 0 12px">On these dates the app opens with a full-screen animation and the greeting, then the welcome picture. The dashboard shows the greeting too. Eid dates change every year, so add them each year. Each phone or computer learns about a new or changed event the next time it opens the app.</p>
+  <div class="card" style="padding:4px 14px">${list.length ? list.map((e, i) => `<div class="ev-row"><div><strong>${esc(e.name)}</strong>${now && now === e ? '<span class="ev-now">Showing now</span>' : ''}
+      <div class="small muted">${esc(evDates(e))}. ${esc((ANIMS.find(a => a[0] === (e.anim || 'none')) || ANIMS[3])[1])}${e.greet ? `. "${esc(evGreet(e, today))}"` : ''}</div></div>
+      <div class="ev-acts"><button class="btn sm" data-act="ev-preview" data-i="${i}">Preview</button><button class="btn sm" data-act="ev-edit" data-i="${i}">Edit</button><button class="btn sm danger" data-act="ev-del" data-i="${i}" aria-label="Delete ${esc(e.name)}">✕</button></div></div>`).join('') : '<div class="empty"><h3>No events</h3><p>Add National Day, New Year or Eid below.</p></div>'}</div>
+  <div class="btnrow"><button class="btn primary" data-act="ev-edit" data-i="new">Add event</button></div>
+  <h2 class="cat-h">Welcome sound</h2>
+  <div class="card"><p class="small muted" style="margin:0 0 10px">A short sound (MP3 or M4A, up to 800 KB, about 10 seconds) that plays when someone signs in. Phones and browsers only allow sound after the user has tapped something, so <strong>Every time the app opens</strong> works only where the browser allows it; otherwise it stays quiet.</p>
+    <div class="snd-box">${st.soundAt ? `<span><strong>${esc(st.soundName || 'Welcome sound')}</strong> <span class="muted small">${esc(fmtDT(st.soundAt))}</span></span><button class="btn sm" data-act="snd-play">Play</button><button class="btn sm danger" data-act="snd-del">Remove</button>` : '<span class="muted">No sound uploaded yet.</span>'}
+      <label class="btn sm primary" style="cursor:pointer">${st.soundAt ? 'Replace sound' : 'Upload sound'}<input type="file" id="snd-file" accept="audio/*" hidden></label></div>
+    <div class="grid2"><label class="f">Play the sound<select id="snd-mode"><option value="login" ${(st.soundOn || 'login') === 'login' ? 'selected' : ''}>When someone signs in</option><option value="open" ${st.soundOn === 'open' ? 'selected' : ''}>Every time the app opens</option><option value="off" ${st.soundOn === 'off' ? 'selected' : ''}>Off</option></select></label>
+    <label class="f">Volume<select id="snd-vol">${[30, 50, 70, 80, 100].map(v => `<option value="${v}" ${(st.soundVol ?? 80) === v ? 'selected' : ''}>${v}%</option>`).join('')}</select></label></div>
+    <p class="err" id="snd-err"></p></div>`;
+  const mount = () => {
+    const f = $('#snd-file'); if (f) f.onchange = () => uploadSound(f.files[0]);
+    $('#snd-mode').onchange = e => db.doc('meta/settings').set({ soundOn: e.target.value }, { merge: true }).then(() => toast('Saved.'));
+    $('#snd-vol').onchange = e => db.doc('meta/settings').set({ soundVol: +e.target.value }, { merge: true }).then(() => toast('Saved.'));
+  };
+  return { title: 'Events and greetings', back: '#/more', html, mount };
+}
+async function saveEvents(list, msg) { await db.doc('meta/settings').set({ events: list }, { merge: true }); if (msg) toast(msg); }
+ACT['ev-edit'] = ({ i }) => {
+  const isNew = i === 'new', e = isNew ? { name: '', from: todayStr(), to: todayStr(), yearly: false, anim: 'flag', greet: '' } : evList()[+i];
+  openSheet(`<h2>${isNew ? 'Add event' : 'Edit ' + esc(e.name)}</h2>
+    <label class="f">Event name<input id="ev-name" value="${esc(e.name)}" placeholder="Eid Al Fitr"></label>
+    <div class="grid2"><label class="f">Show from<input type="date" id="ev-from" value="${esc(e.from)}"></label><label class="f">Show until<input type="date" id="ev-to" value="${esc(e.to)}"></label></div>
+    <label class="cat-rent" style="margin:10px 0 0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ev-yearly" ${e.yearly ? 'checked' : ''}> Same dates every year (not for Eid)</label>
+    <label class="f">Start-up animation<select id="ev-anim">${ANIMS.map(([k, l]) => `<option value="${k}" ${(e.anim || 'none') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="f">Greeting (optional)<input id="ev-greet" value="${esc(e.greet || '')}" placeholder="Eid Mubarak"></label>
+    <p class="small muted" style="margin:6px 0 0">Type {year} to show the year, for example Happy New Year {year}.</p>
+    <p class="err" id="ev-err"></p>
+    <div class="btnrow"><button class="btn primary" data-act="ev-save" data-i="${esc(String(i))}">Save</button><button class="btn" data-act="close">Cancel</button></div>`);
+};
+ACT['ev-save'] = async ({ i }) => {
+  const v = id => $('#' + id).value.trim();
+  const e = { id: i === 'new' ? 'e' + Date.now().toString(36) : (evList()[+i].id || 'e' + Date.now().toString(36)), name: v('ev-name'), from: v('ev-from'), to: v('ev-to'), yearly: $('#ev-yearly').checked, anim: v('ev-anim'), greet: v('ev-greet') };
+  const err = !e.name ? 'Type the event name.' : !e.from || !e.to ? 'Choose both dates.' : !e.yearly && e.to < e.from ? '"Show until" must be on or after "Show from".' : '';
+  if (err) { $('#ev-err').textContent = err; return; }
+  const l = evList().map(x => ({ ...x })); if (i === 'new') l.push(e); else l[+i] = e;
+  closeSheet(); await saveEvents(l, `${e.name} saved.`);
+};
+ACT['ev-del'] = async ({ i }) => {
+  const l = evList().map(x => ({ ...x })), e = l[+i];
+  if (!(await ask({ title: `Delete ${e.name}?`, ok: 'Delete', danger: true }))) return;
+  l.splice(+i, 1); await saveEvents(l, `${e.name} deleted.`);
+};
+ACT['ev-preview'] = ({ i }) => {
+  const e = evList()[+i]; if (!e) return;
+  const box = document.createElement('div'); box.className = 'ev-prev';
+  box.innerHTML = '<div class="sp-intro"><canvas></canvas></div>';
+  document.body.appendChild(box);
+  const anim = e.anim === 'none' ? 'fireworks' : e.anim;
+  const stop = playIntro(anim, box.firstElementChild, evGreet(e), () => setTimeout(() => box.remove(), 700));
+  box.addEventListener('click', () => stop());
+  playWelcome();
+};
+async function uploadSound(file) {
+  const err = $('#snd-err'); err.textContent = '';
+  if (!file) return;
+  if (!/^audio\//.test(file.type)) { err.textContent = 'Choose a sound file (MP3 or M4A).'; return; }
+  if (file.size > SND_MAX) { err.textContent = `This file is ${Math.round(file.size / 1024)} KB. Use a sound up to 800 KB (about 10 seconds of MP3).`; return; }
+  const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+  const at = nowLocal();
+  await db.doc('meta/sound').set({ data, name: file.name, size: file.size, at, by: S.me.name });
+  await db.doc('meta/settings').set({ soundAt: at, soundName: file.name }, { merge: true });
+  try { localStorage.setItem('tb-sound', data); localStorage.setItem('tb-sound-at', at); } catch (e) { }
+  toast('Welcome sound saved.'); playWelcome();
+}
+ACT['snd-play'] = () => playWelcome();
+ACT['snd-del'] = async () => {
+  if (!(await ask({ title: 'Remove the welcome sound?', ok: 'Remove', danger: true }))) return;
+  await db.doc('meta/sound').delete().catch(() => { });
+  await db.doc('meta/settings').set({ soundAt: FV.delete(), soundName: FV.delete() }, { merge: true });
+  try { localStorage.removeItem('tb-sound'); localStorage.removeItem('tb-sound-at'); } catch (e) { }
+  toast('Welcome sound removed.');
 };
 
 /* ========================================================= categories */
@@ -4360,7 +4835,7 @@ function viewReset() {
       if (!picked.length) return err('Tick at least one item to erase.');
       if ($('#rs-word').value.trim() !== 'RESET') return err('Type RESET in capitals to confirm.');
       let rpin = ''; try { const s = await db.doc('meta/secure').get(); rpin = s.exists ? String(s.data().resetPin || '') : ''; } catch (e) { }
-      if (!rpin) return err('No Reset PIN is set yet. Set one under More, Company and VAT settings, PINs.');
+      if (!rpin) return err('No Reset PIN is set yet. Set one under Settings, Company and VAT settings, PINs.');
       if ($('#rs-pin').value.trim() !== rpin) { $('#rs-pin').value = ''; return err('Wrong Reset PIN. Nothing was erased.'); }
       if (picked.includes('numbers') && !picked.includes('bookings')) return err('Restart numbering only together with resetting bookings, or numbers could repeat.');
       if (!S.backupDone && !(await ask({ title: 'No backup downloaded', text: 'You haven\'t downloaded a backup in this session. Erase anyway?', ok: 'Erase without backup', danger: true }))) return;
@@ -4417,7 +4892,7 @@ ACT.notifon = async () => {
 function phoneNotify(title, body, tag) {
   try {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
-    const opt = { body, tag, icon: 'app-icon-192.png', badge: 'app-icon-192.png', renotify: true };
+    const opt = { body, tag, icon: 'thomson-icon-192.png', badge: 'thomson-icon-192.png', renotify: true };
     if (swReg && swReg.showNotification) swReg.showNotification(title, opt); else new Notification(title, opt);
   } catch (e) { }
 }

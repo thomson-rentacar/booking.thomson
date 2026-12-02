@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function me() { return get(uPath()).data; }
+    function isActive() { return signedIn() && exists(uPath()) && me().active == true; }
+    function isAdmin() { return isActive() && me().role == 'admin'; }
+    // Admin, sales and drivers share daily work. Admin-only: own cars, deleting, users, settings, PINs.
+    function isStaff() { return isActive() && (me().role == 'admin' || me().role == 'sales' || me().role == 'driver'); }
+    function isDriver() { return isActive() && me().role == 'driver'; }
+    // Admin, sales and drivers can save; a 'reader' (Reporting System link) can only read.
+    function isWorker() { return isActive() && me().role in ['admin', 'sales', 'driver']; }
+
+    // First-time setup: the very first account becomes admin, only once.
+    match /meta/setup {
+      allow get: if true;
+      allow create: if signedIn()
+        && !exists(/databases/$(database)/documents/meta/setup)
+        && getAfter(uPath()).data.role == 'admin';
+    }
+    match /meta/settings { allow read: if isActive(); allow write: if isAdmin(); }
+    match /meta/secure   { allow read, write: if isAdmin(); }
+    match /meta/counter  { allow read: if isActive(); allow create, update: if isWorker(); allow delete: if isAdmin(); }
+    // Welcome sound uploaded by the admin (3.56)
+    match /meta/sound    { allow read: if isActive(); allow write: if isAdmin(); }
+
+    match /users/{uid} {
+      allow read: if isActive() || (signedIn() && request.auth.uid == uid);
+      allow create: if isAdmin() || (
+        signedIn() && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/meta/setup)
+        && existsAfter(/databases/$(database)/documents/meta/setup)
+        && request.resource.data.role == 'admin'
+        && request.resource.data.active == true);
+      allow update, delete: if isAdmin();
+    }
+
+    // Own cars: admin only. Sub-lease cars: every active user can add and update them. Only admin deletes.
+    match /cars/{id} {
+      allow read: if isActive();
+      allow create: if isAdmin() || (isWorker() && request.resource.data.type == 'sublease');
+      allow update: if isAdmin() || (isWorker() && resource.data.type == 'sublease' && request.resource.data.type == 'sublease')
+        // sales can renew registration and insurance on any car, nothing else
+        || (isWorker() && me().role == 'sales'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['regExpiry', 'insExpiry', 'insurer', 'policyNo', 'renewals']));
+      allow delete: if isAdmin();
+    }
+    match /salespeople/{id} { allow read: if isActive(); allow write: if isAdmin(); }
+
+    // Car photos for the client brochure (3.56): admin and sales add and remove them.
+    match /carPhotos/{id} {
+      allow read: if isActive();
+      allow create, update, delete: if isAdmin() || (isWorker() && me().role == 'sales');
+    }
+
+    // Booking details: everyone active can read.
+    match /bookings/{id} {
+      allow read: if isActive();
+      allow create: if isStaff();
+      allow update: if isStaff() || (
+        isDriver()
+        && resource.data.status in ['booked', 'onrent']
+        && request.resource.data.status in ['booked', 'onrent', 'returned']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+             'status', 'deliveredAt', 'deliveryHandover', 'pickedUpAt', 'pickupHandover',
+             'deliveryAt', 'deliveryDate', 'pickupAt', 'pickupDate',
+             'carId', 'carName', 'plate', 'carType', 'supplier', 'carIds',
+             'legs', 'legStart', 'legOutHandover', 'oldRef',
+             'log', 'updatedAt', 'updatedBy']));
+      allow delete: if isAdmin();
+    }
+
+    // Client list for quick booking: every active user can read and update. Only admin deletes.
+    match /clients/{id} {
+      allow read: if isActive();
+      allow create, update: if isWorker();
+      allow delete: if isAdmin();
+    }
+
+    // Garage movements: everyone active can send cars in and mark them back. Only admin deletes.
+    match /garage/{id} {
+      allow read: if isActive();
+      allow create, update: if isWorker();
+      allow delete: if isAdmin();
+    }
+
+    // Prices, VAT, payments and settlements: everyone active can read.
+    // Admin and sales can change them; drivers can only add payments they collected and charges at return.
+    match /finance/{id} {
+      allow read: if isActive();
+      allow create: if isStaff();
+      allow update: if isStaff() || (isDriver()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['payments', 'pickupCharges']));
+      allow delete: if isAdmin();
+    }
+  }
+}
