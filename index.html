@@ -1201,6 +1201,14 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 
 :root{color-scheme:only light}
 .chip.broker{background:#FBF3DF;color:#7A5A12;border:1px solid #EAD9AE}
+
+.st-share{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 4px;padding:16px 18px;border:1px solid #e3c98a;border-radius:18px;background:linear-gradient(135deg,#fff8e6 0%,#fdf0cf 100%);box-shadow:0 6px 18px rgba(176,132,40,.16);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.st-share:hover{box-shadow:0 8px 22px rgba(176,132,40,.24)}
+.st-share .ss-ic{flex:0 0 46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:24px;box-shadow:inset 0 0 0 1px #ecd7a4}
+.st-share .ss-t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.st-share .ss-t strong{font-size:16px;color:#14284b}
+.st-share .ss-t small{font-size:13px;color:#6b5a33;line-height:1.35}
+.st-share .ss-go{flex:0 0 auto;padding:9px 16px;border-radius:999px;background:#25d366;color:#fff;font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
@@ -1231,7 +1239,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.78-2026';
+const APP_VERSION = '3.80-2026';
 const APP_CREDIT = 'Designed and developed by Sajid';
 /* branding comes from config.js, so the same app works for any company */
 const BR = Object.assign({ company: 'Thomson Rent A Car LLC', name: 'Thomson Rent A Car', short: 'Thomson', tagline: 'Rent A Car', service: 'Car Rental Booking Service' }, window.BRAND || {});
@@ -4099,6 +4107,11 @@ function viewMore() {
     <div class="st-who"><strong>${esc(me.name || '')}</strong><span><span class="st-role">${esc(roleName)}</span> @${esc(me.username || S.me.username || '')}</span></div>
     <div class="st-pacts"><a class="btn sm" href="#/account">My account</a><button class="btn sm" data-act="signout">${stIco('out')} Sign out</button></div>
   </section>
+  <button type="button" class="st-share" data-act="app-share">
+    <span class="ss-ic" aria-hidden="true">📲</span>
+    <span class="ss-t"><strong>Share the app</strong><small>Send the app link and install steps on WhatsApp${a ? ', or a new user\'s login' : ''}</small></span>
+    <span class="ss-go">Share</span>
+  </button>
   <div class="st-grid">
     ${sec('Fleet', [
       a && item('#/cars', 'car', 'Own cars and plates', 'Add, edit, sell or deactivate company cars', badge(own + ' in fleet')),
@@ -4470,11 +4483,11 @@ ACT['sp-edit'] = ({ id }) => {
 function viewUsers() {
   if (!isAdmin()) return deny();
   const RL = { admin: 'Admin', sales: 'Sales', driver: 'Driver', reader: 'Reader (Reporting link)' };
-  const html = `<div class="toolbar"><button class="btn primary" data-act="user-new">Create user</button></div>
+  const html = `<div class="toolbar"><button class="btn primary" data-act="user-new">Create user</button><button class="btn" data-act="app-share">📲 Share app link</button></div>
   ${S.users.map(u => `<div class="list-row"><div class="lr-top"><strong>${esc(u.name)}</strong><span class="chip ${u.active === false ? 'cancelled' : 'booked'}">${u.active === false ? 'Inactive' : RL[u.role] || u.role}</span></div>
     <div class="lr-sub">Username: ${esc(u.username)}</div>
     <div class="lr-sub">WhatsApp numbers: ${splitNums(u.waNumbers).length ? esc(splitNums(u.waNumbers).join(', ')) : '<span class="muted">none, uses company numbers</span>'}${u.id === S.me.id ? ' <span class="muted">(this is you)</span>' : ''}</div>
-    <div class="t-actions"><button class="btn sm" data-act="user-edit" data-id="${u.id}">Edit</button>${u.id !== S.me.id ? `<button class="btn sm" data-act="user-toggle" data-id="${u.id}">${u.active === false ? 'Activate' : 'Deactivate'}</button><button class="btn sm danger" data-act="user-del" data-id="${u.id}">Delete</button>` : ''}</div></div>`).join('')}
+    <div class="t-actions"><button class="btn sm" data-act="user-edit" data-id="${u.id}">Edit</button>${u.active !== false ? `<button class="btn sm" data-act="app-share" data-id="${u.id}">📲 Share login</button>` : ''}${u.id !== S.me.id ? `<button class="btn sm" data-act="user-toggle" data-id="${u.id}">${u.active === false ? 'Activate' : 'Deactivate'}</button><button class="btn sm danger" data-act="user-del" data-id="${u.id}">Delete</button>` : ''}</div></div>`).join('')}
   <p class="small muted">Forgotten password: deactivate the old login and create a new one. People can change their own password under Settings, My account.</p>`;
   const mount = () => $$('[data-role]').forEach(s => s.addEventListener('change', async () => {
     try { await db.doc('users/' + s.dataset.role).update({ role: s.value }); toast('Role updated.'); } catch (e) { onErr(e); }
@@ -4504,11 +4517,39 @@ ACT['user-new'] = () => {
       const uid = cred.user.uid; await sec.auth().signOut();
       await db.doc('users/' + uid).set({ name, username, role: r, active: true, createdAt: FV.serverTimestamp() });
       if (r === 'sales' && $('#u-link').value === '1') await db.collection('salespeople').add({ name, phone: '', uid, active: true });
-      closeSheet(); toast(`User ${username} created. Share the username and password with them.`);
+      closeSheet(); toast(`User ${username} created.`); shareAppSheet({ name, username, pass, role: r }, true);
     } catch (e) { ev.target.disabled = false; $('#u-err').textContent = friendlyError(e); }
   };
 };
 
+
+/* share the app link (and login) with a new user, on WhatsApp or by copying */
+const appUrl = () => location.origin + location.pathname.replace(/index\.html$/, '');
+function appShareText(u) {
+  const url = appUrl(), first = u && u.name ? u.name.split(' ')[0] : '';
+  if (u && u.role === 'reader') return `Hi ${first},\nYour read-only login for the Thomson Reporting System is ready.\n\n👤 Username: ${u.username}${u.pass ? `\n🔑 Password: ${u.pass}` : ''}\n\nThomson Rent A Car LLC`;
+  const L = [`🚗 *Thomson Rent A Car – Booking app*`, '', first ? `Hi ${first}, your login is ready.` : `Here is the link to our booking app.`, '', `🔗 App: ${url}`];
+  if (u && u.username) L.push(`👤 Username: ${u.username}`);
+  if (u && u.pass) L.push(`🔑 Password: ${u.pass}`);
+  L.push('', '📲 *Install on your phone*', '• Android: open the link in Chrome → ⋮ menu → *Install app* (or Add to Home screen)', '• iPhone: open the link in Safari → Share ⬆️ → *Add to Home Screen*');
+  if (u && u.pass) L.push('', '🔒 After your first sign-in, please change your password in Settings → My account.');
+  else if (u && u.username) L.push('', '🔑 Your password was shared separately. Forgot it? Ask the administrator.');
+  return L.join('\n');
+}
+function shareAppSheet(u, isNew) {
+  const o = openSheet(`<h2>${isNew ? '✅ User created: share the login' : u ? 'Share login with ' + esc(u.name) : 'Share app link'}</h2>
+    <p class="small muted" style="margin:4px 0 8px">${isNew ? 'Send this to the new user now. The password is shown only this once.' : u ? 'The password is not stored in the app, so it is not included. Share it separately, or deactivate and create a new login to reset it.' : 'Send the app link with install steps to anyone who has a login.'}</p>
+    <label class="f">WhatsApp number (optional)<input id="as-ph" inputmode="tel" placeholder="+9715XXXXXXXX"></label>
+    <label class="f">Message<textarea id="as-text" rows="12">${esc(appShareText(u))}</textarea></label>
+    <div class="btnrow"><button class="btn" id="as-copy">Copy</button>${navigator.share ? '<button class="btn" id="as-share">Share…</button>' : ''}<button class="btn primary" id="as-wa">WhatsApp</button></div>
+    <div class="btnrow">${!u && isAdmin() ? '<button class="btn" id="as-new">👤 New user: create login and share</button>' : ''}<button class="btn" data-act="close">Done</button></div>`);
+  const txt = () => o.querySelector('#as-text').value;
+  const nu = o.querySelector('#as-new'); if (nu) nu.onclick = () => { closeSheet(); setTimeout(() => ACT['user-new'](), 250); };
+  o.querySelector('#as-wa').onclick = () => openWhatsApp(txt(), waNum(o.querySelector('#as-ph').value || ''));
+  o.querySelector('#as-copy').onclick = async () => { try { await navigator.clipboard.writeText(txt()); } catch (e) { const ta = o.querySelector('#as-text'); ta.select(); document.execCommand('copy'); } toast('Copied. Paste it in WhatsApp.'); };
+  const sh = o.querySelector('#as-share'); if (sh) sh.onclick = () => navigator.share({ title: 'Thomson booking app', text: txt() }).catch(() => {});
+}
+ACT['app-share'] = ({ id }) => { if (id && !isAdmin()) return; shareAppSheet(id ? S.users.find(x => x.id === id) : null, false); };
 
 ACT['user-del'] = async ({ id }) => {
   if (!isAdmin() || id === S.me.id) return;
