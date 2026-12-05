@@ -1221,6 +1221,10 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 .sub-use{font-size:12.5px;margin-top:2px}
 .sub-use.on{color:#1f6b3c}
 .sub-use.sub-warn{color:#9a5b00}
+.av-row.av-up{background:#f1f2f4;opacity:.85}
+.av-row.av-up strong{color:#6d7480}
+.av-info{display:block;font-size:12px;color:#5b6472;margin-top:3px}
+.av-info.idle{color:#9a5b00}
 </style>
 </head>
 <body>
@@ -1251,7 +1255,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.85-2026';
+const APP_VERSION = '3.86-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -1779,7 +1783,7 @@ function startListeners() {
   L.push(db.collection('carSvc').onSnapshot(s => { S.svc = new Map(s.docs.map(d => [d.id, d.data()])); refresh(); setTimeout(svcPopup, 2500); }, e => { S.svcErr = true; console.warn(e); }));
   L.push(db.collection('bookings').where('status', 'in', ACTIVE).onSnapshot(s => { S.active = new Map(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); S.loadedActive = true; refresh(); tick(true); }, onErr));
   subscribeDay();
-  clearInterval(S.idleT); S.idleT = setInterval(subIdleSweep, 30 * 60e3); setTimeout(subIdleSweep, 12000);
+  clearInterval(S.idleT); S.idleT = setInterval(subIdleSweep, 30 * 60e3); setTimeout(subIdleSweep, 4000);
 }
 /* older versions kept the planned date after an early or late return; fix those records once */
 const repaired = new Set();
@@ -2125,8 +2129,8 @@ function dayWordFor(D) { const t = todayStr(); return D === t ? 'Today' : D === 
 function availRow(x) {
   const c = x.c, p = carParts(c);
   const note = x.st.state === 'from' ? `<span class="chip pickup">Back at ${time12(tOf(x.st.at))}</span>` : x.st.state === 'until' ? `<span class="chip delivery">Free until ${time12(tOf(x.st.at))}</span>` : '';
-  return `<a class="av-row" href="#/car/${c.id}" data-act="avpick" data-id="${c.id}"><span class="av-main"><span class="plate big">${esc(c.plate)}</span> <strong>${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</strong><span class="av-go" aria-hidden="true">›</span></span>
-    <span class="av-sub">${esc([c.color, isSub(c) ? 'External: ' + (c.supplier || '') : c.category].filter(Boolean).join(', '))} ${ownChip(c)} ${note}</span></a>`;
+  return `<a class="av-row${isSub(c) && subUpcoming(c) ? ' av-up' : ''}" href="#/car/${c.id}" data-act="avpick" data-id="${c.id}"><span class="av-main"><span class="plate big">${esc(c.plate)}</span> <strong>${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</strong><span class="av-go" aria-hidden="true">›</span></span>
+    <span class="av-sub">${esc([c.color, isSub(c) ? 'External: ' + (c.supplier || '') : c.category].filter(Boolean).join(', '))} ${ownChip(c)} ${note}</span>${isSub(c) ? subAvInfo(c) : ''}</a>`;
 }
 
 const SKYLINE = `<svg class="skyline" viewBox="0 0 800 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -4418,6 +4422,16 @@ const dmyS = iso => { const [y, m, d] = String(iso).slice(0, 10).split('-'); ret
 const dayWord = iso => { const d = String(iso).slice(0, 10), t = localStr(new Date()).slice(0, 10), tm = localStr(new Date(Date.now() + 864e5)).slice(0, 10); return d === t ? 'today' : d === tm ? 'tomorrow' : ''; };
 /* the car's next booking that has not been delivered yet, when it has no open agreement */
 const subUpcoming = c => { const bs = carBusy(c.id); return bs.length && !bs.some(b => b.status === 'onrent') ? bs[0] : null; };
+/* small status line for an external car on the dashboard's available list */
+function subAvInfo(c) {
+  const bs = carBusy(c.id), up = subUpcoming(c);
+  if (up) { const w = dayWord(up.deliveryAt); return `<span class="av-info">📅 Booked from ${w ? w + ' ' : ''}${esc(dmyS(up.deliveryAt))}, ${esc(time12(tOf(up.deliveryAt)))}${up.clientName ? ' · ' + esc(up.clientName) : ''}</span>`; }
+  if (bs.length) return '';
+  const since = Math.max(msOf(c.activeSince), msOf(c.idleSince));
+  if (!since) return `<span class="av-info idle">⏳ No booking · moves to Inactive shortly</span>`;
+  const left = Math.ceil((since + IDLE_HOURS * 3600e3 - Date.now()) / 3600e3);
+  return `<span class="av-info idle">⏳ No booking · moves to Inactive ${left <= 1 ? 'within the hour' : `in about ${left} h`}</span>`;
+}
 function subUseLine(c) {
   if (c.active === false) return '';
   const bs = carBusy(c.id), on = bs.find(b => b.status === 'onrent'), up = subUpcoming(c);
@@ -4505,8 +4519,8 @@ async function subIdleSweep() {
         : msOf(b.closedRecAt || b.closedAt || b.pickedUpAt || b.pickupAt);
       const last = Math.max(0, ...all.map(endOf));
       const since = Math.max(since0, last);
-      if (!since) { await db.doc('cars/' + c.id).update({ activeSince: nowLocal(), idleSince: nowLocal() }); continue; }   // start the 24-hour clock
-      if (now - since < H) { const iso = localStr(new Date(since)); if (c.idleSince !== iso) await db.doc('cars/' + c.id).update({ idleSince: iso }); continue; }
+      // a car saved before this check existed, never used in any booking: no date to count from, so it is idle now
+      if (since && now - since < H) { const iso = localStr(new Date(since)); if (c.idleSince !== iso) await db.doc('cars/' + c.id).update({ idleSince: iso }); continue; }
       const why = all.length && all.every(b => b.status === 'cancelled') ? 'System: booking cancelled, no other booking for 24 hours' : !all.length ? 'System: added but not used in any booking for 24 hours' : 'System: not used for 24 hours';
       await db.doc('cars/' + c.id).update({ active: false, autoInactive: true, inactiveAt: nowLocal(), inactiveBy: why });
       moved.push(c.plate);
