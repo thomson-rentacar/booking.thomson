@@ -1193,6 +1193,12 @@ body:has(.q-bar) main.main{padding-bottom:150px}
 .tn-x:hover{opacity:.9;background:rgba(0,0,0,.05)}
 @keyframes tnIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 
+.req-mark{color:var(--late);font-weight:700;font-size:12px}
+input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40,.15)}
+/* ---- 3.78 optional customer details ---- */
+.cust-box{margin-top:8px;padding:10px 12px;border:1px solid #CFE0F5;border-radius:12px;background:#F5F9FF}
+.cust-msg{margin:0 0 4px;font-size:13px;color:#1E4F8F;background:#EAF2FC;border-radius:8px;padding:8px 10px}
+
 :root{color-scheme:only light}
 .chip.broker{background:#FBF3DF;color:#7A5A12;border:1px solid #EAD9AE}
 </style>
@@ -1225,7 +1231,7 @@ body:has(.q-bar) main.main{padding-bottom:150px}
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.76-2026';
+const APP_VERSION = '3.78-2026';
 const APP_CREDIT = 'Designed and developed by Sajid';
 /* branding comes from config.js, so the same app works for any company */
 const BR = Object.assign({ company: 'Thomson Rent A Car LLC', name: 'Thomson Rent A Car', short: 'Thomson', tagline: 'Rent A Car', service: 'Car Rental Booking Service' }, window.BRAND || {});
@@ -2418,8 +2424,9 @@ ACT.done = ({ id, type }) => {
   const del = type === 'delivery';
   const o = openSheet(`<h2>${del ? 'Mark delivered' : 'Mark picked up'}</h2>
     <p class="muted">${carLabel(b)}, ${esc(b.clientName)}</p>
-    ${del ? `<label class="f">Agreement No<input id="h-agr" inputmode="numeric" value="${esc(b.oldRef || '')}" placeholder="15797"></label>` : ''}
-    ${del && b.collectDocs ? `<label class="check docs-check"><input type="checkbox" id="h-docs"> <span><strong>Client documents collected</strong><br><span class="small muted">ID, driving licence, passport as required</span></span></label>` : ''}
+    ${del ? `<label class="f">Agreement No <span class="req-mark">(required)</span><input id="h-agr" inputmode="numeric" autocomplete="off" required value="${esc(b.oldRef || '')}" placeholder="15797"><span class="small muted">Needed for the agreement records and the rental reporting system.</span></label>` : ''}
+    ${del && b.collectDocs ? `<label class="check docs-check"><input type="checkbox" id="h-docs"> <span><strong>Client documents collected</strong><br><span class="small muted">ID, driving licence, passport as required</span></span></label>
+    <div id="h-cust" class="hidden cust-box"><p class="cust-msg">📝 <strong>Optional:</strong> please complete the customer details from the documents. You can also add them later from the agreement.</p>${custFields('hc', custOf(b))}</div>` : ''}
     ${b.notes ? `<div class="t-note" style="margin-top:10px">📝 ${esc(b.notes)}</div>` : ''}
     <div class="grid2"><label class="f">${del ? 'Delivered on' : 'Returned on'}<input type="date" id="h-date" value="${nowLocal().slice(0, 10)}"></label><label class="f">Time<input type="time" id="h-time" value="${tOf(nowLocal())}"></label></div>
     <p class="small muted" id="h-when" style="margin:4px 0 0"></p>
@@ -2437,6 +2444,7 @@ ACT.done = ({ id, type }) => {
     <div id="h-dbox" class="hidden disp-box">${dispFields('hd', b)}</div>`}
     <p class="err" id="h-err"></p>
     <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn good" id="h-save">${del ? 'Confirm delivery' : 'Confirm pickup'}</button></div>`);
+  { const dk = o.querySelector('#h-docs'); if (dk) dk.onchange = () => o.querySelector('#h-cust').classList.toggle('hidden', !dk.checked); }
   { const dc = o.querySelector('#h-disp'); if (dc) { dc.onchange = () => o.querySelector('#h-dbox').classList.toggle('hidden', !dc.checked); wireDispFields(o, 'hd'); } }
   (async () => {
     let f = S.fin.get(id); if (!f) { try { const d = await db.doc('finance/' + id).get(); f = d.exists ? d.data() : null; if (f) S.fin.set(id, f); } catch (e) { f = null; } }
@@ -2475,7 +2483,9 @@ ACT.done = ({ id, type }) => {
     ev.target.disabled = true;
     const payAmt = parseFloat($('#h-pay').value) || 0, payM = $('#h-paym').value;
     const pc = del ? null : { ...pickupRead(), by: S.me.name, at: nowLocal() };
-    const agr = del ? ($('#h-agr').value || '').trim() : '';
+    const agr = del ? ($('#h-agr').value || '').trim().replace(/\s+/g, '') : '';
+    if (del && !agr) { ev.target.disabled = false; $('#h-err').textContent = 'Enter the agreement number. The delivery can\'t be confirmed without it.'; const f = $('#h-agr'); f.classList.add('bad'); f.focus(); return; }
+    if (del && !/^[A-Za-z0-9-]{3,20}$/.test(agr)) { ev.target.disabled = false; $('#h-err').textContent = 'The agreement number should be 3 to 20 letters or digits, e.g. 15797.'; const f = $('#h-agr'); f.classList.add('bad'); f.focus(); return; }
     if (agr && agr !== (b.oldRef || '')) { const t = await agreementTaken(agr, id); if (t) { ev.target.disabled = false; $('#h-err').textContent = `Agreement ${agr} is already on ${t.ref} (${t.clientName}).`; return; } }
     const ho = { km: $('#h-km').value.trim(), fuel: $('#h-fuel').value, notes: $('#h-notes').value.trim(), by: S.me.name, byId: S.me.id };
     const at = `${$('#h-date').value || nowLocal().slice(0, 10)}T${$('#h-time').value || tOf(nowLocal())}`;
@@ -2497,7 +2507,8 @@ ACT.done = ({ id, type }) => {
       moveLog.push(`Returned late: planned ${fmtDT(b.pickupAt)}, returned ${fmtDT(at)}`);
     }
     if (agr && agr !== (b.oldRef || '')) upd.oldRef = agr;
-    if (del && b.collectDocs) { const dc = !!($('#h-docs') || {}).checked; upd.docsCollected = dc; if (dc) upd.docsCollectedBy = `${S.me.name}, ${fmtDT(at)}`; }
+    let custEmpty = false;
+    if (del && b.collectDocs) { const dc = !!($('#h-docs') || {}).checked; upd.docsCollected = dc; if (dc) { upd.docsCollectedBy = `${S.me.name}, ${fmtDT(at)}`; const ci = readCust('hc'); custEmpty = !Object.values(ci).some(Boolean); if (!custEmpty) { upd.clientInfo = { ...ci, by: S.me.name, at: nowLocal() }; saveCustToClient(b, ci); } } }
     if (!del && ($('#h-disp') || {}).checked) {
       const dv = readDispFields('hd', b, at); if (dv.err) { ev.target.disabled = false; $('#h-err').textContent = dv.err; return; }
       Object.assign(upd, dispUpdate(b, dv));
@@ -2518,6 +2529,7 @@ ACT.done = ({ id, type }) => {
       await batch.commit();
       closeSheet(); toast((del ? 'Marked delivered. Pickup task added.' : 'Marked picked up.') + (payAmt ? ` AED ${money(payAmt)} recorded.` : '')); if (S.route === 'booking') backToList();
       const info = { at, ho, payAmt, payM, pc, early: upd.returnedEarly || 0, planned: upd.plannedPickupAt || '', docs: del && b.collectDocs ? !!upd.docsCollected : null, agr: upd.oldRef || b.oldRef || '' };
+      if (custEmpty) setTimeout(() => toast('Documents collected. Customer details are not filled in yet: you can add them from the agreement (optional).'), 1200);
       setTimeout(() => openMsgSheet({ title: del ? `${b.plate} delivered` : `${b.plate} picked up`, sub: 'Share with the team group?', fresh: true,
         build: () => del ? deliveredMsg(b, info) : returnedMsg(b, info) }), 150); }
     catch (e) { ev.target.disabled = false; $('#h-err').textContent = friendlyError(e); }
@@ -2897,6 +2909,32 @@ ACT.reopen = async ({ id }) => {
   };
 };
 
+/* ---------- customer details from the documents (optional) ---------- */
+const ID_TYPES = ['Emirates ID', 'Passport', 'GCC ID', 'Other'];
+function custOf(b) { const c = (S.clients || []).find(x => x.id === clientKey(b.clientName, b.clientPhone)); return { ...((c && c.info) || {}), ...(b.clientInfo || {}) }; }
+function custFields(p, v = {}) {
+  return `<div class="grid2"><label class="f">ID type<select id="${p}-idt">${ID_TYPES.map(t => `<option ${t === (v.idType || 'Emirates ID') ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="f">ID number<input id="${p}-idn" value="${esc(v.idNo || '')}" placeholder="784-1990-1234567-1" autocomplete="off"></label></div>
+    <div class="grid2"><label class="f">Nationality<input id="${p}-nat" value="${esc(v.nationality || '')}" placeholder="UAE"></label><label class="f">Email<input id="${p}-em" type="email" value="${esc(v.email || '')}" placeholder="client@email.com"></label></div>
+    <div class="grid2"><label class="f">Driving licence no.<input id="${p}-dl" value="${esc(v.licence || '')}" placeholder="1234567" autocomplete="off"></label><label class="f">Licence expiry<input id="${p}-dle" type="date" value="${esc(v.licenceExp || '')}"></label></div>`;
+}
+const readCust = p => { const g = id => (($('#' + p + '-' + id) || {}).value || '').trim(); const v = { idNo: g('idn'), nationality: g('nat'), email: g('em'), licence: g('dl'), licenceExp: g('dle') }; return Object.values(v).some(Boolean) ? { idType: g('idt'), ...v } : v; };
+function saveCustToClient(b, ci) {
+  const ck = clientKey(b.clientName, b.clientPhone); if (!ck) return;
+  db.doc('clients/' + ck).set({ name: b.clientName, phone: b.clientPhone || '', info: ci }, { merge: true }).then(() => { const c = (S.clients || []).find(x => x.id === ck); if (c) c.info = ci; }).catch(() => { });
+}
+ACT['cust-edit'] = ({ id }) => {
+  const b = getB(id); if (!b) return;
+  openSheet(`<h2>Customer details</h2><p class="muted" style="margin:4px 0 0">${esc(b.clientName)}${b.clientPhone ? ' · ' + esc(b.clientPhone) : ''}</p>
+    <p class="cust-msg" style="margin-top:10px">📝 Optional: fill in what you have from the client's documents.</p>${custFields('ce', custOf(b))}<p class="err" id="ce-err"></p>
+    <div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ce-save">Save</button></div>`);
+  $('#ce-save').onclick = async ev => {
+    const ci = readCust('ce'); if (ci.email && !/^\S+@\S+\.\S+$/.test(ci.email)) { $('#ce-err').textContent = 'Check the email address.'; return; }
+    ev.target.disabled = true;
+    try { await db.doc('bookings/' + id).update({ clientInfo: { ...ci, by: S.me.name, at: nowLocal() }, updatedAt: FV.serverTimestamp(), updatedBy: S.me.name }); saveCustToClient(b, ci); closeSheet(); toast('Customer details saved.'); render(); }
+    catch (e) { ev.target.disabled = false; $('#ce-err').textContent = friendlyError(e); }
+  };
+};
+
 /* ---------- dispute: fields, request, approval ---------- */
 function dispFields(p, b) {
   const start = b.deliveredAt || b.deliveryAt, d = b.dispute || {};
@@ -3134,6 +3172,8 @@ function viewDetail(id) {
         ${kv('Delivery at', esc(b.location || '-'))}
         ${kv('Pickup at', b.pickupLocation ? esc(b.pickupLocation) : '')}
         ${b.collectDocs ? kv('Documents', b.docsCollected ? `<span class="chip done">✓ Collected</span> <span class="muted small">${esc(b.docsCollectedBy || '')}</span>` : '<span class="chip docs">📄 To collect at delivery</span>') : ''}
+        ${(() => { const ci = b.clientInfo; if (ci && Object.values({ a: ci.idNo, b: ci.nationality, c: ci.email, d: ci.licence, e: ci.licenceExp }).some(Boolean)) return kv('Customer', `${ci.idNo ? `${esc(ci.idType || 'ID')}: ${esc(ci.idNo)}<br>` : ''}${ci.nationality ? `Nationality: ${esc(ci.nationality)}<br>` : ''}${ci.licence ? `Licence: ${esc(ci.licence)}${ci.licenceExp ? `, expires ${esc(fmtDate(ci.licenceExp))}` : ''}<br>` : ''}${ci.email ? esc(ci.email) + '<br>' : ''}${isStaff() ? `<button class="btn sm" data-act="cust-edit" data-id="${b.id}" style="margin-top:4px">Edit</button>` : ''}`);
+          return b.collectDocs && b.docsCollected && isStaff() ? kv('Customer', `<span class="muted small">Details not filled in (optional)</span> <button class="btn sm" data-act="cust-edit" data-id="${b.id}">Add customer details</button>`) : ''; })()}
         ${kv('Notes', b.notes ? esc(b.notes) : '')}
       </dl></section>
       <section class="dv-sec"><h3>Vehicle</h3><dl class="dv-kv">
