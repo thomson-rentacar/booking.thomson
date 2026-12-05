@@ -1211,6 +1211,10 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 .st-share .ss-go{flex:0 0 auto;padding:9px 16px;border-radius:999px;background:#25d366;color:#fff;font-weight:700;font-size:14px}
 .st-about span.st-dev{font-size:12px;opacity:.75;margin-top:2px}
 @media (max-width:600px){.st-about>div{min-width:100%}}
+.sub-name{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sub-name:hover strong{text-decoration:underline}
+.sub-name .sub-more{display:inline-grid;place-items:center;width:24px;height:22px;border-radius:7px;background:#eef1f6;color:#4a5870;font-weight:700;font-size:14px;line-height:1}
+.chip.sub-off{background:#fff3dc;color:#8a5a00;border:1px solid #f0d49a}
 </style>
 </head>
 <body>
@@ -1241,7 +1245,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.82-2026';
+const APP_VERSION = '3.83-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -1767,8 +1771,9 @@ function startListeners() {
   if (isAdmin()) L.push(db.collection('bookings').where('disputeStatus', '==', 'pending').onSnapshot(s => { S.dispReq = s.docs.map(d => ({ id: d.id, ...d.data() })); s.docs.forEach(d => { const x = { id: d.id, ...d.data() }; if (!getB(x.id)) S.cache.set(x.id, x); }); refresh(); setTimeout(dispPopup, 3000); }, e => console.warn(e)));
   L.push(db.collection('garages').onSnapshot(s => { S.garages = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name).localeCompare(String(b.name))); refresh(); }, e => { S.garagesErr = true; console.warn(e); }));
   L.push(db.collection('carSvc').onSnapshot(s => { S.svc = new Map(s.docs.map(d => [d.id, d.data()])); refresh(); setTimeout(svcPopup, 2500); }, e => { S.svcErr = true; console.warn(e); }));
-  L.push(db.collection('bookings').where('status', 'in', ACTIVE).onSnapshot(s => { S.active = new Map(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); refresh(); tick(true); }, onErr));
+  L.push(db.collection('bookings').where('status', 'in', ACTIVE).onSnapshot(s => { S.active = new Map(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); S.loadedActive = true; refresh(); tick(true); }, onErr));
   subscribeDay();
+  clearInterval(S.idleT); S.idleT = setInterval(subIdleSweep, 30 * 60e3); setTimeout(subIdleSweep, 12000);
 }
 /* older versions kept the planned date after an early or late return; fix those records once */
 const repaired = new Set();
@@ -2727,7 +2732,7 @@ function carNowHtml(c) {
   const back = bs.find(b => b.status === 'returned' || b.status === 'pending');
   const p = carParts(c);
   const gar = inGarage(c.id);
-  const state = gar ? `<span class="chip pickup">${isNrm(gar) ? 'On NRM' : 'In garage'}</span>` : c.active === false ? `<span class="chip cancelled">${c.sold ? `Sold ${esc(fmtDate(c.sold.date))}` : isSub(c) ? 'Returned to supplier' : 'Inactive'}</span>`
+  const state = gar ? `<span class="chip pickup">${isNrm(gar) ? 'On NRM' : 'In garage'}</span>` : c.active === false ? `<span class="chip cancelled">${c.sold ? `Sold ${esc(fmtDate(c.sold.date))}` : isSub(c) ? (c.retired ? 'Retired' : 'Inactive') : 'Inactive'}</span>`
     : onr ? `<span class="chip onrent">On rent</span>` : `<span class="chip done">Available now</span>`;
   return `<div class="pf-car"><div class="lr-top"><span><span class="plate big">${esc(c.plate)}</span> <strong>${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</strong></span>${state}</div>
     <div class="lr-sub">${esc([c.color, c.category, OWN_LABEL[ownershipOf(c)] + (isSub(c) ? ': ' + (c.supplier || '-') : c.investor ? ': ' + c.investor : '')].filter(Boolean).join(', '))}</div>
@@ -2834,7 +2839,8 @@ ACT.assigncar = ({ id }) => {
         if (!h.supplier || !h.make || !h.model) { ev.target.disabled = false; $('#ac-err').textContent = 'Enter the supplier, make and model.'; return; }
         const ex = h.plate !== 'TBC' ? S.cars.find(c => plateKey(c.plate) === plateKey(h.plate)) : null;
         if (ex && !isSub(ex)) { ev.target.disabled = false; $('#ac-err').textContent = `Plate ${h.plate} is your own car. Choose it from the list.`; return; }
-        const d = { ...h, type: 'sublease', ownership: 'sublease', active: true, category: ex ? ex.category || '' : '' }; d.name = carTitle(d);
+        if (ex && ex.active === false) toast(`${h.plate} was inactive. It is active again, no duplicate added.`);
+        const d = { ...h, type: 'sublease', ownership: 'sublease', category: ex ? ex.category || '' : '', ...reactivateData() }; d.name = carTitle(d);
         if (ex) { batch.update(db.doc('cars/' + ex.id), d); car = { id: ex.id, ...d }; } else { const r = db.collection('cars').doc(); batch.set(r, d); car = { id: r.id, ...d }; }
       } else car = S.cars.find(c => c.id === v);
       batch.update(db.doc('bookings/' + id), { carId: car.id, carName: carTitle(car), plate: car.plate, carType: isSub(car) ? 'sublease' : 'own', supplier: isSub(car) ? car.supplier || '' : '', carTba: false, carIds: [car.id],
@@ -3515,8 +3521,8 @@ function viewForm(id) {
         const ex = pk ? S.cars.find(c => plateKey(c.plate) === pk) : null;
         if (ex && !isSub(ex)) { $('#b-err').textContent = `Plate ${h.plate} belongs to your own car ${carTitle(ex)}. Choose it from the list instead.`; return; }
         if (ex && conflicts(ex.id, `${x.date}T${x.time}`, pu, id).length) { $('#b-err').textContent = `Sub-lease car ${h.plate} is already booked for these dates.`; return; }
-        if (ex && ex.active === false) toast(`${h.plate} is already in the system as a returned car. It has been enabled again, no duplicate added.`);
-        const data = { make: h.make, model: h.model, year: h.year, color: h.color, plate: h.plate || 'TBC', supplier: h.supplier, type: 'sublease', active: true, category: ex ? ex.category || '' : '' };
+        if (ex && ex.active === false) toast(`${h.plate} is already in the system as an inactive car. It is active again, no duplicate added.`);
+        const data = { make: h.make, model: h.model, year: h.year, color: h.color, plate: h.plate || 'TBC', supplier: h.supplier, type: 'sublease', category: ex ? ex.category || '' : '', ...reactivateData() };
         data.name = carTitle(data);
         if (ex) { batch0.update(db.doc('cars/' + ex.id), data); car = { id: ex.id, ...data }; }
         else { const r = db.collection('cars').doc(); batch0.set(r, data); car = { id: r.id, ...data }; }
@@ -3870,7 +3876,7 @@ function viewCarHistory(id) {
     ${c && (c.renewals || []).length ? `<details class="more-f" style="margin:0 0 10px"><summary>Renewal history (${c.renewals.length})</summary>${c.renewals.slice().reverse().map(r => `<div class="small" style="padding:4px 0">${esc(r.what)}: ${r.from ? esc(fmtDate(r.from)) + ' → ' : ''}<strong>${esc(fmtDate(r.to))}</strong>, ${esc(r.by)}, ${esc(fmtDT(r.at))}</div>`).join('')}</details>` : ''}
     ${histSummary(rows, fin)}
     ${c && inGarage(c.id) ? (g0 => `<div class="warn">${isNrm(g0) ? `On NRM: ${esc(g0.purpose)} with ${esc(g0.staff || '-')}` : `In the garage: ${esc(g0.purpose)} at ${esc(g0.garage)}`} since ${esc(fmtDT(g0.inAt))} (${esc(g0.no)})</div>`)(inGarage(c.id)) : ''}
-    <div class="btnrow">${canEdit ? `<button class="btn" data-act="${isSub(c) ? 'sub-edit' : 'car-edit'}" data-id="${c.id}">Edit car</button>${isSub(c) ? `<button class="btn" data-act="sub-toggle" data-id="${c.id}">${c.active === false ? 'Enable again' : 'Return to supplier'}</button>${c.retired ? '' : `<button class="btn danger" data-act="sub-retire" data-id="${c.id}">Mark inactive</button>`}` : isAdmin() ? (c.sold ? `<button class="btn" data-act="car-unsold" data-id="${c.id}">Undo sold</button>` : `<button class="btn" data-act="car-active" data-id="${c.id}">${c.active === false ? 'Make active' : 'Make inactive'}</button><button class="btn danger" data-act="car-sold" data-id="${c.id}">Mark as sold</button>`) : ''}` : ''}
+    <div class="btnrow">${canEdit ? `<button class="btn" data-act="${isSub(c) ? 'sub-edit' : 'car-edit'}" data-id="${c.id}">Edit car</button>${isSub(c) ? `${c.active === false ? `<button class="btn good" data-act="sub-on" data-id="${c.id}">▶ Make active again</button>` : `<button class="btn" data-act="sub-off" data-id="${c.id}">⏸ Make inactive</button>`}${c.retired ? '' : `<button class="btn danger" data-act="sub-retire" data-id="${c.id}">Retire</button>`}` : isAdmin() ? (c.sold ? `<button class="btn" data-act="car-unsold" data-id="${c.id}">Undo sold</button>` : `<button class="btn" data-act="car-active" data-id="${c.id}">${c.active === false ? 'Make active' : 'Make inactive'}</button><button class="btn danger" data-act="car-sold" data-id="${c.id}">Mark as sold</button>`) : ''}` : ''}
       ${c && c.active !== false ? (inGarage(c.id) ? (isNrm(inGarage(c.id)) ? `<button class="btn good" data-act="nrmback" data-car="${c.id}">Back from NRM</button>` : `<button class="btn good" data-act="garageout" data-car="${c.id}">Back from garage</button>`) : `<button class="btn" data-act="garagein" data-car="${c.id}">Send to garage</button><button class="btn" data-act="nrmstart" data-car="${c.id}">Start NRM</button>`) : ''}</div></section>
     ${c ? svcCard(c) : ''}
     ${c ? photosCard(c) : ''}
@@ -4254,12 +4260,12 @@ async function dupPlatePopup(d, id) {
   const where = own ? `your own car (${esc(OWN_LABEL[ownershipOf(dup)] || 'Owned')})` : `an external car from <strong>${esc(dup.supplier || '-')}</strong>`;
   closeSheet();
   if (returned) {
-    if (await ask({ title: 'Already in the system', ok: 'Enable again', text: `<strong>${esc(dup.plate)}, ${esc(carTitle(dup))}</strong> is saved as ${where}, ${dup.retired ? 'marked inactive' : 'returned to the supplier'} earlier.<br><br>Enable it again instead of adding a new one? Its booking history is kept${!id && isSub(d) ? ', and the details you entered are saved on it' : ''}.` })) {
-      await db.doc('cars/' + dup.id).update(!id && isSub(d) ? { ...d, active: true, retired: false } : { active: true, retired: false }); toast(`${dup.plate} enabled again. It is available for bookings.`); go('#/sublease');
+    if (await ask({ title: '⚠️ This car is already in the system', ok: '▶ Make active again', text: `<strong>${esc(dup.plate)}, ${esc(carTitle(dup))}</strong> is already saved as ${where}, now <strong>${dup.retired ? 'retired' : 'inactive'}</strong>.<br><br>The same car can't be added twice. Make it active again instead? Its booking history is kept${!id && isSub(d) ? ', and the details you entered are saved on it' : ''}.` })) {
+      await db.doc('cars/' + dup.id).update(!id && isSub(d) ? { ...d, ...reactivateData() } : reactivateData()); toast(`✅ ${dup.plate} is active again. It is available for bookings and delivery.`, 'ok'); S.subTab = 'active'; go('#/sublease');
     }
     return true;
   }
-  if (await ask({ title: 'Already in the system', ok: 'Open this car', text: `Plate <strong>${esc(d.plate)}</strong> is already saved as <strong>${esc(dup.plate)}, ${esc(carTitle(dup))}</strong>, ${where}${dup.active === false ? ', currently inactive' : ''}.<br><br>A plate can only be added once.` })) go('#/car/' + dup.id);
+  if (await ask({ title: '⚠️ This car is already in the system', ok: 'Open this car', text: `Plate <strong>${esc(d.plate)}</strong> is already saved as <strong>${esc(dup.plate)}, ${esc(carTitle(dup))}</strong>, ${where}${dup.active === false ? ', currently inactive' : ', and it is active'}.<br><br>The same car can't be added twice.` })) go('#/car/' + dup.id);
   return true;
 }
 function carCheck(d, id, sub) {
@@ -4267,7 +4273,7 @@ function carCheck(d, id, sub) {
   if (!sub && !d.category) return 'Choose the car type (Luxury, Economy, Small…).';
   if (sub && !d.supplier) return 'Enter the supplier name.';
   const cur0 = id && S.cars.find(x => x.id === id);
-  if (d.plate !== 'TBC' && !(cur0 && plateKey(cur0.plate) === plateKey(d.plate))) { const dup = S.cars.find(x => x.id !== id && plateKey(x.plate) === plateKey(d.plate)); if (dup) return isSub(dup) && dup.active === false ? `Plate ${d.plate} is already saved as a returned sub-lease car. Search it on the Sub-lease screen and tap Enable again.` : `Plate ${d.plate} is already in your list (${carTitle(dup)}).`; }
+  if (d.plate !== 'TBC' && !(cur0 && plateKey(cur0.plate) === plateKey(d.plate))) { const dup = S.cars.find(x => x.id !== id && plateKey(x.plate) === plateKey(d.plate)); if (dup) return isSub(dup) && dup.active === false ? `Plate ${d.plate} is already saved as an inactive sub-lease car. Search it on the Sub-lease screen and tap Make active again.` : `Plate ${d.plate} is already in your list (${carTitle(dup)}).`; }
   return '';
 }
 ACT['car-edit'] = ({ id }) => {
@@ -4401,61 +4407,124 @@ ACT['car-bulk'] = () => {
 };
 
 /* ========================================================= sub-lease cars */
+const subSt = c => c.retired ? 'retired' : c.active === false ? 'inactive' : 'active';
 function viewSublease() {
-  const tab = S.subTab || 'active', q = (S.subQ || '').trim();
+  let tab = S.subTab || 'active'; if (tab === 'returned') tab = 'inactive';
+  const q = (S.subQ || '').trim();
   const subs = S.cars.filter(isSub);
-  const stOf = c => c.retired ? 'inactive' : c.active === false ? 'returned' : 'active';
-  const TABN = { active: 'Active', returned: 'Returned', inactive: 'Inactive' };
-  const list = subs.filter(c => stOf(c) === tab)
+  const list = subs.filter(c => subSt(c) === tab)
     .filter(c => !q || plateHit(c.plate, q) || [carTitle(c), c.supplier].join(' ').toLowerCase().includes(q.toLowerCase()));
-  const other = q ? subs.filter(c => stOf(c) !== tab && plateHit(c.plate, q)) : [];
-  const row = c => { const p = carParts(c); return `<div class="list-row"><div class="lr-top"><a href="#/car/${c.id}" style="color:inherit;text-decoration:none"><strong>${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</strong> <span class="plate">${esc(c.plate)}</span></a>
-      ${c.retired ? '<span class="chip cancelled">Inactive</span>' : c.active === false ? '<span class="chip cancelled">Returned</span>' : '<span class="chip sub">Active</span>'}</div>
+  const other = q ? subs.filter(c => subSt(c) !== tab && plateHit(c.plate, q)) : [];
+  const chip = c => c.retired ? '<span class="chip cancelled">Retired</span>' : c.active === false ? `<span class="chip sub-off">${c.autoInactive ? 'Inactive · auto' : 'Inactive'}</span>` : '<span class="chip sub">Active</span>';
+  const row = c => { const p = carParts(c); const busy = carBusy(c.id).length; return `<div class="list-row"><div class="lr-top"><button type="button" class="sub-name" data-act="sub-menu" data-id="${c.id}"><strong>${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</strong> <span class="plate">${esc(c.plate)}</span><span class="sub-more" aria-hidden="true">⋯</span></button>
+      ${chip(c)}</div>
     <div class="lr-sub">${esc([c.color, 'Supplier: ' + (c.supplier || '-'), c.category].filter(Boolean).join(', '))}</div>
-    <div class="t-actions"><a class="btn sm" href="#/car/${c.id}">History</a><button class="btn sm" data-act="go-photos" data-id="${c.id}">Photos and brochure</button><button class="btn sm" data-act="sub-edit" data-id="${c.id}">Edit</button>
-      <button class="btn sm ${c.active === false ? 'good' : ''}" data-act="sub-toggle" data-id="${c.id}">${c.active === false ? 'Enable again' : 'Return to supplier'}</button>${c.retired ? '' : `<button class="btn sm danger-soft" data-act="sub-retire" data-id="${c.id}">Mark inactive</button>`}</div></div>`; };
+    ${c.active === false && !c.retired ? `<div class="lr-sub muted">${c.autoInactive ? 'Moved here automatically: not used for 48 hours after its last agreement' : 'Made inactive'}${c.inactiveAt ? ' · ' + esc(fmtDT(c.inactiveAt)) : ''}</div>` : busy ? `<div class="lr-sub muted">In use: ${busy} booking${busy > 1 ? 's' : ''} or agreement${busy > 1 ? 's' : ''}</div>` : ''}
+    <div class="t-actions">${c.active === false ? `<button class="btn sm good" data-act="sub-on" data-id="${c.id}">▶ Make active again</button>` : `<button class="btn sm" data-act="sub-off" data-id="${c.id}">⏸ Make inactive</button>`}<button class="btn sm" data-act="sub-menu" data-id="${c.id}">More…</button></div></div>`; };
+  const n = k => subs.filter(c => subSt(c) === k).length;
   const html = `<div class="toolbar"><button class="btn primary" data-act="sub-edit">Add external car</button><a class="btn" href="#/photos">Car photos and brochures</a></div>
-    <div class="seg left" role="group" aria-label="Show">${[['active', `Active ${subs.filter(c => stOf(c) === 'active').length}`], ['returned', `Returned ${subs.filter(c => stOf(c) === 'returned').length}`], ['inactive', `Inactive ${subs.filter(c => stOf(c) === 'inactive').length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="subtab" data-t="${k}">${l}</button>`).join('')}</div>
+    <div class="seg left" role="group" aria-label="Show">${[['active', `Active ${n('active')}`], ['inactive', `Inactive ${n('inactive')}`], ['retired', `Retired ${n('retired')}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="subtab" data-t="${k}">${l}</button>`).join('')}</div>
+    <p class="small muted" style="margin:6px 2px 0">${tab === 'active' ? 'Tap a car name for options. A car not used for 48 hours after its last agreement is closed moves to Inactive by itself.' : tab === 'inactive' ? 'Inactive cars are hidden from bookings. Tap <strong>Make active again</strong> when you hire the car again.' : 'Cars you won\'t use again. Their history is kept.'}</p>
     <label class="f">Search by plate, car or supplier<input id="sub-q" type="search" value="${esc(q)}" placeholder="9185"></label>
     ${other.length ? `<div class="strip info"><h3>Also found in other tabs</h3>${other.map(row).join('')}</div>` : ''}
-    ${list.length ? list.map(row).join('') : `<div class="empty"><h3>${q ? 'No sub-lease car matches this search' : tab === 'active' ? 'No sub-lease cars with you right now' : tab === 'returned' ? 'No returned sub-lease cars yet' : 'No inactive sub-lease cars'}</h3><p>${tab === 'active' ? 'Add a car you rent from a supplier, or use Sub-lease hire while making a booking.' : tab === 'returned' ? 'Cars you return to the supplier are kept here, so you can enable them again later.' : 'Cars you will not use again. Their history is kept.'}</p></div>`}`;
+    ${list.length ? list.map(row).join('') : `<div class="empty"><h3>${q ? 'No sub-lease car matches this search' : tab === 'active' ? 'No active sub-lease cars right now' : tab === 'inactive' ? 'No inactive sub-lease cars' : 'No retired sub-lease cars'}</h3><p>${tab === 'active' ? 'Add a car you rent from a supplier, or use Sub-lease hire while making a booking.' : tab === 'inactive' ? 'Cars made inactive, by you or automatically after 48 hours unused, are kept here so you can make them active again.' : 'Cars you will not use again. Their history is kept.'}</p></div>`}`;
   const mount = () => { let t; $('#sub-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.subQ = e.target.value; render(); const i = $('#sub-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); }); };
   return { title: 'External cars (sub-lease)', back: '#/more', html, mount };
 }
 ACT.subtab = ({ t }) => { S.subTab = t; render(); };
+/* tap a sub-lease car name: options */
+ACT['sub-menu'] = ({ id }) => {
+  const c = S.cars.find(x => x.id === id); if (!c) return;
+  const st = subSt(c), busy = carBusy(id);
+  openSheet(`<h2>${esc(carTitle(c))} <span class="plate">${esc(c.plate)}</span></h2>
+    <p class="muted" style="margin:4px 0 10px">Supplier: ${esc(c.supplier || '-')} · ${st === 'active' ? '<strong style="color:#1f7a45">Active</strong>' : st === 'inactive' ? `<strong style="color:#8a5a00">Inactive${c.autoInactive ? ' (auto, 48 h unused)' : ''}</strong>` : '<strong>Retired</strong>'}${busy.length ? ` · in use on ${busy.length} booking${busy.length > 1 ? 's' : ''}` : ''}</p>
+    <div class="tm-list">
+      ${st === 'active' ? `<button class="tm-item" data-act="sub-off" data-id="${id}"><span><strong>⏸ Make inactive (temporary)</strong><small>Hide from bookings until you need it again</small></span><span class="st-chev">›</span></button>`
+        : `<button class="tm-item" data-act="sub-on" data-id="${id}"><span><strong>▶ Make active again</strong><small>Available for bookings and delivery straight away</small></span><span class="st-chev">›</span></button>`}
+      <a class="tm-item" href="#/car/${id}" data-act="close"><span><strong>📋 History</strong><small>Bookings and agreements with this car</small></span><span class="st-chev">›</span></a>
+      <button class="tm-item" data-act="go-photos" data-id="${id}"><span><strong>📷 Photos and brochure</strong><small>Share the PDF on WhatsApp</small></span><span class="st-chev">›</span></button>
+      <button class="tm-item" data-act="sub-edit" data-id="${id}"><span><strong>✏️ Edit details</strong><small>Make, model, plate, supplier</small></span><span class="st-chev">›</span></button>
+      ${st !== 'retired' ? `<button class="tm-item" data-act="sub-retire" data-id="${id}"><span><strong>🗄 Retire</strong><small>Won't use this car again, history kept</small></span><span class="st-chev">›</span></button>` : ''}
+    </div>
+    <div class="btnrow"><button class="btn" data-act="close">Close</button></div>`);
+};
+ACT['sub-off'] = async ({ id }) => {
+  const c = S.cars.find(x => x.id === id); if (!c) return;
+  closeSheet();
+  if (!(await freeCheck(id, 'make it inactive'))) return;
+  if (!(await ask({ title: `Make ${c.plate} inactive?`, ok: 'Make inactive', text: `<strong>${esc(carTitle(c))}</strong> from ${esc(c.supplier || '-')} moves to the <strong>Inactive</strong> tab and is hidden from bookings. Its history is kept. Make it active again any time.` }))) return;
+  try { await db.doc('cars/' + id).update({ active: false, retired: false, autoInactive: false, inactiveAt: nowLocal(), inactiveBy: S.me.name }); toast(`${c.plate} is inactive.`); }
+  catch (e) { toast(friendlyError(e)); }
+};
+const reactivateData = () => ({ active: true, retired: false, autoInactive: false, activeSince: nowLocal(), activatedBy: S.me ? S.me.name : '' });
+ACT['sub-on'] = async ({ id }) => {
+  const c = S.cars.find(x => x.id === id); if (!c) return;
+  closeSheet();
+  try { await db.doc('cars/' + id).update(reactivateData()); toast(`✅ ${c.plate} is active again. It is available for bookings and delivery.`, 'ok'); S.subTab = 'active'; if (S.route === 'sublease') render(); }
+  catch (e) { toast(friendlyError(e)); }
+};
+/* sub-lease cars not used for 48 hours after their last agreement is closed move to Inactive by themselves */
+const IDLE_HOURS = 48;
+const msOf = t => !t ? 0 : typeof t === 'string' ? (parseDT(t) || { getTime: () => 0 }).getTime() : t.toDate ? t.toDate().getTime() : +t || 0;
+async function subIdleSweep() {
+  try {
+    if (!S.me || !['admin', 'sales', 'driver'].includes(role()) || !S.loadedCars || !S.loadedActive || S.idleBusy) return;
+    S.idleBusy = true;
+    const H = IDLE_HOURS * 3600e3, now = Date.now(), moved = [];
+    const inUse = id => [...S.active.values()].some(b => b.carId === id || (b.carIds || []).includes(id));
+    for (const c of S.cars.filter(c => isSub(c) && c.active !== false && !c.retired)) {
+      if (inUse(c.id)) continue;
+      const since0 = msOf(c.activeSince);
+      if (since0 && now - since0 < H) continue;
+      const m = new Map();
+      (await db.collection('bookings').where('carIds', 'array-contains', c.id).get()).docs.forEach(d => m.set(d.id, d.data()));
+      (await db.collection('bookings').where('carId', '==', c.id).get()).docs.forEach(d => m.set(d.id, d.data()));
+      const bs = [...m.values()].filter(b => b.status !== 'cancelled');
+      if (bs.some(b => ACTIVE.includes(b.status))) continue;
+      const last = Math.max(0, ...bs.map(b => msOf(b.closedRecAt || b.closedAt || b.pickedUpAt || b.pickupAt)));
+      const since = Math.max(since0, last);
+      if (!since) { await db.doc('cars/' + c.id).update({ activeSince: nowLocal() }); continue; }   // start the 48-hour clock
+      if (now - since < H) continue;
+      await db.doc('cars/' + c.id).update({ active: false, autoInactive: true, inactiveAt: nowLocal(), inactiveBy: 'System: not used for 48 hours' });
+      moved.push(c.plate);
+    }
+    if (moved.length) toast(`${moved.length} sub-lease car${moved.length > 1 ? 's' : ''} moved to Inactive (not used for 48 hours): ${moved.join(', ')}`);
+  } catch (e) { console.warn('idle sweep', e); }
+  finally { S.idleBusy = false; }
+}
 ACT['sub-edit'] = ({ id }) => {
   const c = S.cars.find(x => x.id === id) || { active: true, type: 'sublease' };
   const o = openSheet(`<h2>${id ? 'Edit external car' : 'Add external car (sub-lease)'}</h2>${carFields(c, true)}
-    ${id ? `<label class="f">Status<select id="c-active"><option value="1" ${c.active !== false ? 'selected' : ''}>Active, available for bookings</option><option value="0" ${c.active === false && !c.retired ? 'selected' : ''}>Returned to supplier (may come back)</option><option value="x" ${c.retired ? 'selected' : ''}>Inactive permanently (won't use again)</option></select></label>` : ''}<p class="err" id="c-err"></p>
+    ${id ? `<label class="f">Status<select id="c-active"><option value="1" ${c.active !== false ? 'selected' : ''}>Active, available for bookings</option><option value="0" ${c.active === false && !c.retired ? 'selected' : ''}>Inactive for now (may come back)</option><option value="x" ${c.retired ? 'selected' : ''}>Retired (won't use again)</option></select></label>` : ''}<p class="err" id="c-err"></p>
     <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="c-save">${id ? 'Save car' : 'Add sub-lease car'}</button></div>
     ${id && isAdmin() ? `<div class="btnrow"><button class="btn danger" data-act="car-del" data-id="${id}">Delete this car</button></div>` : ''}`);
   o.querySelector('#c-save').onclick = async () => {
     const d = readCarFields(true);
     if (await dupPlatePopup(d, id)) return;
     if (id && $('#c-active')) {
-      const sv = $('#c-active').value; d.active = sv === '1'; d.retired = sv === 'x';
-      if (!d.active && c.active !== false && !(await freeCheck(id, sv === 'x' ? 'mark it inactive' : 'return it to the supplier'))) return;
+      const sv = $('#c-active').value; d.active = sv === '1'; d.retired = sv === 'x'; if (d.active && c.active === false) Object.assign(d, reactivateData()); else if (!d.active && c.active !== false) { d.inactiveAt = nowLocal(); d.inactiveBy = S.me.name; d.autoInactive = false; }
+      if (!d.active && c.active !== false && !(await freeCheck(id, sv === 'x' ? 'retire it' : 'make it inactive'))) return;
     }
     const err = carCheck(d, id, true); if (err) { $('#c-err').textContent = err; return; }
-    try { id ? await db.doc('cars/' + id).update(d) : await db.collection('cars').add({ ...d, active: true }); closeSheet(); toast(id ? `${d.plate} saved.` : `Sub-lease ${d.plate} added.`); go('#/sublease'); }
+    try { id ? await db.doc('cars/' + id).update(d) : await db.collection('cars').add({ ...d, active: true, retired: false, activeSince: nowLocal() }); closeSheet(); toast(id ? `${d.plate} saved.` : `Sub-lease ${d.plate} added.`); go('#/sublease'); }
     catch (e) { $('#c-err').textContent = friendlyError(e); }
   };
 };
 ACT['sub-retire'] = async ({ id }) => {
-  const c = S.cars.find(x => x.id === id); if (!c) return;
+  const c = S.cars.find(x => x.id === id); if (!c) return; closeSheet();
   if (!(await freeCheck(id, 'mark it inactive'))) return;
-  if (!(await ask({ title: `Mark ${c.plate} inactive permanently?`, ok: 'Mark inactive', text: `${esc(carTitle(c))} from ${esc(c.supplier || '-')} moves to the <strong>Inactive</strong> tab and won't be offered for bookings. Its history is kept, and you can still enable it again later if needed.` }))) return;
+  if (!(await ask({ title: `Retire ${c.plate}?`, ok: 'Retire', text: `${esc(carTitle(c))} from ${esc(c.supplier || '-')} moves to the <strong>Retired</strong> tab and won't be offered for bookings. Its history is kept, and you can still enable it again later if needed.` }))) return;
   await db.doc('cars/' + id).update({ active: false, retired: true }); c.active = false; c.retired = true;
-  toast(`${c.plate} marked inactive.`); render();
+  toast(`${c.plate} retired.`); render();
 };
 ACT['sub-toggle'] = async ({ id }) => {
   const c = S.cars.find(x => x.id === id); if (!c) return;
   if (c.active !== false) {
     if (!(await freeCheck(id, 'return it to the supplier'))) return;
-    if (!(await ask({ title: `Return ${carTitle(c)} ${c.plate}?`, text: `It will be hidden from bookings and the available list. Its history stays, and you can enable it again by searching the plate.`, ok: 'Return to supplier' }))) return;
+    if (!(await ask({ title: `Make ${carTitle(c)} ${c.plate} inactive?`, text: `It will be hidden from bookings and the available list. Its history stays, and you can make it active again any time.`, ok: 'Make inactive' }))) return;
   }
-  await db.doc('cars/' + id).update(c.active === false ? { active: true, retired: false } : { active: false });
-  toast(c.active === false ? `${c.plate} enabled again. It is available for bookings.` : `${c.plate} returned to supplier.`);
+  await db.doc('cars/' + id).update(c.active === false ? reactivateData() : { active: false, inactiveAt: nowLocal(), inactiveBy: S.me.name });
+  toast(c.active === false ? `${c.plate} is active again. It is available for bookings.` : `${c.plate} is inactive.`);
   if (S.route === 'car') go('#/sublease');
 };
 function viewSales() {
@@ -5325,7 +5394,8 @@ ACT.replace = async ({ id }) => {
         if (!h.supplier || !h.make || !h.model) { ev.target.disabled = false; return err('For a sub-lease hire, enter the supplier, make and model.'); }
         const ex = h.plate !== 'TBC' ? S.cars.find(c => plateKey(c.plate) === plateKey(h.plate)) : null;
         if (ex && !isSub(ex)) { ev.target.disabled = false; return err(`Plate ${h.plate} is your own car. Choose it from the list.`); }
-        const d = { ...h, type: 'sublease', active: true, category: ex ? ex.category || '' : '' }; d.name = carTitle(d);
+        if (ex && ex.active === false) toast(`${h.plate} was inactive. It is active again, no duplicate added.`);
+        const d = { ...h, type: 'sublease', category: ex ? ex.category || '' : '', ...reactivateData() }; d.name = carTitle(d);
         if (ex) { batch.update(db.doc('cars/' + ex.id), d); car = { id: ex.id, ...d }; } else { const r = db.collection('cars').doc(); batch.set(r, d); car = { id: r.id, ...d }; }
       } else car = S.cars.find(c => c.id === carSel);
       const oldLeg = { carId: b.carId, plate: b.plate, carName: b.carName, carType: b.carType || 'own', supplier: b.supplier || '', from: b.legStart || b.deliveredAt || b.deliveryAt, to: at, reason,
