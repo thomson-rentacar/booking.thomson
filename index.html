@@ -1209,6 +1209,8 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 .st-share .ss-t strong{font-size:16px;color:#14284b}
 .st-share .ss-t small{font-size:13px;color:#6b5a33;line-height:1.35}
 .st-share .ss-go{flex:0 0 auto;padding:9px 16px;border-radius:999px;background:#25d366;color:#fff;font-weight:700;font-size:14px}
+.st-about span.st-dev{font-size:12px;opacity:.75;margin-top:2px}
+@media (max-width:600px){.st-about>div{min-width:100%}}
 </style>
 </head>
 <body>
@@ -1239,8 +1241,9 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.80-2026';
-const APP_CREDIT = 'Designed and developed by Sajid';
+const APP_VERSION = '3.82-2026';
+const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
+const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
 const BR = Object.assign({ company: 'Thomson Rent A Car LLC', name: 'Thomson Rent A Car', short: 'Thomson', tagline: 'Rent A Car', service: 'Car Rental Booking Service' }, window.BRAND || {});
 const COMPANY = BR.company;
@@ -1678,7 +1681,7 @@ async function syncSound() {   // after sign-in: keep this device's copy of the 
 }
 
 (function initSplash() {
-  const f = document.getElementById('sp-foot'); if (f) f.innerHTML = `Version ${APP_VERSION}<br>${APP_CREDIT}`;
+  const f = document.getElementById('sp-foot'); if (f) f.innerHTML = `Thomson Booking · Version ${APP_VERSION}<br>${APP_CREDIT}`;
   const l = document.getElementById('sp-logo'); if (l) l.innerHTML = LOGO_URL ? `<img src="${LOGO_URL}" alt="${esc(BR.name)}" width="1000" height="278" decoding="async" fetchpriority="high">` : `<div class="wordmark"><span class="wm-1">${esc(BR.short)}</span><span class="wm-2">${esc(BR.tagline)}</span></div>`;
   const words = (LOGO_URL ? BR.service : `${BR.name} ${BR.service}`).split(/\s+/).filter(Boolean);
   const tt = document.getElementById('sp-name'); if (tt) { tt.setAttribute('aria-label', words.join(' ')); tt.innerHTML = words.map((w, i) => `<span class="sp-w" style="--i:${i}" aria-hidden="true"><span>${esc(w)}</span></span>`).join(' '); }
@@ -2245,7 +2248,7 @@ function viewHome() {
       ${['garage', 'nrm'].map(kind => { const list = [...S.garage.values()].filter(g => (kind === 'nrm') === isNrm(g)).sort((a, b) => a.inAt.localeCompare(b.inAt)); return list.length ? `<h3 class="sub-h" style="margin:14px 10px 6px">${kind === 'nrm' ? 'On NRM, staff use' : 'In garage'} (${list.length})</h3><div class="av-list" style="margin-top:0">${list.map(g => `<a class="av-row gar" href="#/${kind === 'nrm' ? 'nrm' : 'garage'}"><span class="av-main"><span class="plate big">${esc(g.plate)}</span> <strong>${esc(g.carName)}</strong></span><span class="av-sub">${kind === 'nrm' ? `${esc(g.purpose)}${g.staff ? ', ' + esc(g.staff) : ''}` : `${esc(g.purpose)} at ${esc(g.garage)}`}${g.expectedOut ? `, back ${esc(fmtDate(g.expectedOut))}` : ''}</span></a>`).join('')}</div>` : ''; }).join('')}
     </section>
   </div>`;
-  return { head, html: html + `<footer class="dash-foot"><span>Signed in as <strong>${esc(S.me.name)}</strong> (${esc(({ admin: 'Admin', sales: 'Sales', driver: 'Driver' })[role()] || role())})</span><span>Version ${APP_VERSION}</span><span>${esc(APP_CREDIT)}</span></footer>`, wide: true };
+  return { head, html: html + `<footer class="dash-foot"><span>Signed in as <strong>${esc(S.me.name)}</strong> (${esc(({ admin: 'Admin', sales: 'Sales', driver: 'Driver' })[role()] || role())})</span><span>Thomson Booking · Version ${APP_VERSION}</span><span>${APP_CREDIT}</span></footer>`, wide: true };
 }
 ACT.tab = ({ t }) => { S.homeTab = t; try { localStorage.setItem('tb-tab', t); } catch (e) { } render(); if (window.innerWidth < 1000) { const b = $('.sec-head'); b && b.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
 ACT.avmode = ({ m }) => { S.availMode = m; render(); };
@@ -4143,7 +4146,7 @@ function viewMore() {
   </div>
   <section class="st-about">
     <img src="${esc(LOGO_URL || '')}" alt="" class="st-logo" ${LOGO_URL ? '' : 'hidden'}>
-    <div><strong>${esc(BR.short)} ${esc(BR.service)}</strong><span>Version ${esc(APP_VERSION)} · ${APP_CREDIT}</span></div>
+    <div><strong>${esc(BR.short)} ${esc(BR.service)}</strong><span>Thomson Booking · Version ${esc(APP_VERSION)}</span><span>${APP_CREDIT} - ${APP_DEV}</span></div>
     <button class="btn sm" data-act="checkver">${stIco('ref')} Check for updates</button>
   </section></div>`;
   return { title: 'Settings', html, wide: true };
@@ -4650,7 +4653,7 @@ function viewLogin() {
   return `<div class="auth">${SKYLINE}<div class="auth-card">${brand()}<h1>Sign in</h1><p class="muted" style="margin-top:0">${esc(BR.short)} ${esc(BR.service)}</p>
     <label class="f">Username<input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label class="f">Password<input id="l-pass" type="password" autocomplete="current-password"></label>
-    <p class="err" id="l-err" role="alert"></p><button class="btn primary block" id="l-go">Sign in</button><p class="small muted" style="text-align:center;margin:14px 0 0">Version ${APP_VERSION}<br>${APP_CREDIT}</p></div></div>`;
+    <p class="err" id="l-err" role="alert"></p><button class="btn primary block" id="l-go">Sign in</button><p class="small muted" style="text-align:center;margin:14px 0 0">Thomson Booking · Version ${APP_VERSION}<br>${APP_CREDIT}</p></div></div>`;
 }
 function mountLogin() {
   const go = async () => {
@@ -4664,10 +4667,10 @@ function mountLogin() {
 }
 function viewSetup() {
   return `<div class="auth">${SKYLINE}<div class="auth-card">${brand()}<h1>First-time setup</h1><p class="muted" style="margin-top:0">Create the main admin account. This screen appears only once.</p>
-    <label class="f">Full name<input id="su-name" placeholder="Sajid Ali"></label>
+    <label class="f">Full name<input id="su-name" placeholder="Ahmed Ali"></label>
     <label class="f">Username<input id="su-user" autocapitalize="none" placeholder="sajid.admin"></label>
     <label class="f">Password<input id="su-pass" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label>
-    <p class="err" id="su-err" role="alert"></p><button class="btn primary block" id="su-go">Create admin account</button><p class="small muted" style="text-align:center;margin:14px 0 0">Version ${APP_VERSION}<br>${APP_CREDIT}</p></div></div>`;
+    <p class="err" id="su-err" role="alert"></p><button class="btn primary block" id="su-go">Create admin account</button><p class="small muted" style="text-align:center;margin:14px 0 0">Thomson Booking · Version ${APP_VERSION}<br>${APP_CREDIT}</p></div></div>`;
 }
 function mountSetup() {
   $('#su-go').onclick = async ev => {
