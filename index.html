@@ -1502,6 +1502,8 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
   .bs3 .bf-r.c5{grid-template-columns:1fr .8fr 1fr}.bs4 .bf-r.c112{grid-template-columns:1fr 1fr}.bs4 .bf-r.c112>label:last-child{grid-column:1/-1}
   .bf-wrap .bsec textarea{height:36px}
 }
+.bf-pqm{display:block;font-size:11.5px;color:#0e7c86;margin-top:3px;min-height:14px;text-transform:none;letter-spacing:0;font-weight:600}.bf-pqm .no{color:#b91c1c}
+.bf-r.c12{align-items:start}
 /* LPO Records: compact rows, one line of action buttons (as in the Reporting System) */
 .lp-table:not(.lpl-table) td{padding:6px 10px;vertical-align:middle;line-height:1.3}
 .lp-table .ls{font-size:11px;line-height:1.3}
@@ -1611,7 +1613,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.25-2026';
+const APP_VERSION = '4.27-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -3941,7 +3943,7 @@ function viewForm(id) {
     <div class="bf-r c3"><label class="f">Client name <b class="rq">*</b><input id="b-name" value="${esc(v.clientName)}" autocomplete="off" placeholder="Mohammed Khan"></label><label class="f">Phone <b class="rq">*</b><input id="b-phone" type="tel" value="${esc(v.clientPhone)}" placeholder="050 123 4567"></label><label class="f">Broker / Agent<input id="b-broker" list="b-brokers" autocomplete="off" value="${esc(v.broker)}" placeholder="Direct client"></label><datalist id="b-brokers">${brokerList().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>`}
   </div></section>
   <section class="bsec bs2"><h3><i>🚗</i> Car, dates &amp; place</h3><div class="bd">
-    <div class="bf-r c12"><label class="f">Plate search<input id="b-pq" autocomplete="off" autocapitalize="characters" placeholder="9185"></label><label class="f">Car <b class="rq">*</b><select id="b-car">${carOptions(b ? b.deliveryAt : '', b ? b.pickupAt : '', v.carId, id)}</select></label></div>
+    <div class="bf-r c12"><label class="f">Plate search<input id="b-pq" type="search" autocomplete="off" autocapitalize="characters" placeholder="🔍 Plate number, e.g. 7280"><span class="bf-pqm" id="b-pqm"></span></label><label class="f">Car <b class="rq">*</b><select id="b-car">${carOptions(b ? b.deliveryAt : '', b ? b.pickupAt : '', v.carId, id)}</select></label></div>
     <p class="bf-note">Cars already booked for these dates are greyed out. Not sure of the plate yet? Choose <strong>Car model only</strong> and assign the plate later.</p>
     <div id="b-tba" class="hire hidden"><h3>Car model, plate later</h3><label class="f">Car model<input id="b-model" list="b-models" value="${esc(v.tbaModel)}" placeholder="Nissan Patrol"><datalist id="b-models">${[...new Set(S.cars.map(c => { const p = carParts(c); return [p.make, p.model].filter(Boolean).join(' '); }))].sort().map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label>
       <p class="small muted" style="margin:6px 0 0">The booking shows "Car to assign" until someone picks the actual car, own or sub-lease.</p></div>
@@ -3996,7 +3998,7 @@ function viewForm(id) {
         ${x.adv ? `<div class="r"><span>Balance after advance</span><span>${money(tot - x.adv)}</span></div>` : ''}`;
       const sel = $('#b-car'), keep = sel.value;
       const st = x.date && x.time ? `${x.date}T${x.time}` : '';
-      if (st && pu && sel.dataset.k !== st + pu) { sel.dataset.k = st + pu; sel.innerHTML = carOptions(st, pu, keep, id); sel.value = keep; }
+      if (st && pu && sel.dataset.k !== st + pu) { sel.dataset.k = st + pu; sel.innerHTML = carOptions(st, pu, keep, id); sel.value = keep; if (S.pqFilter) S.pqFilter(false); }
       $('#b-hire').classList.toggle('hidden', x.carId !== '__hire');
       $('#b-tba').classList.toggle('hidden', x.carId !== '__tba');
       const real = x.carId && x.carId !== '__hire' && x.carId !== '__tba';
@@ -4038,12 +4040,20 @@ function viewForm(id) {
     };
     $('#b-date').addEventListener('change', pastCheck);
     S.pastCheck = pastCheck;
-    $('#b-pq').addEventListener('input', e => {
-      const hits = plateMatches(e.target.value).filter(c => c.active !== false), sel = $('#b-car');
-      [...sel.options].forEach(o => { if (!o.value || o.value === '__hire') return; o.hidden = !!e.target.value.trim() && !hits.some(h => h.id === o.value); });
+    /* plate search: keeps the car list filtered (also after the dates change), picks the car when only one fits */
+    const pqFilter = pick => {
+      const q = $('#b-pq').value.trim(), sel = $('#b-car'), m = $('#b-pqm');
+      /* the plate number must START with what was typed (letters too, if typed) — 728 finds 7280-K and 72801-A, never 17280 */
+      const t = plateSig(q);
+      const hits = q && t.d ? S.cars.filter(c => c.active !== false && plateSig(c.plate).d.startsWith(t.d) && (!t.l || plateSig(c.plate).l === t.l))
+        .sort((a, c) => (plateSig(c.plate).d === t.d) - (plateSig(a.plate).d === t.d) || plateSig(a.plate).d.length - plateSig(c.plate).d.length || String(a.plate).localeCompare(String(c.plate))) : [];  /* plate number starting with what was typed */
+      [...sel.options].forEach(o => { if (!o.value || o.value[0] === '_') return; o.hidden = !!q && !hits.some(h => h.id === o.value); });
       const ok = hits.filter(h => { const o = [...sel.options].find(x => x.value === h.id); return o && !o.disabled; });
-      if (ok.length === 1) { sel.value = ok[0].id; upd(); }
-    });
+      if (pick) { if (ok.length === 1) sel.value = ok[0].id; else if (!q || !ok.some(h => h.id === sel.value)) sel.value = ''; }  /* box cleared → car cleared too */
+      if (m) m.innerHTML = !q ? '' : !t.d ? '<b class="no">Type the plate number</b>' : !hits.length ? `<b class="no">No car with plate ${esc(q.toUpperCase())}</b>` : !ok.length ? `<b class="no">${hits.map(h => esc(h.plate)).join(', ')} already booked on these dates</b>` : ok.length === 1 ? `✓ ${esc(ok[0].plate)}` : `${ok.length} cars starting ${esc(t.d)}: ${ok.slice(0, 4).map(h => esc(h.plate)).join(', ')}${ok.length > 4 ? '…' : ''}`;
+    };
+    S.pqFilter = pqFilter;
+    $('#b-pq').addEventListener('input', () => { pqFilter(true); upd(); });
     $('#b-save').onclick = async ev => {
       const { x, pu, cf, gc } = upd();
       const h = x.hire, hiring = x.carId === '__hire';
