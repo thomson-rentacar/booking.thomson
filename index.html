@@ -444,6 +444,13 @@ label.check input{width:20px;height:20px}
 .nrm,.cal-legend i.nrm{background:repeating-linear-gradient(135deg,#8A5A9E 0 6px,#A474B8 6px 12px)}
 .cal-legend i.nrm{background:#8A5A9E}
 .linkbtn{background:none;border:0;color:var(--deliv);text-decoration:underline;font:inherit;cursor:pointer;padding:6px}
+.ver-note{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:120;width:min(340px,calc(100vw - 24px));display:flex;gap:10px;align-items:flex-start;background:linear-gradient(135deg,#FFFDF6,#FBF3DF);border:1px solid #E2C27A;border-left:4px solid #C9A048;border-radius:12px;padding:11px 12px;box-shadow:0 10px 28px rgba(138,106,38,.22);animation:vnIn .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vnIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.vn-badge{width:28px;height:28px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#E7C987,#C9A048);color:#fff;font-size:14px;box-shadow:0 2px 6px rgba(138,106,38,.35)}
+.vn-body{flex:1;min-width:0}.vn-title{font-weight:700;font-size:13px;color:#6B5320}.vn-text{font-size:12px;color:#4A4130;margin-top:2px;line-height:1.45}
+.vn-acts{display:flex;gap:10px;margin-top:7px}.vn-acts button{border:none;background:none;padding:0;font-size:12px;font-weight:700;color:#8A6A26;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:2px}
+.vn-x{border:none;background:none;color:#A8946A;cursor:pointer;font-size:12px;padding:0 2px}
+@media (max-width:699px){.ver-note{left:12px;right:12px;width:auto}}
 .verbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:70;display:flex;align-items:center;gap:12px;background:var(--night);color:#fff;border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);width:max-content;max-width:94vw;font-size:14.5px}
 .action-box{margin:10px 10px 4px;border:1px solid #E9A39C;background:var(--late-bg);border-radius:12px;padding:10px 12px;color:#6E1B15}
 .action-box h3{font-size:15px;margin:0 0 4px}
@@ -1359,6 +1366,25 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 .la-b{display:inline-grid;place-items:center;vertical-align:middle;overflow:hidden}
 .lp-btns .btn{white-space:nowrap}
 @media(max-width:600px){.lp-btns{gap:6px}.lp-btns .btn{padding:8px 10px;font-size:13px}.lp-tabs button{padding:8px 10px;font-size:13px}}
+.overlay.ov-full{align-items:stretch!important;justify-content:stretch}
+.sheet.fullwin{max-width:none!important;width:100vw;height:100vh;max-height:100vh;border-radius:0!important;padding:0!important;display:flex;flex-direction:column;overflow:hidden}
+.sheet.fullwin .lpo-fh{margin:0!important;border-radius:0;padding:14px 22px;flex:0 0 auto}
+.sheet.fullwin .lpo-form-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;overflow:auto;background:#f3f5f9}
+.sheet.fullwin .lpo-form{padding:16px 18px;min-width:0}
+.sheet.fullwin .lpo-prev{padding:14px 16px;background:#e9edf3;border-top:1px solid var(--line)}
+.sheet.fullwin .lpo-sec{padding:14px 16px;margin-bottom:12px}
+.sheet.fullwin .lpo-sec .grid2{gap:10px}
+.sheet.fullwin .lpo-fbtn{position:static;flex:0 0 auto;margin:0;padding:10px 22px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.sheet.fullwin .lpo-fbtn .btn{min-width:150px}
+@media(min-width:1000px){
+  .sheet.fullwin .lpo-form-grid{grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr);overflow:hidden}
+  .sheet.fullwin .lpo-form{overflow:auto;padding:18px 26px}
+  .sheet.fullwin .lpo-form .lpo-secs{max-width:900px}
+  .sheet.fullwin .lpo-prev{overflow:auto;border-top:0;border-left:1px solid var(--line);position:static}
+}
+@media(min-width:1400px){.sheet.fullwin .lpo-form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-content:start}.sheet.fullwin .lpo-form>.err{grid-column:1/-1}}
+@media(max-width:600px){.sheet.fullwin .lpo-fh{padding:12px 14px}.sheet.fullwin .lpo-form{padding:10px}.sheet.fullwin .lpo-fbtn{padding:8px 10px}.sheet.fullwin .lpo-fbtn .btn{flex:1;min-width:0}.lf-carrow{flex-wrap:wrap}.lf-carrow .btn{margin-bottom:8px}}
+.sheet.fullwin .lpo-form{align-items:start}
 </style>
 </head>
 <body>
@@ -1389,7 +1415,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.98-2026';
+const APP_VERSION = '4.01-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -1980,7 +2006,8 @@ function toast(msg, kind) {
 function openSheet(html, opt) {
   closeSheet();
   const o = document.createElement('div'); o.className = 'overlay'; o.id = 'overlay';
-  o.innerHTML = `<div class="sheet${opt && opt.wide ? ' wide' : ''}" role="dialog" aria-modal="true">${html}</div>`;
+  if (opt && opt.full) o.classList.add('ov-full');
+  o.innerHTML = `<div class="sheet${opt && opt.wide ? ' wide' : ''}${opt && opt.full ? ' fullwin' : ''}" role="dialog" aria-modal="true">${html}</div>`;
   o.addEventListener('click', e => { if (e.target === o) closeSheet(); });
   document.body.appendChild(o);
   const f = o.querySelector('input,select,textarea'); if (f && window.innerWidth > 700) f.focus();
@@ -5851,8 +5878,16 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
       <p class="small lpo-need" id="lf-need"></p></div>
     <div class="lpo-form-grid"><div class="lpo-form">
       <section class="lpo-sec"><h3><span>1</span> Supplier &amp; date</h3>
-        <label class="f">Supplier <span class="req-mark">*</span><input id="lf-sup" list="lf-sups" autocomplete="off" value="${esc(supName(d.supplierId))}" placeholder="Type to search suppliers…"><datalist id="lf-sups">${L.suppliers.map(s => `<option value="${esc(s.name)}">`).join('')}</datalist></label>
-        <div id="lf-newsup" class="hire hidden"><p class="small muted" style="margin:0 0 6px">New supplier: contact person and phone are needed.</p><div class="grid2"><label class="f">Contact person<input id="lf-scp"></label><label class="f">Contact phone<input id="lf-sph" inputmode="tel"></label></div></div>
+        <div class="lf-carrow"><label class="f" style="flex:1">Supplier <span class="req-mark">*</span><input id="lf-sup" list="lf-sups" autocomplete="off" value="${esc(supName(d.supplierId))}" placeholder="Type to search suppliers…"><datalist id="lf-sups"></datalist></label>
+          <button type="button" class="btn" id="lf-addsup">+ Add supplier</button></div>
+        <p class="small muted" id="lf-supinfo" style="margin:-4px 0 6px"></p>
+        <div id="lf-newsup" class="lf-newcar hidden"><h4>🏢 Add supplier</h4>
+          <label class="f">Company name <span class="req-mark">*</span><input id="ns-name" placeholder="Ghazala Rent A Car LLC"></label>
+          <div class="grid2"><label class="f">Contact person <span class="req-mark">*</span><input id="ns-cp" placeholder="Rami"></label><label class="f">Contact phone <span class="req-mark">*</span><input id="ns-ph" inputmode="tel" placeholder="050 123 4567"></label></div>
+          <div class="grid2"><label class="f">Company phone<input id="ns-tel" inputmode="tel" placeholder="04 123 4567"></label><label class="f">Address<input id="ns-addr" placeholder="Al Qusais, Dubai"></label></div>
+          <div class="grid2"><label class="f">Trade licence no.<input id="ns-tl"></label><label class="f">Trade licence expiry<input type="date" id="ns-tle"></label></div>
+          <p class="err" id="ns-err"></p>
+          <div class="btnrow"><button type="button" class="btn" id="ns-cancel">Cancel</button><button type="button" class="btn primary" id="ns-save">Add supplier</button></div></div>
         <label class="f">LPO date <span class="req-mark">*</span><input type="date" id="lf-date" value="${esc(d.date)}"></label></section>
       <section class="lpo-sec"><h3><span>2</span> Car</h3>
         <div class="lf-carrow"><label class="f" style="flex:1">Car — pick by plate <span class="req-mark">*</span><input id="lf-plate" list="lf-plates" autocomplete="off" autocapitalize="characters" value="${esc(d.plate)}" placeholder="Type the plate, e.g. 14199-K…"><datalist id="lf-plates"></datalist></label>
@@ -5860,7 +5895,7 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
         <p class="small muted" id="lf-carinfo" style="margin:-4px 0 6px">Cars come only from your Sub Lease Vehicles list: the car type, model, colour and supplier fill in from it.</p>
         <div id="lf-newcar" class="lf-newcar hidden"><h4>🚗 Add car to Sub Lease Vehicles</h4>
           <div class="grid2"><label class="f">Plate No <span class="req-mark">*</span><input id="nc-plate" autocapitalize="characters" placeholder="14199-K"></label>
-            <label class="f">Supplier <span class="req-mark">*</span><select id="nc-sup"><option value="">— choose —</option>${L.suppliers.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label></div>
+            <label class="f">Supplier <span class="req-mark">*</span><select id="nc-sup"></select></label></div>
           <label class="f">Car type <span class="req-mark">*</span><input id="nc-type" list="lf-types" placeholder="GMC Yukon"><datalist id="lf-types">${L.types.map(t => `<option value="${esc(t.name)}">`).join('')}</datalist></label>
           <div class="grid2"><label class="f">Model (year) <span class="req-mark">*</span><input id="nc-model" inputmode="numeric" maxlength="4" placeholder="2025"></label><label class="f">Colour <span class="req-mark">*</span><input id="nc-color" placeholder="Black"></label></div>
           <p class="err" id="nc-err"></p>
@@ -5879,24 +5914,31 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
       <p class="err" id="lf-err"></p>
     </div>
     <div class="lpo-prev"><div class="lpo-prev-h">Live preview</div><div class="lpo-paper-wrap"><div class="lpo-paper" id="lf-doc"></div></div></div></div>
-    <div class="btnrow lpo-fbtn"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="lf-save">💾 Save LPO</button></div>`, { wide: true });
+    <div class="btnrow lpo-fbtn"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="lf-save">💾 Save LPO</button></div>`, { full: true });
   const g = s => o.querySelector(s), radio = n => (o.querySelector(`input[name=${n}]:checked`) || {}).value;
   const supByName = n => L.suppliers.find(s => s.name.trim().toLowerCase() === String(n || '').trim().toLowerCase());
   const typeByName = n => L.types.find(t => t.name.trim().toLowerCase() === String(n || '').trim().toLowerCase());
   const carByPlate = p => L.cars.find(c => plateKey(c.plate) === plateKey(p));
   const carTypeName = c => c ? c.vehicleTypeName || typeName(c.vehicleTypeId) : '';
-  const fillPlates = () => { g('#lf-plates').innerHTML = L.cars.map(c => `<option value="${esc(formatPlateR(c.plate))}">${esc([carTypeName(c), c.model, c.color].filter(Boolean).join(' · '))} — ${esc(supName(c.supplierId))}</option>`).join(''); };
+  /* as in the Reporting System: once a supplier is picked, the plate list shows only that supplier's cars */
+  const curSup = () => supByName(g('#lf-sup').value);
+  const fillPlates = () => { const s = curSup(), list = s ? L.cars.filter(c => c.supplierId === s.id) : L.cars;
+    g('#lf-plates').innerHTML = list.map(c => `<option value="${esc(formatPlateR(c.plate))}">${esc([carTypeName(c), c.model, c.color].filter(Boolean).join(' · '))}${s ? '' : ' — ' + esc(supName(c.supplierId))}</option>`).join('');
+    g('#lf-plate').placeholder = s ? `Type the plate — ${s.name}'s cars (${list.length})…` : 'Pick the supplier first, or type the plate, e.g. 14199-K…'; };
+  let lastSupId = (supByName(supName(d.supplierId)) || {}).id || '';
+  g('#lf-sup').addEventListener('input', () => { const s = curSup(), id = s ? s.id : ''; if (id === lastSupId) return; lastSupId = id; fillPlates();
+    const c = carByPlate(g('#lf-plate').value); if (s && c && c.supplierId !== s.id) { g('#lf-plate').value = ''; toast(`Car cleared: it belongs to ${supName(c.supplierId) || 'another supplier'}. Pick one of ${s.name}'s cars.`); } });
   const read = () => {
     const sn = g('#lf-sup').value.trim(), s = supByName(sn), plate = g('#lf-plate').value.trim(), car = plate ? carByPlate(plate) : null;
     const tn = carTypeName(car), t = car ? L.types.find(x => x.id === car.vehicleTypeId) : null;
-    return { ...d, supplierId: s ? s.id : (sn ? (d.supplierName === sn && d.supplierId) || '__new' : ''), supplierName: s ? s.name : sn, date: g('#lf-date').value,
+    return { ...d, supplierId: s ? s.id : '', supplierName: s ? s.name : sn, date: g('#lf-date').value,
       plate: plate ? formatPlateR(plate) : '', vehicleTypeId: car ? car.vehicleTypeId || '' : '', vehicleTypeName: t ? t.name : tn,
       model: car ? car.model || '' : '', color: car ? car.color || '' : '',
       basis: radio('lf-basis') || 'daily', rate: g('#lf-rate').value.trim(), taxType: radio('lf-vat') || 'included', days: g('#lf-days').value.trim(), extendable: g('#lf-ext').checked,
       deliveryDate: g('#lf-dd').value, deliveryTime: g('#lf-dt').value, deliveryLocation: g('#lf-dl').value.trim(), notes: g('#lf-notes').value.trim(), _car: car, _sup: s };
   };
-  const missing = x => { const m = []; if (!x.date) m.push('LPO Date'); if (!x.supplierName) m.push('Supplier'); if (x.supplierId === '__new' && (!g('#lf-scp').value.trim() || !g('#lf-sph').value.trim())) m.push('Supplier contact person and phone');
-    if (!x.plate) m.push('Car (plate)'); else if (!x._car) m.push('Car must be picked from the list (or + Add car)');
+  const missing = x => { const m = []; if (!x.date) m.push('LPO Date'); if (!x.supplierName) m.push('Supplier'); else if (!x._sup) m.push('Supplier must be picked from the list (or + Add supplier)');
+    if (!x.plate) m.push('Car (plate)'); else if (!x._car) m.push('Car must be picked from the list (or + Add car)'); else if (x._sup && x._car.supplierId !== x._sup.id) m.push(`Car ${x.plate} belongs to ${supName(x._car.supplierId) || 'another supplier'}, not ${x._sup.name}`);
     if (!(lnum(x.rate) > 0)) m.push('Rate'); if (!(lnum(x.days) > 0)) m.push(isMonthlyLpo(x) ? 'No of Months' : 'No of Days');
     if (!x.deliveryDate) m.push('Delivery Date'); if (!x.deliveryTime) m.push('Delivery Time'); if (!x.deliveryLocation) m.push('Delivery Location'); return m; };
   const hint = x => { // the last prices from this supplier for this car type
@@ -5907,8 +5949,10 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
   };
   const sync = () => {
     const x = read(), m = missing(x);
-    g('#lf-newsup').classList.toggle('hidden', x.supplierId !== '__new');
-    g('#lf-carinfo').innerHTML = x._car ? `✓ ${esc([carTypeName(x._car), x._car.model, x._car.color].filter(Boolean).join(' · '))} — ${esc(supName(x._car.supplierId) || 'no supplier')}` : x.plate ? '<span style="color:#b45309">Not in the Sub Lease Vehicles list. Tap <b>+ Add car</b> to add it.</span>' : 'Cars come from your Sub Lease Vehicles list: car type, model, colour and supplier fill in from it.';
+    g('#lf-supinfo').innerHTML = x._sup ? `✓ ${esc([x._sup.contactPerson, x._sup.contactPhone].filter(Boolean).join(' · ') || 'Supplier selected')}` : x.supplierName ? '<span style="color:#b45309">Not in the suppliers list. Tap <b>+ Add supplier</b> to add it.</span>' : '';
+    g('#lf-carinfo').innerHTML = x._car && x._sup && x._car.supplierId !== x._sup.id ? `<span style="color:#b91c1c">${esc(x.plate)} belongs to <b>${esc(supName(x._car.supplierId) || 'another supplier')}</b>. Pick one of ${esc(x._sup.name)}'s cars, or + Add car.</span>`
+      : !x._car && !x.plate && x._sup ? `Showing ${esc(x._sup.name)}'s cars only (${L.cars.filter(c => c.supplierId === x._sup.id).length}). Not listed? Tap <b>+ Add car</b>.`
+      : x._car ? `✓ ${esc([carTypeName(x._car), x._car.model, x._car.color].filter(Boolean).join(' · '))} — ${esc(supName(x._car.supplierId) || 'no supplier')}` : x.plate ? '<span style="color:#b45309">Not in the Sub Lease Vehicles list. Tap <b>+ Add car</b> to add it.</span>' : 'Cars come from your Sub Lease Vehicles list: car type, model, colour and supplier fill in from it.';
     g('#lf-ratel').textContent = `Rate per ${isMonthlyLpo(x) ? 'month' : 'day'}`; g('#lf-daysl').textContent = `No of ${isMonthlyLpo(x) ? 'months' : 'days'}`;
     g('#lf-need').textContent = m.length ? 'Still needed: ' + m.join(', ') : '✓ Ready to save';
     g('#lf-save').disabled = !!m.length;
@@ -5916,8 +5960,24 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
     g('#lf-hint').querySelectorAll('.lpo-ph-p').forEach(b => b.onclick = () => { g('#lf-rate').value = b.dataset.rate; const v = o.querySelector(`input[name=lf-vat][value="${b.dataset.tax}"]`); if (v) v.checked = true; sync(); });
     g('#lf-doc').innerHTML = lpoDocHtml({ ...x, lpoNumber: d.isNew ? willBe : d.lpoNumber, supplierName: x.supplierName, vehicleTypeName: x.vehicleTypeName }, kit, true); lpoFitPaper(o);
   };
-  g('#lf-plate').addEventListener('change', () => { const c = carByPlate(g('#lf-plate').value); if (c) { g('#lf-plate').value = formatPlateR(c.plate); if (!g('#lf-sup').value.trim()) g('#lf-sup').value = supName(c.supplierId); } sync(); });
+  g('#lf-plate').addEventListener('change', () => { const c = carByPlate(g('#lf-plate').value); if (c) { g('#lf-plate').value = formatPlateR(c.plate); if (!g('#lf-sup').value.trim()) { g('#lf-sup').value = supName(c.supplierId); lastSupId = c.supplierId; fillPlates(); } } sync(); });
   fillPlates();
+  const supKey = n => String(n || '').toUpperCase().replace(/L\.?\s*L\.?\s*C\.?/g, '').replace(/[^A-Z0-9]/g, '');
+  const fillSups = () => { g('#lf-sups').innerHTML = L.suppliers.map(z => `<option value="${esc(z.name)}">`).join(''); g('#nc-sup').innerHTML = '<option value="">— choose —</option>' + L.suppliers.map(z => `<option value="${esc(z.id)}">${esc(z.name)}</option>`).join(''); };
+  fillSups();
+  /* + Add supplier: name, contact person and contact phone are required for a new company (as in the Reporting System) */
+  g('#lf-addsup').onclick = () => { g('#lf-newsup').classList.remove('hidden'); const t = g('#lf-sup').value.trim(); g('#ns-name').value = t && !supByName(t) ? t : ''; g('#ns-err').textContent = ''; g('#ns-name').focus(); };
+  g('#ns-cancel').onclick = () => g('#lf-newsup').classList.add('hidden');
+  g('#ns-save').onclick = () => {
+    const v = id => g(id).value.trim(), name = v('#ns-name').replace(/\s+/g, ' '), cp = v('#ns-cp'), ph = v('#ns-ph'), miss = [];
+    if (!name) miss.push('Company name'); if (!cp) miss.push('Contact person'); if (!ph) miss.push('Contact phone'); else if ((ph.match(/\d/g) || []).length < 7) miss.push('a real contact phone number');
+    const same = name && L.suppliers.find(z => supKey(z.name) === supKey(name));
+    if (same) { g('#lf-sup').value = same.name; g('#lf-newsup').classList.add('hidden'); toast(`${same.name} is already in the suppliers list. It has been selected.`); sync(); return; }
+    if (miss.length) { g('#ns-err').textContent = 'Please fill in: ' + miss.join(', '); return; }
+    const sup = { id: lpoUid('sls'), name: name.toUpperCase() === name ? name : name.replace(/\b\w/g, ch => ch.toUpperCase()), contactPerson: cp, contactPhone: ph, phone: v('#ns-tel'), address: v('#ns-addr'), tradeLicenseNo: v('#ns-tl'), tradeLicenseExpiry: v('#ns-tle'), isNew: true };
+    L.suppliers.push(sup); fillSups(); g('#lf-sup').value = sup.name; lastSupId = sup.id; fillPlates(); g('#lf-newsup').classList.add('hidden');
+    toast(`${sup.name} added. It goes to the Reporting System's suppliers with this LPO.`, 'ok'); sync();
+  };
   /* + Add car: the Reporting System's "Add car" window — plate, supplier, car type, model and colour */
   const ncOpen = () => { const x = read(); g('#lf-newcar').classList.remove('hidden'); g('#nc-plate').value = x.plate && !x._car ? x.plate : ''; if (x._sup) g('#nc-sup').value = x._sup.id; g('#nc-err').textContent = ''; g('#nc-plate').focus(); };
   g('#lf-addcar').onclick = ncOpen;
@@ -5932,8 +5992,8 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
     if (miss.length) { g('#nc-err').textContent = 'Please fill in: ' + miss.join(', '); return; }
     let t = typeByName(tn); if (!t) { t = { id: lpoUid('vt'), name: tn.replace(/\b\w/g, ch => ch.toUpperCase()) }; L.types.push(t); }
     const car = { id: lpoUid('slv'), plate, vehicleTypeId: t.id, vehicleTypeName: t.name, supplierId: sup, model, color: color.replace(/\b\w/g, ch => ch.toUpperCase()), isNewCar: true };
-    L.cars.push(car); fillPlates();
-    g('#lf-plate').value = plate; if (!g('#lf-sup').value.trim()) g('#lf-sup').value = supName(sup);
+    if (!g('#lf-sup').value.trim()) { g('#lf-sup').value = supName(sup); lastSupId = sup; }
+    L.cars.push(car); fillPlates(); g('#lf-plate').value = plate;
     g('#lf-newcar').classList.add('hidden'); toast(`${plate} added to Sub Lease Vehicles. It goes to the Reporting System with this LPO.`, 'ok'); sync();
   };
   o.querySelectorAll('input,select,textarea').forEach(el => el.addEventListener(el.type === 'radio' || el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', sync));
@@ -5947,7 +6007,7 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
       const L2 = lpoLists();
       // a new supplier / car type gets its own id, the Reporting System adds it to its lists
       let supplier = x._sup ? { id: x._sup.id, name: x._sup.name, contactPerson: x._sup.contactPerson || '', contactPhone: x._sup.contactPhone || '' } : null;
-      if (x.supplierId === '__new') { supplier = { id: lpoUid('sls'), name: x.supplierName, contactPerson: g('#lf-scp').value.trim(), contactPhone: g('#lf-sph').value.trim() }; x.supplierId = supplier.id; }
+      if (x._sup && x._sup.isNew) { const { isNew, ...ns } = x._sup; supplier = ns; }
       else if (!supplier && x.supplierId) supplier = l0 && l0.supplier ? l0.supplier : { id: x.supplierId, name: x.supplierName };
       if (x._car && x._car.supplierId && !x.supplierId) x.supplierId = x._car.supplierId;
       if (!x.supplierId && x._car && x._car.supplierId) { const cs = L.suppliers.find(z => z.id === x._car.supplierId); if (cs) { x.supplierId = cs.id; x.supplierName = cs.name; supplier = { id: cs.id, name: cs.name, contactPerson: cs.contactPerson || '', contactPhone: cs.contactPhone || '' }; } }
@@ -7009,19 +7069,58 @@ function viewNrm() {
 ACT.nrmtab = ({ t }) => { S.nrmTab = t; render(); };
 
 
-/* ---------- version check: tell people when a newer version is on the server ---------- */
+/* ---------- version check: the app updates itself to the newest version on the server ----------
+   It checks every 5 minutes and whenever the app is opened again. When a new version is found it reloads by itself,
+   but only at a safe moment: no window open, no form on screen and nobody typing, so no work is lost. */
+let pendingVer = '', updTimer = null;
+const updBusy = () => !!$('#overlay') || !!document.querySelector('main.main.form') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+function updTries(v) { try { const o = JSON.parse(localStorage.getItem('updTry') || '{}'); return o.v === v ? o.n : 0; } catch (e) { return 0; } }
+let updGoing = false;
+function doUpdate() {
+  if (updGoing) return; updGoing = true;
+  const v = pendingVer, n = updTries(v);
+  try { localStorage.setItem('updTry', JSON.stringify({ v, n: n + 1 })); } catch (e) { }
+  /* load the page fresh from the server (the ?u= part skips any old copy kept by the phone or GitHub) */
+  location.replace(location.pathname + '?u=' + Date.now() + location.hash);
+}
+function tryUpdate() {
+  if (!pendingVer) return;
+  clearTimeout(updTimer);
+  if (updTries(pendingVer) >= 3) { // the server keeps sending the old copy: fall back to the button
+    if (!$('#verbar')) { const d = document.createElement('div'); d.id = 'verbar'; d.className = 'verbar'; d.innerHTML = `<span>New version <strong>${esc(pendingVer)}</strong> is ready.</span><button class="btn sm amber" data-act="reloadapp">Update now</button>`; document.body.appendChild(d); }
+    return;
+  }
+  if (document.visibilityState === 'hidden' || !updBusy()) { doUpdate(); return; }
+  updTimer = setTimeout(tryUpdate, 5000);
+}
 async function checkVersion(manual) {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
     const m = (await r.text()).match(/const APP_VERSION = '([^']+)'/);
-    if (m && m[1] !== APP_VERSION) {
-      if (!$('#verbar')) { const d = document.createElement('div'); d.id = 'verbar'; d.className = 'verbar'; d.innerHTML = `<span>New version <strong>${esc(m[1])}</strong> is ready.</span><button class="btn sm amber" data-act="reloadapp">Update now</button>`; document.body.appendChild(d); }
-    } else if (manual) toast(`You have the latest version (${APP_VERSION}).`);
+    if (m && m[1] !== APP_VERSION) { pendingVer = m[1]; if (manual) toast(`Updating to version ${m[1]}…`); tryUpdate(); }
+    else { pendingVer = ''; try { localStorage.removeItem('updTry'); } catch (e) { } if (manual) toast(`You have the latest version (${APP_VERSION}).`); }
   } catch (e) { if (manual) toast('Could not check for updates. Check the connection.'); }
 }
 ACT.checkver = () => checkVersion(true);
-ACT.reloadapp = () => { location.reload(); };
-if (configured) { setTimeout(() => checkVersion(false), 8000); setInterval(() => checkVersion(false), 30 * 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(false); }); }
+ACT.reloadapp = () => { doUpdate(); };
+/* small gold note at the bottom, once per new version per device (as in the Reporting System) */
+const APP_WHATS_NEW = 'The app now updates itself: no more Update now button. LPO car list shows only the chosen supplier\'s cars.';
+function versionNote() {
+  let seen = ''; try { seen = localStorage.getItem('tb-seen-version') || ''; } catch (e) { }
+  if (seen === APP_VERSION) return;
+  try { localStorage.setItem('tb-seen-version', APP_VERSION); } catch (e) { }
+  if (!seen) return; // first time on this device: nothing to announce
+  const d = document.createElement('div'); d.className = 'ver-note'; d.setAttribute('role', 'status');
+  d.innerHTML = `<div class="vn-badge">✦</div><div class="vn-body"><div class="vn-title">Updated to ${esc(APP_VERSION)}</div><div class="vn-text">${esc(APP_WHATS_NEW)}</div><div class="vn-acts"><button class="vn-later">Got it</button></div></div><button class="vn-x" aria-label="Close">✕</button>`;
+  const close = () => d.remove(); d.querySelector('.vn-x').onclick = close; d.querySelector('.vn-later').onclick = close;
+  document.body.appendChild(d); setTimeout(close, 12000);
+}
+if (configured) {
+  /* after an update, tidy the address bar (remove ?u=…) */
+  if (/[?&]u=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+  setTimeout(versionNote, 1800); setTimeout(() => checkVersion(false), 8000); setInterval(() => checkVersion(false), 5 * 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(false); else if (pendingVer) tryUpdate(); });
+}
 
 
 /* ---------- admin: backup and reset data (Reset PIN protected) ---------- */
