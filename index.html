@@ -1447,6 +1447,61 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 .lf-sum{margin:10px 0 0;padding:8px 11px;background:#f1f6fd;border:1px solid #cfe0f6;border-radius:8px;font-size:13px;color:#14284b}.lf-sum:empty{display:none}.lf-sum .lf-tot{color:#15803d}
 @media(min-width:1400px){.sheet.fullwin .lpo-form{display:block!important}.sheet.fullwin .lpo-form>.lpo-sec{height:auto;margin-bottom:12px}}
 @media(max-width:700px){.lf-r1,.lf-g3d{grid-template-columns:1fr 1fr}.lf-r1 .lf-carrow,.lf-g3d label:last-child{grid-column:1/-1}.lf-g4{grid-template-columns:1fr 1fr}.lf-g4 .lf-ext{grid-column:1/-1;margin:2px 0 0!important}.lpo-fh-b{display:none}}
+/* ===== booking form (Option B): coloured boxes, compact rows, live summary card ===== */
+.bf-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:1000px){.bf-wrap{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.bf-side{position:sticky;top:12px}main.main.form:has(.bf-wrap){max-width:1320px!important}.bf-calc{display:none}}
+.bsec{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05);margin-bottom:12px;overflow:hidden}
+.bsec>h3{margin:0;padding:10px 16px;display:flex;align-items:center;gap:9px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;background:var(--bt);color:var(--bc)}
+.bsec>h3 i{font-style:normal;width:26px;height:26px;border-radius:8px;background:var(--bc);display:inline-grid;place-items:center;font-size:14px}
+.bsec>.bd{padding:10px 16px 14px}
+.bs1{--bc:#2F55B0;--bt:#eef3fd}.bs2{--bc:#0e7c86;--bt:#e9f7f7}.bs3{--bc:#b7791f;--bt:#fdf6e9}.bs4{--bc:#6b46c1;--bt:#f3effc}
+.bf-r{display:grid;gap:12px;align-items:end}.bf-r+.bf-r{margin-top:2px}
+.bf-r.c1{grid-template-columns:1fr}.bf-r.c2{grid-template-columns:1fr 1fr;align-items:start}.bf-r.c21{grid-template-columns:2fr 1fr}.bf-r.c3{grid-template-columns:1.6fr 1fr 1fr}.bf-r.c12{grid-template-columns:1fr 2fr}.bf-r.c4{grid-template-columns:1fr 1fr .7fr auto}.bf-r.c5{grid-template-columns:1fr .8fr 1.1fr 1fr 1fr}.bf-r.c112{grid-template-columns:1fr 1fr 2fr}
+.bf-wrap label.f,.bf-wrap div.f{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#5b6472;margin-top:8px}
+.bf-wrap .rq{color:#d14343}
+.bf-wrap .bsec input:not([type=checkbox]):not([type=radio]),.bf-wrap .bsec select{height:40px;min-height:40px;padding:8px 11px;font-size:14px;border-radius:8px;margin-top:5px;text-transform:none;letter-spacing:0;font-weight:400}
+.bf-wrap .bsec textarea{min-height:40px;height:40px;padding:9px 11px;font-size:14px;border-radius:8px;margin-top:5px;text-transform:none;letter-spacing:0;font-weight:400;resize:vertical}
+.bf-wrap .pill-choice{margin-top:5px;gap:0;border:1px solid #d6dce6;border-radius:8px;overflow:hidden;flex-wrap:nowrap}
+.bf-wrap .pill-choice label{min-width:0;flex:1}
+.bf-wrap .pill-choice span{display:flex!important;align-items:center;justify-content:center;height:38px;min-height:0!important;border:0!important;border-radius:0!important;margin:0!important;padding:0 8px!important;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;background:#fff;color:#4a5568}
+.bf-wrap .pill-choice label+label span{border-left:1px solid #d6dce6!important}
+.bs3 .pill-choice input:checked+span{background:#b7791f;color:#fff}
+.bf-wrap .ext-check{margin:0 0 10px!important;font-size:13.5px;white-space:nowrap}.bf-wrap .ext-check input{accent-color:#0e7c86}
+.bf-note{margin:6px 0 2px;font-size:11.5px;color:#6b7686}
+.bf-ret{margin:10px 0 2px;padding:7px 11px;background:#e9f7f7;border:1px solid #bfe6e6;border-radius:8px;font-size:13px;color:#0b5960}.bf-ret:empty{display:none}
+.bf-wrap .hire{margin-top:10px}
+.bf-wrap .pl-chips{margin:6px 0 0}
+.bf-cc{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 11px;background:#fffaf0;border:1px solid #f3e3bf;border-radius:8px;font-size:12.5px;color:#7a5410;font-weight:600}.bf-cc .pill-choice{margin:0;max-width:320px;flex:1}
+.bf-x{margin-top:12px;border-top:1px dashed #ecdcb8;padding-top:8px}.bf-xh{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a5a12}.bf-xh span{text-transform:none;letter-spacing:0;font-weight:400;color:#8a7a5c;margin-left:6px}
+.bf-wrap .docs-check{margin-top:10px;font-size:13.5px}
+.bf-card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(16,24,40,.12)}
+.bf-ch{background:linear-gradient(135deg,#0f2142,#2F55B0);color:#fff;padding:14px 16px;position:relative;min-height:74px}.bf-ch .k{font-size:10.5px;opacity:.75;letter-spacing:.08em}.bf-ch b{font-size:16px;display:block;padding-right:50px}.bf-ch .s{font-size:12px;opacity:.85}.bf-ch .av{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-weight:700}
+.bf-cb{padding:10px 16px 14px}.bf-cb .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #e3e8ef;font-size:13px}.bf-cb .kv span{color:#6b7686;white-space:nowrap}.bf-cb .kv b{text-align:right;font-weight:600}
+.bf-money{background:#f6fbf7;border:1px solid #cdebd6;border-radius:10px;padding:4px 12px 8px;margin-top:10px}.bf-money .kv{border-color:#d9efe0}
+.bf-money .tot{display:flex;justify-content:space-between;font-size:18px;font-weight:800;color:#166534;padding:8px 0 0}
+.bf-cb .ok{font-size:12px;color:#166534;margin-top:8px;display:flex;flex-direction:column;gap:3px}.bf-cb .ok .bad{color:#b91c1c;font-weight:700}.bf-cb .ok .warnc{color:#b45309}
+.btn.bf-go{width:100%;justify-content:center;margin-top:12px;height:46px;font-size:15px;font-weight:700;background:linear-gradient(180deg,#22a05a,#1b7f46);border:0;color:#fff;box-shadow:0 4px 12px rgba(27,127,70,.3)}
+.btn.bf-back{width:100%;justify-content:center;margin-top:8px;display:flex}
+.bf-tbc{font-size:10px;font-weight:700;color:#8a5300;background:#fff4e0;border-radius:4px;padding:1px 5px}
+.bf-mbar{display:none}
+@media(max-width:999px){.bf-side{display:none}
+ .bf-mbar{display:flex;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:40;background:#fff;box-shadow:0 -4px 16px rgba(16,24,40,.12);padding:8px 12px;align-items:center;gap:8px}
+ .bf-mbar .t{flex:1;min-width:0}.bf-mbar .t small{display:block;color:#6b7686;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bf-mbar .t b{color:#166534;font-size:17px}
+ .bf-mbar .btn.bf-go{width:auto;margin:0;height:42px;padding:0 16px}.bf-mbar a.btn{height:42px}
+ main.main.form:has(.bf-wrap){padding-bottom:150px}}
+@media(max-width:700px){.bf-r.c3,.bf-r.c12,.bf-r.c4,.bf-r.c5,.bf-r.c112,.bf-r.c21,.bf-r.c2{grid-template-columns:1fr 1fr}
+ .bf-r.c3>label:first-child,.bf-r.c12>label:last-child,.bf-r.c112>label:last-child,.bf-r.c21>.f-find,.bf-r.c2>div{grid-column:1/-1}.bf-r.c4 .ext-check{grid-column:1/-1;margin:2px 0 0!important}.bf-r.c5>div.f{grid-column:1/-1}
+ .bf-cc{flex-direction:column;align-items:stretch}}
+.bf-paste{margin-bottom:10px}.bf-paste>summary{cursor:pointer;list-style:none;background:#fff;border:1px dashed #c9d3e1;border-radius:10px;padding:8px 14px;font-size:13px;color:#4a5568}.bf-paste>summary::-webkit-details-marker{display:none}.bf-paste[open]>summary{border-radius:10px 10px 0 0}.bf-paste .paste-card{margin:0;border-radius:0 0 10px 10px;border-top:0}
+/* one screen on a computer: tighter spacing, form page fills the height */
+@media(min-width:1000px){.bf-wrap label.f,.bf-wrap div.f{margin-top:6px}.bsec>.bd{padding:6px 16px 10px}.bsec>h3{padding:7px 16px}.bsec{margin-bottom:10px}.bf-wrap .bsec input:not([type=checkbox]):not([type=radio]),.bf-wrap .bsec select,.bf-wrap .bsec textarea{height:36px;min-height:36px;margin-top:4px}.bf-wrap .pill-choice span{height:34px}.bf-note{margin:4px 0 0}.bf-ret{margin:8px 0 0;padding:5px 10px}.bf-x{margin-top:8px;padding-top:6px}.bf-cb .kv{padding:5px 0}}
+/* wide screens: the four boxes in two columns, summary card beside them: the whole booking on one screen */
+@media(min-width:1400px){
+  main.main.form:has(.bf-wrap){max-width:min(1840px,97vw)!important}
+  .bf-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-items:start}
+  .bs3 .bf-r.c5{grid-template-columns:1fr .8fr 1fr}.bs4 .bf-r.c112{grid-template-columns:1fr 1fr}.bs4 .bf-r.c112>label:last-child{grid-column:1/-1}
+  .bf-wrap .bsec textarea{height:36px}
+}
 /* LPO Records: compact rows, one line of action buttons (as in the Reporting System) */
 .lp-table:not(.lpl-table) td{padding:6px 10px;vertical-align:middle;line-height:1.3}
 .lp-table .ls{font-size:11px;line-height:1.3}
@@ -1556,7 +1611,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.23-2026';
+const APP_VERSION = '4.25-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -1671,7 +1726,7 @@ const estimate = (b, f) => lineCalc(rentAmount(b, f), f.vatMode);
 const rateText = f => `AED ${money(f.rate)} per ${f.rateType === 'month' ? 'month' : 'day'}`;
 const paidSoFar = f => r2((+(f && f.advance) || 0) + ((f && f.payments) || []).reduce((s, p) => s + (+p.amount || 0), 0));
 /* extra charges: delivery or pickup charge, cleaning, fuel and so on. They follow the booking's VAT; traffic fines carry no VAT */
-const CHARGE_TYPES = [['delivery', 'Delivery charge'], ['pickup', 'Pickup charge'], ['cleaning', 'Cleaning'], ['fuel', 'Fuel'], ['salik', 'Salik'], ['parking', 'Parking'], ['fine', 'Traffic fine'], ['damage', 'Damage'], ['other', 'Other']];
+const CHARGE_TYPES = [['delivery', 'Delivery charge'], ['pickup', 'Pickup charge'], ['cleaning', 'Cleaning'], ['fuel', 'Fuel'], ['salik', 'Salik'], ['parking', 'Parking'], ['fine', 'Traffic fine'], ['damage', 'Damage'], ['card', 'Card charges'], ['other', 'Other']];
 const chargeType = t => (CHARGE_TYPES.find(x => x[0] === t) || [])[1] || 'Other';
 const chargeName = c => c.type === 'other' ? (c.label || 'Other') : chargeType(c.type) + (c.label ? `: ${c.label}` : '');
 const chargeMode = (c, f) => c.type === 'fine' ? 'none' : ((f && f.vatMode) || 'plus');
@@ -2835,10 +2890,42 @@ ACT.needadmin = ({ id }) => {
 };
 ACT['needadmin-wa'] = ({ id }) => { const b = getB(id); if (!b) return; closeSheet();
   window.open('https://wa.me/?text=' + encodeURIComponent(`Correction needed — ${b.oldRef ? 'Agreement ' + b.oldRef : b.ref} (${b.clientName}), ${b.plate || 'car TBC'}: `), '_blank'); };
+/* before delivery the real plate is needed (a car booked as TBC, or added with plate TBC), so the LPO and the agreement match */
+function platePick(b, then) {
+  const car = S.cars.find(c => c.id === b.carId) || {}, sup = b.supplier || car.supplier || '', model = norm(b.carName || carTitle(car));
+  const lpoCars = (S.lpos || []).filter(l => l.status !== 'Cancelled' && !l.returnedOn && l.plate && !/^tbc$/i.test(l.plate) && (lpoEndOf(l) || '0') >= todayIso() && lpoStartOf(l) <= addD(todayIso(), 2)
+    && (!sup || lpoSupKey(lpoSupName(l)) === lpoSupKey(sup)) && (!model || model.includes(norm(lpoTypeName(l))) || norm(lpoTypeName(l)).includes(model.slice(0, 6))));
+  const o = openSheet(`<h2>🔢 Real plate number needed</h2><p class="muted" style="margin-top:-2px">${esc(b.oldRef ? 'Agreement ' + b.oldRef : b.ref)} · ${esc(b.clientName)} · ${esc(b.carName || carTitle(car))}${sup ? ' · ' + esc(sup) : ''}</p>
+    <p class="small" style="background:#fff8ea;border:1px solid #f1d9a6;border-radius:8px;padding:8px 10px;color:#7a5410">This booking still shows the plate as <b>TBC</b>. Choose the actual car before delivery, so the LPO and the agreement match.</p>
+    ${lpoCars.length ? `<div class="f" style="margin-top:10px">Cars on running LPOs${sup ? ' from ' + esc(sup) : ''}</div><div class="tm-list">${lpoCars.map(l => `<button class="tm-item" data-pl="${esc(formatPlateR(l.plate))}"><span class="tm-ic">🚗</span><span><strong>${esc(formatPlateR(l.plate))} · ${esc(lpoCarName(l))}</strong><small>LPO ${esc(l.lpoNumber)} · ${esc(lpoSupName(l))} · ${esc(dmyS(lpoStartOf(l)))} → ${esc(dmyS(lpoEndOf(l)))}</small></span></button>`).join('')}</div>` : ''}
+    <label class="f">Or type the plate<input id="pp-plate" autocapitalize="characters" placeholder="9164-I"></label>
+    <p class="err" id="pp-err"></p><div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="pp-ok">Use this plate</button></div>`);
+  const use = async plate => {
+    const p = formatPlateR(plate || ''), err = t => { o.querySelector('#pp-err').textContent = t; };
+    if (!/^[A-Z]{0,3}\s?\d{1,6}(-[A-Z]{1,3})?$/i.test(p.replace(/\s+/g, ' ').trim()) || /^tbc$/i.test(p)) return err('Type the real plate, e.g. 9164-I.');
+    const ex = S.cars.find(c => plateKey(c.plate) === plateKey(p));
+    try {
+      let target;
+      if (ex) { if (b.status !== 'onrent' && conflicts(ex.id, b.deliveryAt, b.pickupAt, b.id).length) return err(`${p} is already booked for these dates.`); target = ex; if (ex.active === false && isSub(ex)) await db.doc('cars/' + ex.id).update(reactivateData()); }
+      else if (car.id && isSub(car)) { await db.doc('cars/' + car.id).update({ plate: p }); target = { ...car, plate: p }; }
+      else { const l = lpoCars.find(x => plateKey(x.plate) === plateKey(p)); const tn = l ? lpoTypeName(l) : (b.carName || 'Car'), parts = tn.split(/\s+/);
+        const cd = { make: parts[0] || 'Car', model: parts.slice(1).join(' '), year: l ? l.model || '' : '', color: l ? l.color || '' : '', plate: p, supplier: l ? lpoSupName(l) : sup, type: 'sublease', category: '', ...reactivateData() }; cd.name = carTitle(cd);
+        const r = await db.collection('cars').add(cd); target = { id: r.id, ...cd }; }
+      await db.doc('bookings/' + b.id).update({ carId: target.id, carName: carTitle(target), plate: target.plate, carType: isSub(target) ? 'sublease' : 'own', supplier: isSub(target) ? target.supplier || '' : '', carTba: false,
+        carIds: [...new Set([...(b.carIds || []).filter(x => x && x !== b.carId), target.id])], updatedAt: FV.serverTimestamp(), updatedBy: S.me.name,
+        log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Plate set before delivery: ${target.plate}` }) });
+      Object.assign(b, { carId: target.id, plate: target.plate, carName: carTitle(target), carTba: false });
+      closeSheet(); toast(`Plate ${target.plate} set.`, 'ok'); setTimeout(then, 250);
+    } catch (e) { err(friendlyError(e)); }
+  };
+  o.querySelectorAll('[data-pl]').forEach(bt => bt.onclick = () => use(bt.dataset.pl));
+  o.querySelector('#pp-ok').onclick = () => use(o.querySelector('#pp-plate').value);
+}
 ACT.done = ({ id, type }) => {
   const b = getB(id); if (!b) return;
-  if (b.carTba) { openSheet(`<h2>Assign the car first</h2><p class="muted">This booking only has the model <strong>${esc(b.carName)}</strong>. Choose the actual car and plate before delivery.</p><div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" data-act="assigncar" data-id="${id}">Assign car</button></div>`); return; }
+  if (b.carTba && type === 'delivery') return platePick(b, () => ACT.done({ id, type }));
   const del = type === 'delivery';
+  if (del && (!b.plate || /^tbc$/i.test(String(b.plate).trim()))) return platePick(b, () => ACT.done({ id, type }));
   const o = openSheet(`<h2>${del ? 'Mark delivered' : 'Mark picked up'}</h2>
     <p class="muted">${carLabel(b)}, ${esc(b.clientName)}</p>
     ${del ? `<label class="f">Agreement No <span class="req-mark">(required)</span><input id="h-agr" inputmode="numeric" autocomplete="off" required value="${esc(b.oldRef || '')}" placeholder="15797"><span class="small muted">Needed for the agreement records and the rental reporting system.</span></label>` : ''}
@@ -3800,6 +3887,27 @@ function findClients(q) {
     .sort((a, b) => (b.count || 0) - (a.count || 0) || String(b.lastAt || '').localeCompare(String(a.lastAt || ''))).slice(0, 8);
 }
 
+/* booking form: the live summary card (computer) and the bottom bar (phone) */
+function bfSummary(x, e, xr, tot, pu, cf, gc, id) {
+  const car = S.cars.find(c => c.id === x.carId), tba = x.carId === '__tba', hire = x.carId === '__hire';
+  const ini = String(x.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+  const head = $('#bs-head'), body = $('#bs-body'), bar = $('#bs-bar'), ret = $('#b-ret'), ccb = $('#b-ccbox');
+  if (ccb) ccb.classList.toggle('hidden', x.advm !== 'card');
+  const carHtml = car ? `<span class="plate">${esc(car.plate)}</span> ${esc(carTitle(car))}` : tba ? `${esc(($('#b-model') || {}).value || 'Car model')} <span class="bf-tbc">TBC</span>` : hire ? 'New sub-lease hire' : '<span class="muted">choose a car</span>';
+  const st = x.date && x.time ? `${x.date}T${x.time}` : '';
+  const lpo = car && isSub(car) && st && pu ? (S.lpos || []).find(l => l.status !== 'Cancelled' && plateKey(l.plate) === plateKey(car.plate) && lpoStartOf(l) <= x.date && lpoEndOf(l) >= pu.slice(0, 10)) : null;
+  const checks = [car && st && pu ? (cf.length ? '<span class="bad">✗ Car already booked on these dates</span>' : gc ? '<span class="bad">✗ Car in the garage on these dates</span>' : '<span>✓ Car free on these dates</span>') : '',
+    car && isSub(car) && st && pu ? (lpo ? `<span>✓ LPO ${esc(lpo.lpoNumber)} covers it</span>` : '<span class="warnc">⚠ No LPO covers these dates yet</span>') : ''].filter(Boolean).join('');
+  if (ret) ret.innerHTML = pu ? `↩ Returns <b>${esc(fmtDT(pu))}</b>${checks ? ' · ' + checks.replace(/<span[^>]*>/g, '').replace(/<\/span>/g, ' · ').replace(/ · $/, '') : ''}` : '';
+  if (head) head.innerHTML = `<div class="k">${id ? 'EDIT BOOKING' : 'BOOKING SUMMARY'}</div><b>${esc(x.name || 'Client name')}</b><div class="s">${[x.agr ? 'RA# ' + esc(x.agr) : '', esc(x.phone || '')].filter(Boolean).join(' · ') || '&nbsp;'}</div><div class="av">${esc(ini)}</div>`;
+  const kv = (k, vv) => `<div class="kv"><span>${k}</span><b>${vv}</b></div>`;
+  if (body) body.innerHTML = kv('🚗 Car', carHtml) + kv('📤 Delivery', st ? esc(fmtDT(st)) : '—') + kv('📥 Return', pu ? esc(fmtDT(pu)) : '—') + kv('📍 Place', esc(x.loc || '—'))
+    + `<div class="bf-money">${kv(x.rt === 'month' ? `Rent (${x.days} days, monthly)` : `${x.days || 0} day${x.days == 1 ? '' : 's'} × ${money(x.rate)}`, money(e.net))}${kv(`VAT ${S.settings.vatRate ?? 5}%${x.vat === 'incl' ? ' (incl.)' : ''}`, money(e.vat))}
+      ${xr.map(r => kv(esc(r.label.replace(/ \((\+VAT|Incl\. VAT|No VAT)\)$/, '')), money(r.gross))).join('')}${x.adv ? kv(`Advance (${esc(x.advm)})`, '− ' + money(x.adv)) : ''}
+      <div class="tot"><span>${x.adv ? 'Balance' : 'Total'}</span><span>AED ${money(tot - (x.adv || 0))}</span></div></div>
+    ${checks ? `<div class="ok">${checks}</div>` : ''}`;
+  if (bar) bar.innerHTML = `<small>${car ? esc(car.plate) + ' · ' : ''}${x.date ? esc(dmyS(x.date)) : ''}${pu ? ' → ' + esc(dmyS(pu)) : ''}${x.days ? ` · ${x.days} day${x.days == 1 ? '' : 's'}` : ''}</small><b>AED ${money(tot - (x.adv || 0))}</b> <small style="display:inline">${x.adv ? 'balance' : 'total'}</small>`;
+}
 function viewForm(id) {
   if (!isStaff()) return deny();
   if (!S.loadedCars || !S.loadedSales) return { title: id ? 'Edit booking' : 'New booking', back: '#/home', html: loading() };
@@ -3817,28 +3925,24 @@ function viewForm(id) {
     agr: b ? b.oldRef || '' : '', clientName: b ? b.clientName : '', broker: b ? b.broker || '' : '', clientPhone: b ? b.clientPhone || '' : '', location: b ? b.location || '' : '', pickupLocation: b ? b.pickupLocation || '' : '',
     carId: b ? (b.carTba ? '__tba' : b.carId) : pre, tbaModel: b && b.carTba ? b.carName : '', date: b ? b.deliveryDate : todayStr(), time: b ? tOf(b.deliveryAt) : '10:00', days: b ? b.days : 1,
     rate: f ? f.rate : '', rateType: f ? f.rateType || 'day' : 'day', vatMode: f ? f.vatMode : (S.settings.defaultVatMode || 'plus'), sp: b ? b.salespersonId : (mySp ? mySp.id : ''),
-    drv: b ? b.deliveryDriverId || '' : '', ext: b ? !!b.extendable : false, docs: b ? !!b.collectDocs : false, advance: f ? f.advance || '' : '', advMethod: f ? f.advanceMethod || 'cash' : 'cash', extras: f ? f.extras || [] : [], notes: b ? b.notes || '' : ''
+    drv: b ? b.deliveryDriverId || '' : '', ext: b ? !!b.extendable : false, docs: b ? !!b.collectDocs : false, advance: f ? f.advance || '' : '', advMethod: f ? f.advanceMethod || 'cash' : 'cash', advCc: f ? +f.advCc || 0 : 0, extras: f ? (f.extras || []).filter(c => !c.auto) : [], notes: b ? b.notes || '' : ''
   };
   if (pq) Object.assign(v, pq);
   const html = `
   ${!cars.length ? `<p class="warn">Add your cars first. ${isAdmin() ? '<a href="#/cars">Go to cars</a>' : 'Ask an admin to add them.'}</p>` : ''}
-  ${id ? '' : `<section class="card paste-card"><h2>Quick booking: type or paste</h2><p class="small muted" style="margin:0">Fill in the lines below, or paste a WhatsApp booking message, then tap <strong>Fill the form</strong>. Check the form and tap Create booking.</p>
+  <div class="bf-wrap"><div class="bf-main">
+  ${id ? '' : `<details class="bf-paste"${pq ? '' : ''}><summary>⚡ <b>Quick booking</b> — paste a WhatsApp message or type the lines, then tap Fill the form</summary><section class="card paste-card"><p class="small muted" style="margin:0">Fill in the lines below, or paste a WhatsApp booking message, then tap <strong>Fill the form</strong>. Check the form and tap Create booking.</p>
     <label class="f"><textarea id="b-paste" rows="9" spellcheck="false">${esc(PASTE_TEMPLATE)}</textarea></label>
     <p class="small muted" style="margin:4px 0 0">Type after each colon, or select all and paste a WhatsApp message over it. Dates like 30/09, times like 11 am or 23:45.</p>
-    <div class="btnrow"><button class="btn primary" type="button" id="b-fill">Fill the form</button><button class="btn" type="button" id="b-tpl">Reset lines</button></div><div id="b-fillmsg"></div></section>`}
-  <section class="card"><h2>Client</h2>
-    ${id ? '' : `<label class="f">Find existing client<input id="b-find" type="search" autocomplete="off" placeholder="Type name, part of name or phone"></label><div id="b-found" class="found-list"></div>`}
-    <label class="f">Agreement No (if already opened)<input id="b-agr" inputmode="numeric" value="${esc(v.agr)}" placeholder="15797"></label>
-    <label class="f">Client name<input id="b-name" value="${esc(v.clientName)}" autocomplete="off" placeholder="Mohammed Khan"></label>
-    <label class="f">Phone<input id="b-phone" type="tel" value="${esc(v.clientPhone)}" placeholder="050 123 4567"></label>
-    <label class="f">Delivery location<input id="b-loc" list="b-places" autocomplete="off" value="${esc(v.location)}" placeholder="Business Bay, Bay Square 3"></label><div class="pl-chips" id="b-plchips"></div>
-    <label class="f">Pickup location, if different<input id="b-ploc" list="b-places" autocomplete="off" value="${esc(v.pickupLocation)}" placeholder="Same as delivery"></label><datalist id="b-places">${lpoPlaces().map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-    <label class="f">Broker / Agent (optional)<input id="b-broker" list="b-brokers" autocomplete="off" value="${esc(v.broker)}" placeholder="Leave blank for a direct client"></label><datalist id="b-brokers">${brokerList().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-  </section>
-  <section class="card"><h2>Car and dates</h2>
-    <label class="f">Type plate to find the car<input id="b-pq" autocomplete="off" autocapitalize="characters" placeholder="9185"></label>
-    <label class="f">Car<select id="b-car">${carOptions(b ? b.deliveryAt : '', b ? b.pickupAt : '', v.carId, id)}</select></label>
-    <p class="small muted" style="margin:6px 0 0">Cars already booked for these dates are greyed out. Not sure of the plate yet? Choose <strong>Car model only</strong> and assign the plate later.</p>
+    <div class="btnrow"><button class="btn primary" type="button" id="b-fill">Fill the form</button><button class="btn" type="button" id="b-tpl">Reset lines</button></div><div id="b-fillmsg"></div></section></details>`}
+  <div class="bf-cols"><div class="bf-col">
+  <section class="bsec bs1"><h3><i>👤</i> Client</h3><div class="bd">
+    ${id ? `<div class="bf-r c3"><label class="f">Agreement No<input id="b-agr" inputmode="numeric" value="${esc(v.agr)}" placeholder="15797"></label><label class="f">Client name <b class="rq">*</b><input id="b-name" value="${esc(v.clientName)}" autocomplete="off" placeholder="Mohammed Khan"></label><label class="f">Phone <b class="rq">*</b><input id="b-phone" type="tel" value="${esc(v.clientPhone)}" placeholder="050 123 4567"></label></div><div class="bf-r c1"><label class="f">Broker / Agent<input id="b-broker" list="b-brokers" autocomplete="off" value="${esc(v.broker)}" placeholder="Direct client"></label><datalist id="b-brokers">${brokerList().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>` : `<div class="bf-r c21"><div class="f-find">${id ? '' : `<label class="f">Find existing client<input id="b-find" type="search" autocomplete="off" placeholder="Type name, part of name or phone"></label><div id="b-found" class="found-list"></div>`}</div><label class="f">Agreement No<input id="b-agr" inputmode="numeric" value="${esc(v.agr)}" placeholder="15797"></label></div>
+    <div class="bf-r c3"><label class="f">Client name <b class="rq">*</b><input id="b-name" value="${esc(v.clientName)}" autocomplete="off" placeholder="Mohammed Khan"></label><label class="f">Phone <b class="rq">*</b><input id="b-phone" type="tel" value="${esc(v.clientPhone)}" placeholder="050 123 4567"></label><label class="f">Broker / Agent<input id="b-broker" list="b-brokers" autocomplete="off" value="${esc(v.broker)}" placeholder="Direct client"></label><datalist id="b-brokers">${brokerList().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>`}
+  </div></section>
+  <section class="bsec bs2"><h3><i>🚗</i> Car, dates &amp; place</h3><div class="bd">
+    <div class="bf-r c12"><label class="f">Plate search<input id="b-pq" autocomplete="off" autocapitalize="characters" placeholder="9185"></label><label class="f">Car <b class="rq">*</b><select id="b-car">${carOptions(b ? b.deliveryAt : '', b ? b.pickupAt : '', v.carId, id)}</select></label></div>
+    <p class="bf-note">Cars already booked for these dates are greyed out. Not sure of the plate yet? Choose <strong>Car model only</strong> and assign the plate later.</p>
     <div id="b-tba" class="hire hidden"><h3>Car model, plate later</h3><label class="f">Car model<input id="b-model" list="b-models" value="${esc(v.tbaModel)}" placeholder="Nissan Patrol"><datalist id="b-models">${[...new Set(S.cars.map(c => { const p = carParts(c); return [p.make, p.model].filter(Boolean).join(' '); }))].sort().map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label>
       <p class="small muted" style="margin:6px 0 0">The booking shows "Car to assign" until someone picks the actual car, own or sub-lease.</p></div>
     <div id="b-hire" class="hire hidden"><h3>New external car (sub-lease hire)</h3>
@@ -3846,41 +3950,42 @@ function viewForm(id) {
       <div class="grid3"><label class="f">Make<input id="h-make" placeholder="GMC"></label><label class="f">Model<input id="h-model" placeholder="Yukon"></label><label class="f">Year<input id="h-year" inputmode="numeric" placeholder="2026"></label></div>
       <div class="grid2"><label class="f">Color<input id="h-color" placeholder="Black"></label><label class="f">Plate (if known)<input id="h-plate" autocapitalize="characters" placeholder="TBC"></label></div>
     </div>
-    <div class="grid2"><label class="f">Delivery date<input id="b-date" type="date" value="${esc(v.date)}"></label><label class="f">Delivery time<input id="b-time" type="time" value="${esc(v.time)}"></label></div>
-    <div class="grid2" style="align-items:end"><label class="f">Number of days<input id="b-days" type="number" inputmode="numeric" min="1" step="1" value="${esc(v.days)}"></label>
-    <label class="check ext-check"><input type="checkbox" id="b-ext" ${v.ext ? 'checked' : ''}> <span><strong>Extendable</strong><br><span class="small muted">Client may extend</span></span></label></div>
-    <div id="b-conf"></div>
-  </section>
-  <section class="card"><h2>Price</h2>
-    <div class="grid2"><label class="f">Rate (AED)<input id="b-rate" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(v.rate)}" placeholder="120"></label>
-    <label class="f">Rate per<select id="b-rt"><option value="day" ${v.rateType !== 'month' ? 'selected' : ''}>Day</option><option value="month" ${v.rateType === 'month' ? 'selected' : ''}>Month</option></select></label></div>
-    <div class="f" style="margin-top:12px;color:var(--muted);font-size:14px">VAT</div>
-    <div class="pill-choice" role="radiogroup" aria-label="VAT"><label><input type="radio" name="b-vat" value="plus" ${v.vatMode === 'plus' ? 'checked' : ''}><span>Price + VAT</span></label><label><input type="radio" name="b-vat" value="incl" ${v.vatMode === 'incl' ? 'checked' : ''}><span>VAT inclusive</span></label></div>
-    <div class="grid2"><label class="f">Advance paid (AED)<input id="b-adv" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(v.advance)}" placeholder="0"></label>
-    <label class="f">Advance method<select id="b-advm">${[['cash', 'Cash'], ['card', 'Card'], ['bank', 'Bank transfer']].map(([k, l]) => `<option value="${k}" ${v.advMethod === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
-    <h3 class="sub-h">Extra charges</h3>
-    <p class="small muted" style="margin:0 0 6px">Delivery or pickup charge, cleaning, fuel and so on. They follow the VAT choice above.</p>
-    ${chargeEditor('b', v.extras, ['delivery', 'pickup'])}
-    <div class="calc num" id="b-calc"></div>
-  </section>
-  <section class="card"><h2>Team and notes</h2>
-    <label class="f">Salesperson<select id="b-sp"><option value="">${b && !b.salespersonId && b.salespersonName ? esc(b.salespersonName) : `Me (${esc(S.me.name)})`}</option>${sps.map(s => `<option value="${s.id}" ${s.id === v.sp ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
-    <label class="f">Delivery driver (optional)<select id="b-drv"><option value="">Assign later</option>${drivers().map(u => `<option value="${u.id}" ${u.id === v.drv ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select></label>
-    <label class="check docs-check"><input type="checkbox" id="b-docs" ${v.docs ? 'checked' : ''}> <span><strong>Collect client documents</strong><br><span class="small muted">The driver sees a reminder and ticks it at delivery</span></span></label>
-    <label class="f">Note (LPO, payment, instructions for the driver)<textarea id="b-notes" rows="3" placeholder="Take stamp on contract and LPO along with 420 AED cash.&#10;No payment no car">${esc(v.notes)}</textarea></label>
-  </section>
+    <div class="bf-r c4"><label class="f">Delivery date <b class="rq">*</b><input id="b-date" type="date" value="${esc(v.date)}"></label><label class="f">Time <b class="rq">*</b><input id="b-time" type="time" value="${esc(v.time)}"></label><label class="f">Days <b class="rq">*</b><input id="b-days" type="number" inputmode="numeric" min="1" step="1" value="${esc(v.days)}"></label><label class="check ext-check"><input type="checkbox" id="b-ext" ${v.ext ? 'checked' : ''}> <span>Extendable</span></label></div>
+    <div id="b-conf"></div><div class="bf-ret" id="b-ret"></div>
+    <div class="bf-r c2"><div><label class="f">Delivery location <b class="rq">*</b><input id="b-loc" list="b-places" autocomplete="off" value="${esc(v.location)}" placeholder="Business Bay, Bay Square 3"></label><div class="pl-chips" id="b-plchips"></div></div><div><label class="f">Pickup location<input id="b-ploc" list="b-places" autocomplete="off" value="${esc(v.pickupLocation)}" placeholder="Same as delivery"></label><datalist id="b-places">${lpoPlaces().map(x => `<option value="${esc(x)}">`).join('')}</datalist></div></div>
+  </div></section>
+  </div><div class="bf-col">
+  <section class="bsec bs3"><h3><i>💰</i> Price &amp; payment</h3><div class="bd">
+    <div class="bf-r c5"><label class="f">Rate (AED) <b class="rq">*</b><input id="b-rate" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(v.rate)}" placeholder="120"></label><label class="f">Per<select id="b-rt"><option value="day" ${v.rateType !== 'month' ? 'selected' : ''}>Day</option><option value="month" ${v.rateType === 'month' ? 'selected' : ''}>Month</option></select></label><div class="f">VAT<div class="pill-choice" role="radiogroup" aria-label="VAT"><label><input type="radio" name="b-vat" value="plus" ${v.vatMode === 'plus' ? 'checked' : ''}><span>+VAT</span></label><label><input type="radio" name="b-vat" value="incl" ${v.vatMode === 'incl' ? 'checked' : ''}><span>Incl.</span></label></div></div><label class="f">Advance (AED)<input id="b-adv" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(v.advance)}" placeholder="0"></label><label class="f">Method<select id="b-advm">${[['cash', 'Cash'], ['card', 'Card'], ['bank', 'Bank transfer']].map(([k, l]) => `<option value="${k}" ${v.advMethod === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    <div class="bf-cc hidden" id="b-ccbox"><span>Card charges on the advance</span><div class="pill-choice" role="radiogroup" aria-label="Card charges">${[0, ...String(S.settings.ccOptions || '4,5').split(',').map(x => +x.trim()).filter(n => n > 0)].map(p0 => `<label><input type="radio" name="b-cc" value="${p0}" ${+(v.advCc || 0) === p0 ? 'checked' : ''}><span>${p0 ? p0 + '%' : 'None'}</span></label>`).join('')}</div></div>
+    <div class="bf-x"><div class="bf-xh">Extra charges <span>delivery, pickup, cleaning, fuel… follow the VAT choice</span></div>
+    ${chargeEditor('b', v.extras, ['delivery', 'pickup', 'cleaning', 'other'])}</div>
+    <div class="calc num bf-calc" id="b-calc"></div>
+  </div></section>
+  <section class="bsec bs4"><h3><i>👥</i> Team &amp; notes</h3><div class="bd">
+    <div class="bf-r c112"><label class="f">Salesperson <b class="rq">*</b><select id="b-sp"><option value="">${b && !b.salespersonId && b.salespersonName ? esc(b.salespersonName) : `Me (${esc(S.me.name)})`}</option>${sps.map(s => `<option value="${s.id}" ${s.id === v.sp ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><label class="f">Delivery driver<select id="b-drv"><option value="">Assign later</option>${drivers().map(u => `<option value="${u.id}" ${u.id === v.drv ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select></label><label class="f">Note (LPO, payment, driver)<textarea id="b-notes" rows="2" placeholder="Take stamp on contract and LPO along with 420 AED cash.&#10;No payment no car">${esc(v.notes)}</textarea></label></div>
+    <label class="check docs-check"><input type="checkbox" id="b-docs" ${v.docs ? 'checked' : ''}> <span><strong>Collect client documents</strong> <span class="small muted">· the driver sees a reminder and ticks it at delivery</span></span></label>
+  </div></section>
+  </div></div>
   <p class="err" id="b-err" role="alert"></p>
-  <div class="btnrow"><a class="btn" href="${id ? '#/booking/' + id : '#/home'}">Go back</a><button class="btn primary" id="b-save">${id ? 'Save changes' : 'Create booking'}</button></div>`;
+  </div>
+  <aside class="bf-side"><div class="bf-card"><div class="bf-ch" id="bs-head"></div><div class="bf-cb"><div id="bs-body"></div>
+    <button class="btn bf-go" id="b-save">✓ ${id ? 'Save changes' : 'Create booking'}</button><a class="btn bf-back" href="${id ? '#/booking/' + id : '#/home'}">Cancel</a></div></div></aside></div>
+  <div class="bf-mbar"><div class="t" id="bs-bar"></div><a class="btn" href="${id ? '#/booking/' + id : '#/home'}">Cancel</a><button class="btn bf-go" type="button" onclick="document.getElementById('b-save').click()">✓ ${id ? 'Save' : 'Create'}</button></div>`;
   const mount = () => { if ($('#b-plchips')) placeChips($('#b-plchips'), $('#b-loc'));
     const val = () => ({
       agr: $('#b-agr').value.trim(), name: $('#b-name').value.trim(), broker: ((($('#b-broker') || {}).value) || '').trim().replace(/\s+/g, ' '), phone: $('#b-phone').value.trim(), loc: $('#b-loc').value.trim(), ploc: $('#b-ploc').value.trim(),
       carId: $('#b-car').value, hire: { supplier: ($('#h-sup') || {}).value?.trim() || '', make: $('#h-make').value.trim(), model: $('#h-model').value.trim(), year: $('#h-year').value.trim(), color: $('#h-color').value.trim(), plate: $('#h-plate').value.trim().toUpperCase() }, date: $('#b-date').value, time: $('#b-time').value, days: parseInt($('#b-days').value, 10) || 0,
       rate: parseFloat($('#b-rate').value) || 0, rt: $('#b-rt').value, vat: ($('input[name=b-vat]:checked') || {}).value || 'plus',
-      adv: parseFloat($('#b-adv').value) || 0, advm: $('#b-advm').value, sp: $('#b-sp').value, drv: $('#b-drv').value, docs: $('#b-docs').checked, ext: $('#b-ext').checked, notes: $('#b-notes').value.trim(), extras: readCharges(document, 'b', 'booking')
+      adv: parseFloat($('#b-adv').value) || 0, advm: $('#b-advm').value, sp: $('#b-sp').value, drv: $('#b-drv').value, docs: $('#b-docs').checked, ext: $('#b-ext').checked, notes: $('#b-notes').value.trim(), extras: readCharges(document, 'b', 'booking'),
+      cc: $('#b-advm').value === 'card' ? +((document.querySelector('input[name=b-cc]:checked') || {}).value || 0) : 0
     });
+    /* card charges on the advance: kept as an automatic "Card charges" line, so every total and the settlement include it */
+    const withCc = x => { const amt = x.cc && x.adv ? r2(x.adv * x.cc / 100) : 0; return amt ? [...x.extras, { type: 'card', label: `${x.cc}% on the advance`, amount: amt, auto: true, stage: 'booking' }] : x.extras; };
     const upd = () => {
       const x = val();
       const e = estimate({ days: x.days }, { rate: x.rate, rateType: x.rt, vatMode: x.vat });
+      x.extras = withCc(x);
       const xr = chargeRows({ vatMode: x.vat }, x.extras), xg = r2(xr.reduce((s, r) => s + r.gross, 0)), tot = r2(e.gross + xg);
       const pu = x.date && x.time && x.days ? `${addDays(x.date, x.days)}T${x.time}` : '';
       $('#b-calc').innerHTML = `${pu ? `<div class="r"><span>Return</span><strong>${esc(fmtDT(pu))}</strong></div>` : ''}
@@ -3898,9 +4003,11 @@ function viewForm(id) {
       const cf = real && pu ? conflicts(x.carId, st, pu, id) : [];
       const gc = real && pu ? garageClash(x.carId, st, pu) : null;
       $('#b-conf').innerHTML = cf.length ? `<div class="warn late-warn"><strong>This car is booked for these dates, so it can't be used:</strong>${cf.map(c => `<br>${esc(c.ref)}, ${esc(c.clientName)}, ${esc(fmtDT(c.deliveryAt))} to ${esc(fmtDT(c.pickupAt))}`).join('')}<br>Choose another car, a sub-lease car, or Sub-lease hire.</div>` : gc ? `<div class="warn late-warn"><strong>This car is ${esc(garageText(gc))} (${esc(gc.no)}).</strong> Choose another car, or mark it back from the garage first.</div>` : '';
+      bfSummary(x, e, xr, tot, pu, cf, gc, id);
       return { x, pu, cf, gc };
     };
     $$('#app input, #app select, #app textarea').forEach(el => el.addEventListener('input', upd));
+    $$('#app input[type=radio], #app input[type=checkbox], #app select').forEach(el => el.addEventListener('change', upd));
     upd();
     const fb = $('#b-fill'); if (fb) fb.onclick = () => fillFromMessage(upd);
     const fi = $('#b-find');
@@ -3972,7 +4079,7 @@ function viewForm(id) {
         salespersonId: x.sp, salespersonName: sp.name || (b && !x.sp && b.salespersonName ? b.salespersonName : S.me.name), salespersonUid: sp.uid || (b && !x.sp ? b.salespersonUid || '' : (x.sp ? '' : S.me.id)), deliveryDriverId: x.drv, deliveryDriverName: dr.name || '',
         notes: x.notes, broker: x.broker, collectDocs: x.docs, extendable: x.ext, updatedAt: FV.serverTimestamp(), updatedBy: S.me.name
       };
-      const fin = { rate: x.rate, rateType: x.rt, vatMode: x.vat, advance: x.adv, advanceMethod: x.advm, extras: x.extras };
+      const fin = { rate: x.rate, rateType: x.rt, vatMode: x.vat, advance: x.adv, advanceMethod: x.advm, advCc: x.cc, extras: x.extras };
       try {
         const batch = batch0;
         if (!id) {
@@ -6051,10 +6158,11 @@ async function loadLposMonth(m) {
 const PLACES_DEFAULT = ['Our office - Port Saeed, Deira, Dubai', 'Dubai Airport (DXB) Terminal 1', 'Dubai Airport (DXB) Terminal 2', 'Dubai Airport (DXB) Terminal 3', 'Al Maktoum Airport (DWC)'];
 const lpoPlaces = () => (S.places && S.places.length ? S.places : PLACES_DEFAULT);
 async function placesSave(list) { S.places = list; try { await db.doc('meta/places').set({ list, by: S.me.name, at: nowLocal() }); } catch (e) { toast(/permission|insufficient/i.test(String(e.code || e.message)) ? 'Not saved: publish the new firestore.rules (4.05) in Firebase first.' : 'Not saved: ' + (e.message || e)); } }
+const placeShort = x => String(x).replace(/^Our office\s*-\s*.*/i, 'Office').replace(/Dubai Airport \(DXB\) Terminal (\d)/i, 'DXB T$1').replace(/Al Maktoum Airport \(DWC\)/i, 'DWC').replace(/^(.{22}).+$/, '$1…');
 function placeChips(box, input, onPick) {
   const draw = () => {
     const v = input.value.trim(), list = lpoPlaces(), known = list.some(x => x.toLowerCase() === v.toLowerCase());
-    box.innerHTML = list.map((x, i) => `<span class="pl-chip${x.toLowerCase() === v.toLowerCase() ? ' on' : ''}"><button type="button" data-i="${i}">${i === 0 ? '🏢' : /airport/i.test(x) ? '✈️' : '📍'} ${esc(x.replace(/^Our office - /, 'Office · '))}</button>${isStaff() ? `<button type="button" class="pl-x" data-x="${i}" title="Remove from saved addresses">✕</button>` : ''}</span>`).join('')
+    box.innerHTML = list.map((x, i) => `<span class="pl-chip${x.toLowerCase() === v.toLowerCase() ? ' on' : ''}"><button type="button" data-i="${i}" title="${esc(x)}">${i === 0 ? '🏢' : /airport/i.test(x) ? '✈️' : '📍'} ${esc(placeShort(x))}</button>${isStaff() ? `<button type="button" class="pl-x" data-x="${i}" title="Remove from saved addresses">✕</button>` : ''}</span>`).join('')
       + (v && !known && isStaff() ? `<button type="button" class="pl-save" title="Keep this address for next time">★ Save address</button>` : '');
     box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { input.value = list[+b.dataset.i]; draw(); onPick && onPick(); });
     box.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => { const x = list[+b.dataset.x]; if (!await ask({ title: 'Remove this saved address?', text: esc(x), ok: 'Remove' })) return; await placesSave(list.filter((_, j) => j !== +b.dataset.x)); draw(); });
@@ -7686,6 +7794,28 @@ function viewNrm() {
 ACT.nrmtab = ({ t }) => { S.nrmTab = t; render(); };
 
 
+/* Enter / "Next" on the keyboard moves to the next box (phones and computers); the last box shows "Done".
+   Text areas keep Enter for a new line; boxes with their own Enter action (sign-in password, add category) are left alone. */
+(function enterNext() {
+  const box = el => el && el.matches && el.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=hidden]),select');
+  const fields = scope => [...scope.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]),select,textarea')]
+    .filter(el => !el.disabled && !el.readOnly && el.offsetParent !== null && el.getBoundingClientRect().height > 0);
+  const scopeOf = el => el.closest('#overlay .sheet') || el.closest('main') || document;
+  const own = new Set(['l-pass', 'cat-new']);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+    const el = e.target; if (!box(el) || own.has(el.id)) return;
+    if (el.list && el.value === '' ) { /* let the suggestion list pick first */ }
+    const list = fields(scopeOf(el)), i = list.indexOf(el); if (i < 0) return;
+    e.preventDefault();
+    const next = list[i + 1];
+    if (next) { next.focus(); if (next.select && /^(text|search|tel|number|email)$/.test(next.type || '')) try { next.select(); } catch (x) { } next.scrollIntoView({ block: 'nearest' }); }
+    else el.blur();   // last box: close the keyboard
+  }, true);
+  /* show "Next" / "Done" on the phone keyboard */
+  const hint = () => document.querySelectorAll('main, #overlay .sheet').forEach(sc => { const list = fields(sc); list.forEach((el, i) => { if (el.tagName === 'TEXTAREA' || own.has(el.id)) return; el.setAttribute('enterkeyhint', i === list.length - 1 ? 'done' : 'next'); }); });
+  new MutationObserver(() => { clearTimeout(hint.t); hint.t = setTimeout(hint, 150); }).observe(document.body, { childList: true, subtree: true });
+})();
 /* ---------- version check: the app updates itself to the newest version on the server ----------
    It checks every 5 minutes and whenever the app is opened again. When a new version is found it reloads by itself,
    but only at a safe moment: no window open, no form on screen and nobody typing, so no work is lost. */
