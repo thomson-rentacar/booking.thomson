@@ -1527,7 +1527,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.17-2026';
+const APP_VERSION = '4.18-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2051,7 +2051,7 @@ function stopAll() {
 function onErr(e) { console.error(e); toast(friendlyError(e)); }
 function startListeners() {
   const L = S.unsub;
-  L.push(db.collection('cars').onSnapshot(s => { S.loadedCars = true; S.cars = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => carTitle(a).localeCompare(carTitle(b)) || (a.plate || '').localeCompare(b.plate || '')); refresh(); }, onErr));
+  L.push(db.collection('cars').onSnapshot(s => { S.loadedCars = true; S.cars = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => carTitle(a).localeCompare(carTitle(b)) || (a.plate || '').localeCompare(b.plate || '')); refresh(); if (typeof lpoFleetSync === 'function') lpoFleetSync(); }, onErr));
   L.push(db.collection('salespeople').onSnapshot(s => { S.loadedSales = true; S.sales = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || '')); refresh(); }, onErr));
   L.push(db.collection('users').onSnapshot(s => { S.users = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || '')); refresh(); }, onErr));
   L.push(db.doc('meta/settings').onSnapshot(d => { S.settings = d.exists ? d.data() : {}; cacheEvents(); syncSound().then(() => { if (S.playSoundAfterLogin) { S.playSoundAfterLogin = false; playWelcome(); } }); refresh(); }, onErr));
@@ -5851,10 +5851,36 @@ function lpoNorm(id, d) {
 }
 function lpoById(id) { return (S.lpos || []).find(l => l.id === id) || (S.lposAll || []).find(l => l.id === id) || (S.lpoJust && S.lpoJust.id === id ? S.lpoJust : null); }
 const lpoBookings = l => (l.bookingIds || []).map(id => getB(id)).filter(Boolean);
+/* every running or upcoming LPO's car is in the Sub Lease cars list, so it can be picked on a booking (added or switched back on by itself) */
+let lpoFleetT = null;
+function lpoFleetSync() {
+  clearTimeout(lpoFleetT);
+  lpoFleetT = setTimeout(async () => {
+    if (!isWorker() || !S.loadedCars || S.lpoFleetBusy) return;
+    const lo = addD(todayIso(), -2), hi = addD(todayIso(), 14), done = new Set();
+    const need = (S.lpos || []).filter(l => l.status !== 'Cancelled' && !l.returnedOn && !l.deleted && l.plate && !/^tbc$/i.test(l.plate)
+      && (lpoEndOf(l) || '0') >= lo && (lpoStartOf(l) || '9') <= hi);
+    S.lpoFleetBusy = true;
+    try {
+      for (const l of need) {
+        const pk = plateKey(l.plate); if (done.has(pk)) continue; done.add(pk);
+        const car = S.cars.find(c => plateKey(c.plate) === pk);
+        if (car && !isSub(car)) continue;                       // our own car: never touched
+        if (car) { if (car.active === false || car.retired) { await db.doc('cars/' + car.id).update(reactivateData()); console.info('Sub lease car switched back on for LPO', l.lpoNumber, car.plate); } continue; }
+        const tn = lpoTypeName(l), parts = tn.split(/\s+/);
+        const cd = { make: parts[0] || tn || 'Car', model: parts.slice(1).join(' '), year: l.model || '', color: l.color || '', plate: formatPlateR(l.plate), supplier: lpoSupName(l), type: 'sublease', category: '', fromLpo: l.lpoNumber, ...reactivateData() };
+        cd.name = carTitle(cd);
+        const r = await db.collection('cars').add(cd); S.cars = [...S.cars, { id: r.id, ...cd }];
+        console.info('Sub lease car added from LPO', l.lpoNumber, cd.plate);
+      }
+    } catch (e) { console.warn('lpo fleet sync', e); }
+    S.lpoFleetBusy = false;
+  }, 2500);
+}
 /* live: the LPOs still running, plus the last 45 days */
 function lpoSubscribe(L) {
   const m1 = new Map(), m2 = new Map();
-  const put = () => { const all = new Map([...m2, ...m1]); S.lpos = [...all.values()].filter(x => !x.deleted).sort((a, b) => lpoSortKey(b) - lpoSortKey(a)); refresh(); };
+  const put = () => { const all = new Map([...m2, ...m1]); S.lpos = [...all.values()].filter(x => !x.deleted).sort((a, b) => lpoSortKey(b) - lpoSortKey(a)); refresh(); lpoFleetSync(); };
   L.push(db.collection('lpos').where('openFlag', '==', true).onSnapshot(s => { m1.clear(); s.docs.forEach(d => m1.set(d.id, lpoNorm(d.id, d.data()))); put(); }, e => console.warn('lpos', e)));
   L.push(db.collection('lpos').where('date', '>=', addD(todayIso(), -45)).onSnapshot(s => { m2.clear(); s.docs.forEach(d => m2.set(d.id, lpoNorm(d.id, d.data()))); put(); }, e => console.warn('lpos recent', e)));
   L.push(db.doc('meta/places').onSnapshot(d => { S.places = d.exists ? d.data().list || [] : null; }, () => { }));
