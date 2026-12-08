@@ -1527,7 +1527,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.19-2026';
+const APP_VERSION = '4.20-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -6137,7 +6137,7 @@ function viewLpos() {
       ${canLpo() && r.status !== 'Cancelled' ? `<button class="la-b" data-act="lpo-edit" data-id="${r.id}" title="Edit">✏️</button>` : ''}
       ${isAdmin() && r.status === 'Cancelled' ? `<button class="la-b" data-act="lpo-restore" data-id="${r.id}" title="Restore">↺</button>` : '<span class="la-b la-sp" aria-hidden="true"></span>'}
       <button class="la-b more" data-act="lpo-more" data-id="${r.id}" title="More: book for client, extend, returned, cancel">⋯</button></div>`;
-  const subRow = r => { const bs = lpoAgr(r), late = bs.filter(b => b.pickupAt > lpoEnd(r));
+  const subRow = r => { const bs = lpoAgr(r), endMs = parseDT(lpoEnd(r)).getTime() + lpoGrace() * 3600e3, late = bs.filter(b => (b.status === 'booked' || b.status === 'onrent') && parseDT(b.pickupAt).getTime() > endMs);
     const x = [lpoGapHtml(r), late.length ? `<div class="lpo-warn">⚠️ Booking ${esc(late[0].ref)} returns ${esc(dmyS(late[0].pickupAt))}, after this LPO ends. Extend the LPO with the supplier.</div>` : ''].filter(Boolean).join('');
     return x; };
   /* one line per LPO, so 15-20 fit on the screen; details show when you point at a cell */
@@ -6731,8 +6731,9 @@ ACT['lpo-restore'] = async ({ id }) => {
   catch (e) { toast(friendlyError(e)); }
 };
 /* LPO and booking extensions ask about each other */
-const lpoGapB = l => { if (!lpoOpen(l)) return null; const end = lpoEnd(l); const bs = lpoBookings(l).filter(b => b.status === 'booked' || b.status === 'onrent').sort((a, c) => c.pickupAt.localeCompare(a.pickupAt)); const b = bs[0];
-  return b && end > b.pickupAt && parseDT(end) - parseDT(b.pickupAt) >= 3600e3 ? b : null; };
+const lpoGapB = l => { if (!lpoOpen(l)) return null; const end = lpoEnd(l); const bs = (typeof lpoAgr === 'function' ? lpoAgr(l) : lpoBookings(l)).filter(b => b.status === 'booked' || b.status === 'onrent').sort((a, c) => c.pickupAt.localeCompare(a.pickupAt)); const b = bs[0];
+  /* only a real leftover day counts: an LPO ending a few hours after the client returns (supplier delivered later) is normal */
+  return b && end > b.pickupAt && parseDT(end) - parseDT(b.pickupAt) >= Math.max(12, 24 - lpoGrace()) * 3600e3 ? b : null; };
 function lpoGapHtml(l) {
   const b = lpoGapB(l); if (!b || !isStaff()) return '';
   const end = lpoEnd(l);
