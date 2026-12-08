@@ -1275,7 +1275,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.91-2026';
+const APP_VERSION = '3.92-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -1315,6 +1315,7 @@ const ICON = {
   left: '<path d="M15 6l-6 6 6 6"/>',
   right: '<path d="M9 6l6 6-6 6"/>',
   agr: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M14 3v5h5 M9 13h7 M9 17h5"/>',
+  lpo: '<path d="M5 4h14v16l-2.3-1.5L14.3 20 12 18.5 9.7 20 7.3 18.5 5 20z M8.5 8.5h7 M8.5 12h7 M8.5 15.5h4"/>',
   cal: '<path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z M4 10h16 M8.5 3v4 M15.5 3v4 M8 14h3"/>'
 };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -2002,9 +2003,9 @@ function render() {
   if (v.mount) v.mount();
 }
 function navBar(r) {
-  const items = [['home', 'Dashboard', 'home'], ['bookings', 'Bookings', 'list'], ['quick', 'New', 'plus'], ['agreements', 'Agreements', 'agr'], ['more', 'Settings', 'gear']];
+  const items = [['home', 'Dashboard', 'home'], ['bookings', 'Bookings', 'list'], ['lpos', 'LPO', 'lpo'], ['quick', 'New', 'plus'], ['agreements', 'Agreements', 'agr'], ['more', 'Settings', 'gear']];
   const cb = S.detailId && getB(S.detailId);
-  const map = { calendar: 'more', expiry: 'more', booking: cb && kindOf(cb) === 'agreements' ? 'agreements' : 'bookings', edit: 'bookings', settle: 'bookings', client: 'bookings', new: 'quick', car: 'more', cars: 'more', sublease: 'more', lpos: 'more', import: 'more', categories: 'more', garage: 'more', nrm: 'more', reset: 'more', sales: 'more', users: 'more', settings: 'more', account: 'more', onrent: 'more', events: 'more', photos: 'more', service: 'more', garages: 'more', job: 'more', quotes: 'more', quote: 'more' };
+  const map = { calendar: 'more', expiry: 'more', booking: cb && kindOf(cb) === 'agreements' ? 'agreements' : 'bookings', edit: 'bookings', settle: 'bookings', client: 'bookings', new: 'quick', car: 'more', cars: 'more', sublease: 'more', import: 'more', categories: 'more', garage: 'more', nrm: 'more', reset: 'more', sales: 'more', users: 'more', settings: 'more', account: 'more', onrent: 'more', events: 'more', photos: 'more', service: 'more', garages: 'more', job: 'more', quotes: 'more', quote: 'more' };
   const cur = map[r] || r;
   return `<nav class="nav" aria-label="Main">${items.map(([k, label, ic]) => k === 'quick'
     ? `<a href="#" role="button" data-act="quick" class="add ${cur === k ? 'on' : ''}" aria-label="New: quick actions"><span class="plus">${ico(ic)}</span>${label}</a>`
@@ -2014,6 +2015,7 @@ function navBar(r) {
 ACT.quick = () => {
   const acts = [
     ['newbk', 'New booking', 'Delivery and pickup tasks are created for you', 'plus'],
+    ...(canLpo() ? [['newlpo', 'New LPO', 'Hire a car from a supplier, then book it', 'list']] : []),
     ['findplate', 'Find plate', 'Where is this car right now', 'car'],
     ['shareavail', 'Share available cars', 'WhatsApp list for today or any date', 'list'],
     ['garagein', 'Send to garage', 'Repair, oil change, service', 'more'],
@@ -2025,6 +2027,7 @@ ACT.quick = () => {
     <div class="btnrow"><button class="btn" data-act="close">Close</button></div>`);
 };
 ACT.newbk = () => { closeSheet(); go('#/new'); };
+ACT.newlpo = () => { closeSheet(); if (S.route !== 'lpos') go('#/lpos'); setTimeout(() => ACT['lpo-edit']({}), 200); };
 
 /* ========================================================= tasks */
 function tasksFor(D) {
@@ -5441,7 +5444,7 @@ function viewLpos() {
     <label class="f">Search LPO no., plate, car, supplier or booking<input id="lpo-q" type="search" value="${esc(S.lpoQ || '')}" placeholder="9185"></label>
     ${list.length ? list.map(card).join('') : `<div class="empty"><h3>No ${tab} LPOs</h3><p>${tab === 'open' ? 'Tap + New LPO when you hire a car from a supplier.' : ''}</p></div>`}`;
   const mount = () => { let t; $('#lpo-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.lpoQ = e.target.value; render(); const i = $('#lpo-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); }); };
-  return { title: 'LPOs (sub-lease hire)', back: '#/sublease', html, mount };
+  return { title: 'LPOs (sub-lease hire)', html, mount };
 }
 ACT.lpotab = ({ t }) => { S.lpoTab = t; render(); };
 ACT['lpo-grace'] = async () => { const o = openSheet(`<h2>B2B grace hours</h2><p class="muted">Extra hours a supplier normally allows without charging. Used as the default when closing an LPO.</p><label class="f">Hours<input id="lg-h" type="number" min="0" max="24" step="0.5" value="${lpoGrace()}"></label><div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="lg-s">Save</button></div>`);
