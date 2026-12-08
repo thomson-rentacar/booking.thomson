@@ -1416,7 +1416,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
   .lp-list>.lp-cap.lc-rec{display:none}
 }
 @media(max-width:1699px){.lp-table tr.l1 td:nth-child(11),.lp-table.lrec thead th:nth-child(11){display:none}.lp-table td.l-ell{max-width:125px}.lp-table td.l-sup.l-ell{max-width:140px}.lp-table tr.l1 .l-rm .ls{display:none}.lp-table tr.l1 td{padding:3px 6px!important}.lp-table tr.l1 .la-b{width:22px}.lp-table tr.l1 .la{gap:2px}}
-.l-ra{white-space:nowrap}.ra-l{color:#14284b;font-weight:700;font-size:12px;text-decoration:none;cursor:pointer;border-bottom:1px dotted #9aa3b2}.ra-l:hover{color:#1f5aa6;border-bottom-color:#1f5aa6}.ra-l.on{color:#15803d}.ra-s{color:#9aa3b2}.ra-w{color:#b45309;margin-left:2px}.ra-t{font-size:9px;font-weight:700;color:#8a5300;background:#fff4e0;border-radius:4px;padding:0 3px;margin-left:3px}
+.l-ra{white-space:nowrap}.ra-l{color:#14284b;font-weight:700;font-size:12px;text-decoration:none;cursor:pointer;border-bottom:1px dotted #9aa3b2}.ra-l:hover{color:#1f5aa6;border-bottom-color:#1f5aa6}.ra-l:not(.auto){border-bottom-style:solid}.ra-l.on{color:#15803d}.ra-s{color:#9aa3b2}.ra-w{color:#b45309;margin-left:2px}.ra-t{font-size:9px;font-weight:700;color:#8a5300;background:#fff4e0;border-radius:4px;padding:0 3px;margin-left:3px}
 .lp-table tr.l1 td.l-st{min-width:78px}
 /* New / Edit LPO: tidy boxes, same-height sections, compact fields (as in the Reporting System) */
 .lpo-sec{display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
@@ -1556,7 +1556,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.22-2026';
+const APP_VERSION = '4.23-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -6094,25 +6094,36 @@ function lpoBkLoad(rows) {
     .then(q => { S.lpoBk = { from, to, list: q.docs.map(d => ({ id: d.id, ...d.data() })) }; refresh(); })
     .catch(e => { console.warn('lpo agreements', e); S.lpoBk = { from, to, list: c ? c.list : [] }; });
 }
+/* when the car was with the client, and when the LPO ran (real times, not just dates) */
+const bkSpan = b => { const st = parseDT(b.deliveredAt || b.deliveryAt || (b.deliveryDate + 'T12:00')).getTime();
+  const en = b.pickedUpAt ? parseDT(b.pickedUpAt).getTime() : b.status === 'onrent' && parseDT(b.pickupAt) < new Date() ? Date.now() : parseDT(b.pickupAt || (b.pickupDate + 'T12:00')).getTime(); return [st, en]; };
+const lpoSpan = r => [parseDT(`${lpoStartOf(r)}T${r.deliveryTime || '00:00'}`).getTime(), r.returnedOn ? parseDT(`${r.returnedOn}T${r.returnedTime || '23:59'}`).getTime() : parseDT(lpoEnd(r)).getTime()];
+const spanOverlap = (a, c) => Math.min(a[1], c[1]) - Math.max(a[0], c[0]);
+/* agreements of an LPO. Linked ones (Book for client) always count. Others only when the car was really with that client
+   during this LPO: same plate (or same supplier + model when the plate is TBC / typed differently), overlapping by more than
+   a few hours, and this is the LPO it overlaps most (so one agreement is not shown on the next LPO of the same car). */
 function lpoAgr(r) {
   if (!r || r.status === 'Cancelled') return [];
-  const pk = plateKey(r.plate), m = new Map(), from = lpoStartOf(r), to = lpoEndOf(r) || from;
-  lpoBookings(r).forEach(b => m.set(b.id, b));
+  const m = new Map(); lpoBookings(r).forEach(b => m.set(b.id, b));
   (r.bookingIds || []).forEach(id => { const b = (S.lpoBk && S.lpoBk.list.find(x => x.id === id)); if (b && !m.has(id)) m.set(id, b); });
-  if (pk && from) {
-    const lo = addD(from, -1), hi = addD(to, 1);
-    const pool = [...((S.lpoBk && S.lpoBk.list) || []), ...S.active.values(), ...S.day.values()];
-    pool.forEach(b => {
-      if (!b || m.has(b.id) || b.status === 'cancelled' || b.deleted) return;
-      const bs = String(b.deliveryAt || b.deliveryDate || '').slice(0, 10), be = String(b.pickedUpAt || (b.status === 'onrent' && b.pickupAt < nowLocal() ? nowLocal() : b.pickupAt) || b.pickupDate || bs).slice(0, 10);
-      if (!(bs && bs <= hi && be >= lo)) return;
-      const plates = [b.plate, ...((b.legs || []).map(l => l.plate))].map(plateKey);
-      if (plates.includes(pk)) { m.set(b.id, b); return; }
-      /* no plate match (car still TBC, or the plate typed differently): same supplier + same car model + same dates */
-      const sk = lpoSupKey(lpoSupName(r)), car = norm(b.carName || b.tbaModel || ''), ty = norm(lpoTypeName(r));
-      if (sk && lpoSupKey(b.supplier || '') === sk && ty && car.includes(ty)) m.set(b.id, { ...b, _plateDiff: !b.carTba && b.plate && !/^tbc$/i.test(b.plate) ? b.plate : '', _tbc: !!b.carTba || !b.plate });
-    });
-  }
+  const pk = plateKey(r.plate); if (!lpoStartOf(r)) return [...m.values()];
+  const minMs = Math.max(lpoGrace(), 6) * 3600e3, ls = lpoSpan(r);
+  const lpos = [...(S.lpos || []), ...(S.lposAll || [])].filter((x, i, a) => a.findIndex(y => y.id === x.id) === i && x.status !== 'Cancelled' && lpoStartOf(x));
+  const sk = lpoSupKey(lpoSupName(r)), ty = norm(lpoTypeName(r));
+  const fits = (b, x) => { const plates = [b.plate, ...((b.legs || []).map(l => l.plate))].map(plateKey);
+    if (plateKey(x.plate) && plates.includes(plateKey(x.plate))) return 'plate';
+    const car = norm(b.carName || b.tbaModel || '');
+    return lpoSupKey(lpoSupName(x)) && lpoSupKey(b.supplier || '') === lpoSupKey(lpoSupName(x)) && norm(lpoTypeName(x)) && car.includes(norm(lpoTypeName(x))) ? 'model' : ''; };
+  const pool = [...((S.lpoBk && S.lpoBk.list) || []), ...S.active.values(), ...S.day.values()];
+  pool.forEach(b => {
+    if (!b || m.has(b.id) || b.status === 'cancelled' || b.deleted) return;
+    const how = fits(b, r); if (!how) return;
+    const bs = bkSpan(b), ov = spanOverlap(bs, ls); if (!(ov >= minMs)) return;
+    /* is another LPO a better home for this agreement? (linked there, or overlaps it more) */
+    const better = lpos.some(x => x.id !== r.id && ((x.bookingIds || []).includes(b.id) || (fits(b, x) && spanOverlap(bs, lpoSpan(x)) > ov)));
+    if (better) return;
+    m.set(b.id, how === 'plate' ? { ...b, _auto: true } : { ...b, _auto: true, _plateDiff: !b.carTba && b.plate && !/^tbc$/i.test(b.plate) ? b.plate : '', _tbc: !!b.carTba || !b.plate });
+  });
   return [...m.values()].sort((a, c) => String(a.deliveryAt || '').localeCompare(String(c.deliveryAt || '')));
 }
 const raNo = b => b.oldRef || b.ref || '';
@@ -6172,7 +6183,7 @@ function viewLpos() {
   /* one line per LPO, so 15-20 fit on the screen; details show when you point at a cell */
   const dm = d => d ? dmyDash(d).slice(0, 6) + String(d).slice(2, 4) : '';
   const tr = r => { const sub = subRow(r), st = lpoStatus(r), bs = lpoAgr(r), refs = r.bookingRefs || [];
-    const ra = st.k === 'cx' ? '<span class="ls">—</span>' : bs.length ? bs.map(b => `<a class="ra-l${b.status === 'onrent' ? ' on' : ''}" data-act="gobk" data-id="${esc(b.id)}" title="${esc((b.clientName || '') + ' · ' + fmtDate(String(b.deliveryAt || '').slice(0, 10)) + ' → ' + fmtDate(String(b.pickupAt || '').slice(0, 10)) + (b._plateDiff ? `\n⚠ Plate on the agreement is ${b._plateDiff}, the LPO says ${formatPlateR(r.plate)}: check which is right` : b._tbc ? '\nCar plate is still TBC on the agreement (matched by supplier, car and dates)' : ''))}">${esc(raNo(b))}${b._plateDiff ? '<span class="ra-w">⚠</span>' : b._tbc ? '<span class="ra-t">TBC</span>' : ''}</a>`).join('<span class="ra-s"> / </span>')
+    const ra = st.k === 'cx' ? '<span class="ls">—</span>' : bs.length ? bs.map(b => `<a class="ra-l${b.status === 'onrent' ? ' on' : ''}${b._auto ? ' auto' : ''}" data-act="gobk" data-id="${esc(b.id)}" title="${esc((b._auto ? 'Found by same car and dates (not linked with Book for client)\n' : 'Linked with Book for client\n') + (b.clientName || '') + ' · ' + fmtDate(String(b.deliveryAt || '').slice(0, 10)) + ' → ' + fmtDate(String(b.pickupAt || '').slice(0, 10)) + (b._plateDiff ? `\n⚠ Plate on the agreement is ${b._plateDiff}, the LPO says ${formatPlateR(r.plate)}: check which is right` : b._tbc ? '\nCar plate is still TBC on the agreement (matched by supplier, car and dates)' : ''))}">${esc(raNo(b))}${b._plateDiff ? '<span class="ra-w">⚠</span>' : b._tbc ? '<span class="ra-t">TBC</span>' : ''}</a>`).join('<span class="ra-s"> / </span>')
       : refs.length ? `<span class="ra-l">${refs.map(esc).join(' / ')}</span>` : st.k === 'ret' ? '<span class="ls">—</span>' : '<span class="ls-ag no" title="No agreement found with this plate in the LPO dates">No agr.</span>';
     const warn = sub ? `<span class="l-warn" title="${esc(sub.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())}">⚠️</span>` : '';
     const xs = lpoExtList(r), tot = xs.reduce((q, x) => q + x.days, 0), last = xs[xs.length - 1] || {};
