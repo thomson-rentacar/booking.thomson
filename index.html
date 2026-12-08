@@ -1418,6 +1418,35 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 @media(max-width:1699px){.lp-table tr.l1 td:nth-child(11),.lp-table.lrec thead th:nth-child(11){display:none}.lp-table td.l-ell{max-width:125px}.lp-table td.l-sup.l-ell{max-width:140px}.lp-table tr.l1 .l-rm .ls{display:none}.lp-table tr.l1 td{padding:3px 6px!important}.lp-table tr.l1 .la-b{width:22px}.lp-table tr.l1 .la{gap:2px}}
 .l-ra{white-space:nowrap}.ra-l{color:#14284b;font-weight:700;font-size:12px;text-decoration:none;cursor:pointer;border-bottom:1px dotted #9aa3b2}.ra-l:hover{color:#1f5aa6;border-bottom-color:#1f5aa6}.ra-l.on{color:#15803d}.ra-s{color:#9aa3b2}.ra-w{color:#b45309;margin-left:2px}.ra-t{font-size:9px;font-weight:700;color:#8a5300;background:#fff4e0;border-radius:4px;padding:0 3px;margin-left:3px}
 .lp-table tr.l1 td.l-st{min-width:78px}
+/* New / Edit LPO: tidy boxes, same-height sections, compact fields (as in the Reporting System) */
+.lpo-sec{display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.lpo-sec h3{padding-bottom:8px;margin-bottom:8px!important;border-bottom:1px solid #edf0f5}
+.lpo-sec label.f,.lpo-sec div.f{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#5b6472;margin-top:8px}
+.lpo-sec label.f .req-mark{color:#d14343}
+.lpo-sec input:not([type=checkbox]):not([type=radio]),.lpo-sec select,.lpo-sec textarea{height:40px;min-height:40px;padding:8px 11px;font-size:14px;border-radius:8px;margin-top:5px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink)}
+.lpo-sec textarea{height:auto;min-height:64px}
+.lpo-sec .lpo-seg{margin-top:5px;gap:0;border:1px solid #d6dce6;border-radius:8px;overflow:hidden;flex-wrap:nowrap}
+.lpo-sec .lpo-seg label{min-width:0;flex:1}
+.lpo-sec .lpo-seg span{display:flex;align-items:center;justify-content:center;height:38px;border:0!important;border-radius:0!important;font-size:13.5px;font-weight:600;text-transform:none;letter-spacing:0;background:#fff;color:#4a5568;margin:0!important;padding:0 8px!important;min-height:0!important}
+.lpo-sec .lpo-seg label+label span{border-left:1px solid #d6dce6!important}
+.lpo-sec .lpo-seg input:checked+span{background:#14284b;color:#fff}
+.lf-g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lf-g3{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.lf-ext{margin:0 0 9px!important;font-size:13.5px;text-transform:none;letter-spacing:0;white-space:nowrap}
+.lf-carrow{align-items:flex-end}.lf-carrow .btn{margin-bottom:0!important;height:40px!important;min-height:40px!important;padding:0 14px;font-size:13.5px;line-height:1}
+.lpo-sec #lf-supinfo,.lpo-sec #lf-carinfo{margin:6px 0 0!important;font-size:12px}
+.lpo-sec .lpo-hint{margin:8px 0 0;font-size:12px;background:#fffaf0;border:1px solid #f3e3bf;border-radius:7px;padding:6px 9px}.lpo-sec .lpo-hint:empty{display:none}
+.lpo-sec .pl-chips{margin:8px 0 0}
+@media(min-width:1400px){.sheet.fullwin .lpo-form{gap:14px!important;grid-auto-rows:auto}.sheet.fullwin .lpo-form>.lpo-sec{margin-bottom:0;height:100%;box-sizing:border-box}}
+@media(max-width:600px){.lf-g3{grid-template-columns:1fr 1fr}.lf-g3 .lf-ext{grid-column:1/-1;margin:2px 0 0!important}}
+/* LPO form rows as in the Reporting System */
+.lpo-fh-r{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.lpo-fh-b{display:inline-flex;gap:8px}.lpo-fh-b .btn{background:#fff;color:#14284b;border-color:#fff}.lpo-fh-b .btn.primary{background:#14284b;color:#fff;border-color:#9fb4dd}.lpo-fh-b .btn:disabled{opacity:.55}
+.lf-r1{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:end}
+.lf-basis .lpo-seg{max-width:260px}
+.lf-g4{display:grid;grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr) auto;gap:12px;align-items:end}
+.lf-g3d{display:grid;grid-template-columns:170px 140px minmax(0,1fr);gap:12px;align-items:end}
+.lf-sum{margin:10px 0 0;padding:8px 11px;background:#f1f6fd;border:1px solid #cfe0f6;border-radius:8px;font-size:13px;color:#14284b}.lf-sum:empty{display:none}.lf-sum .lf-tot{color:#15803d}
+@media(min-width:1400px){.sheet.fullwin .lpo-form{display:block!important}.sheet.fullwin .lpo-form>.lpo-sec{height:auto;margin-bottom:12px}}
+@media(max-width:700px){.lf-r1,.lf-g3d{grid-template-columns:1fr 1fr}.lf-r1 .lf-carrow,.lf-g3d label:last-child{grid-column:1/-1}.lf-g4{grid-template-columns:1fr 1fr}.lf-g4 .lf-ext{grid-column:1/-1;margin:2px 0 0!important}.lpo-fh-b{display:none}}
 /* LPO Records: compact rows, one line of action buttons (as in the Reporting System) */
 .lp-table:not(.lpl-table) td{padding:6px 10px;vertical-align:middle;line-height:1.3}
 .lp-table .ls{font-size:11px;line-height:1.3}
@@ -1527,7 +1556,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.20-2026';
+const APP_VERSION = '4.22-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2263,7 +2292,7 @@ function render() {
   if (v.mount) v.mount();
 }
 function navBar(r) {
-  const items = [['home', 'Dashboard', 'home'], ['bookings', 'Bookings', 'bkcal'], ['lpos', 'LPO', 'lpoc'], ['quick', 'New', 'plus'], ['agreements', 'Agreements', 'agrsign'], ['more', 'Settings', 'sliders']];
+  const items = [['home', 'Dashboard', 'home'], ['bookings', 'Bookings', 'bkcal'], ['agreements', 'Agreements', 'agrsign'], ['quick', 'New', 'plus'], ['lpos', 'LPO', 'lpoc'], ['more', 'Settings', 'sliders']];
   const cb = S.detailId && getB(S.detailId);
   const map = { calendar: 'more', expiry: 'more', booking: cb && kindOf(cb) === 'agreements' ? 'agreements' : 'bookings', edit: 'bookings', settle: 'bookings', client: 'bookings', new: 'quick', car: 'more', cars: 'more', sublease: 'more', import: 'more', categories: 'more', garage: 'more', nrm: 'more', reset: 'more', sales: 'more', users: 'more', settings: 'more', account: 'more', onrent: 'more', events: 'more', photos: 'more', service: 'more', garages: 'more', job: 'more', quotes: 'more', quote: 'more' };
   const cur = map[r] || r;
@@ -6438,11 +6467,12 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
   const seg = (name, opts, cur) => `<div class="pill-choice lpo-seg" role="radiogroup">${opts.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}" ${cur === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
   const o = openSheet(`<div class="lpo-fh"><h2>✍️ ${d.isNew ? 'New Local Purchase Order' : 'Edit LPO ' + esc(d.lpoNumber)}</h2>
       <p class="small" style="margin:2px 0 0">${d.isNew ? `Will be numbered <b id="lf-no">${esc(willBe)}</b> when saved · nothing is stored until then` : 'Same LPO number. Changes are shared with the Reporting System.'}</p>
-      <p class="small lpo-need" id="lf-need"></p></div>
+      <div class="lpo-fh-r"><p class="small lpo-need" id="lf-need"></p><span class="lpo-fh-b"><button class="btn sm" data-act="close">Cancel</button><button class="btn sm primary" id="lf-save2">💾 Save LPO</button></span></div></div>
     <div class="lpo-form-grid"><div class="lpo-form">
       <section class="lpo-sec"><h3><span>1</span> Supplier &amp; date</h3>
-        <div class="lf-carrow"><label class="f" style="flex:1">Supplier <span class="req-mark">*</span><input id="lf-sup" list="lf-sups" autocomplete="off" value="${esc(supName(d.supplierId))}" placeholder="Type to search suppliers…"><datalist id="lf-sups"></datalist></label>
+        <div class="lf-r1"><div class="lf-carrow"><label class="f" style="flex:1">Supplier <span class="req-mark">*</span><input id="lf-sup" list="lf-sups" autocomplete="off" value="${esc(supName(d.supplierId))}" placeholder="Type to search suppliers…"><datalist id="lf-sups"></datalist></label>
           <button type="button" class="btn" id="lf-addsup">+ Add supplier</button></div>
+          <label class="f">LPO date <span class="req-mark">*</span><input type="date" id="lf-date" value="${esc(d.date)}"></label></div>
         <p class="small muted" id="lf-supinfo" style="margin:-4px 0 6px"></p>
         <div id="lf-newsup" class="lf-newcar hidden"><h4>🏢 Add supplier</h4>
           <label class="f">Company name <span class="req-mark">*</span><input id="ns-name" placeholder="Ghazala Rent A Car LLC"></label>
@@ -6451,7 +6481,7 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
           <div class="grid2"><label class="f">Trade licence no.<input id="ns-tl"></label><label class="f">Trade licence expiry<input type="date" id="ns-tle"></label></div>
           <p class="err" id="ns-err"></p>
           <div class="btnrow"><button type="button" class="btn" id="ns-cancel">Cancel</button><button type="button" class="btn primary" id="ns-save">Add supplier</button></div></div>
-        <label class="f">LPO date <span class="req-mark">*</span><input type="date" id="lf-date" value="${esc(d.date)}"></label></section>
+      </section>
       <section class="lpo-sec"><h3><span>2</span> Car</h3>
         <div class="lf-carrow"><label class="f" style="flex:1">Car — pick by plate <span class="req-mark">*</span><input id="lf-plate" list="lf-plates" autocomplete="off" autocapitalize="characters" value="${esc(d.plate)}" placeholder="Type the plate, e.g. 14199-K…"><datalist id="lf-plates"></datalist></label>
           <button type="button" class="btn" id="lf-addcar">+ Add car</button></div>
@@ -6464,15 +6494,15 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
           <p class="err" id="nc-err"></p>
           <div class="btnrow"><button type="button" class="btn" id="nc-cancel">Cancel</button><button type="button" class="btn primary" id="nc-save">Add car</button></div></div></section>
       <section class="lpo-sec"><h3><span>3</span> Rate &amp; period</h3>
-        <div class="f">Rental basis${seg('lf-basis', [['daily', 'Daily'], ['monthly', 'Monthly']], d.basis || 'daily')}</div>
-        <div class="grid2"><label class="f"><span id="lf-ratel">Rate per ${isMonthlyLpo(d) ? 'month' : 'day'}</span> (AED) <span class="req-mark">*</span><input id="lf-rate" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(d.rate)}"></label>
-          <div class="f">VAT${seg('lf-vat', [['vat', '+VAT'], ['included', 'Incl. VAT']], d.taxType || 'included')}</div></div>
-        <p class="small lpo-hint" id="lf-hint"></p>
-        <div class="grid2"><label class="f"><span id="lf-daysl">No of ${isMonthlyLpo(d) ? 'months' : 'days'}</span> <span class="req-mark">*</span><input id="lf-days" type="number" inputmode="numeric" min="1" step="1" value="${esc(d.days)}"></label>
-          <label class="check" style="align-self:end;padding-bottom:12px"><input type="checkbox" id="lf-ext" ${d.extendable ? 'checked' : ''}> Extendable</label></div></section>
+        <div class="f lf-basis">Rental basis${seg('lf-basis', [['daily', 'Daily'], ['monthly', 'Monthly']], d.basis || 'daily')}</div>
+        <div class="lf-g4"><label class="f"><span id="lf-ratel">Rate per ${isMonthlyLpo(d) ? 'month' : 'day'}</span> (AED) <span class="req-mark">*</span><input id="lf-rate" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(d.rate)}"></label>
+          <div class="f">VAT${seg('lf-vat', [['vat', '+VAT'], ['included', 'Incl. VAT']], d.taxType || 'included')}</div>
+          <label class="f"><span id="lf-daysl">No of ${isMonthlyLpo(d) ? 'months' : 'days'}</span> <span class="req-mark">*</span><input id="lf-days" type="number" inputmode="numeric" min="1" step="1" value="${esc(d.days)}"></label>
+          <label class="check lf-ext"><input type="checkbox" id="lf-ext" ${d.extendable ? 'checked' : ''}> Extendable</label></div>
+        <p class="lf-sum" id="lf-sum"></p>
+        <p class="small lpo-hint" id="lf-hint"></p></section>
       <section class="lpo-sec"><h3><span>4</span> Delivery</h3>
-        <div class="grid2"><label class="f">Delivery date <span class="req-mark">*</span><input type="date" id="lf-dd" value="${esc(d.deliveryDate)}"></label><label class="f">Delivery time <span class="req-mark">*</span><input type="time" id="lf-dt" value="${esc(d.deliveryTime)}"></label></div>
-        <label class="f">Delivery location <span class="req-mark">*</span><input id="lf-dl" list="lf-places" autocomplete="off" value="${esc(d.deliveryLocation || (d.isNew ? (lpoPlaces()[0] || '') : ''))}" placeholder="e.g. Dubai Airport Terminal 3"><datalist id="lf-places">${lpoPlaces().map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+        <div class="lf-g3d"><label class="f">Delivery date <span class="req-mark">*</span><input type="date" id="lf-dd" value="${esc(d.deliveryDate)}"></label><label class="f">Delivery time <span class="req-mark">*</span><input type="time" id="lf-dt" value="${esc(d.deliveryTime)}"></label><label class="f">Delivery location <span class="req-mark">*</span><input id="lf-dl" list="lf-places" autocomplete="off" value="${esc(d.deliveryLocation || (d.isNew ? (lpoPlaces()[0] || '') : ''))}" placeholder="e.g. Dubai Airport Terminal 3"><datalist id="lf-places">${lpoPlaces().map(x => `<option value="${esc(x)}">`).join('')}</datalist></label></div>
         <div class="pl-chips" id="lf-plchips"></div>
         <label class="f">Notes (internal — not printed)<textarea id="lf-notes" rows="2">${esc(d.notes || '')}</textarea></label></section>
       <p class="err" id="lf-err"></p>
@@ -6519,11 +6549,14 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
       : x._car ? `✓ ${esc([carTypeName(x._car), x._car.model, x._car.color].filter(Boolean).join(' · '))} — ${esc(supName(x._car.supplierId) || 'no supplier')}` : x.plate ? '<span style="color:#b45309">Not in the Sub Lease Vehicles list. Tap <b>+ Add car</b> to add it.</span>' : 'Cars come from your Sub Lease Vehicles list: car type, model, colour and supplier fill in from it.';
     g('#lf-ratel').textContent = `Rate per ${isMonthlyLpo(x) ? 'month' : 'day'}`; g('#lf-daysl').textContent = `No of ${isMonthlyLpo(x) ? 'months' : 'days'}`;
     g('#lf-need').textContent = m.length ? 'Still needed: ' + m.join(', ') : '✓ Ready to save';
-    g('#lf-save').disabled = !!m.length;
+    g('#lf-save').disabled = !!m.length; g('#lf-save2').disabled = !!m.length;
+    { const r = lnum(x.rate), n = lnum(x.days), mo = isMonthlyLpo(x), vat = x.taxType === 'vat', net = r * n, tot = vat ? net * 1.05 : net;
+      g('#lf-sum').innerHTML = r && n ? `<b>${n} ${mo ? 'month' : 'day'}${n > 1 ? 's' : ''} × ${r.toLocaleString('en-US')}${vat ? ' + VAT' : ''}</b> = <b class="lf-tot">AED ${tot.toLocaleString('en-US', { maximumFractionDigits: 2 })}</b>${vat ? ' incl. VAT' : ' (VAT included)'}${x.deliveryDate ? ` · ends <b>${esc(dmyS(lpoEnd(x)))}${x.deliveryTime ? ', ' + esc(time12(x.deliveryTime)) : ''}</b>` : ''}` : ''; }
     g('#lf-hint').innerHTML = hint(x);
     g('#lf-hint').querySelectorAll('.lpo-ph-p').forEach(b => b.onclick = () => { g('#lf-rate').value = b.dataset.rate; const v = o.querySelector(`input[name=lf-vat][value="${b.dataset.tax}"]`); if (v) v.checked = true; sync(); });
     g('#lf-doc').innerHTML = lpoDocHtml({ ...x, lpoNumber: d.isNew ? willBe : d.lpoNumber, supplierName: x.supplierName, vehicleTypeName: x.vehicleTypeName }, kit, true); lpoFitPaper(o);
   };
+  g('#lf-save2').onclick = () => g('#lf-save').click();
   g('#lf-plate').addEventListener('change', () => { const c = carByPlate(g('#lf-plate').value); if (c) { g('#lf-plate').value = formatPlateR(c.plate); if (!g('#lf-sup').value.trim()) { g('#lf-sup').value = supName(c.supplierId); lastSupId = c.supplierId; fillPlates(); } } sync(); });
   fillPlates();
   placeChips(g('#lf-plchips'), g('#lf-dl'), () => sync());
