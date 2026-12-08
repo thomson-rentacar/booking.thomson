@@ -1225,6 +1225,26 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 .av-row.av-up strong{color:#6d7480}
 .av-info{display:block;font-size:12px;color:#5b6472;margin-top:3px}
 .av-info.idle{color:#9a5b00}
+.rb-swap{display:flex;align-items:center;gap:10px;background:#f4f7fb;border:1px solid #dfe6f0;border-radius:14px;padding:10px 12px;margin-top:4px}
+.rb-swap>div{flex:1;display:flex;flex-direction:column;min-width:0}
+.rb-swap small{font-size:11px;color:#6b7686;text-transform:uppercase;letter-spacing:.04em}
+.rb-swap strong{font-size:16px;color:#14284b}
+.rb-swap span{font-size:12.5px;color:#4a5568;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb-swap .rb-arrow{flex:0 0 auto;font-size:20px;color:#b08428;font-weight:700}
+.lpo-warn{margin:6px 0 2px;padding:7px 10px;border-radius:10px;background:#fff4e0;color:#8a5a00;font-size:12.5px;border:1px solid #f0d49a}
+.lpo-done{text-align:center;padding:4px 4px 0}
+.lpo-done .ld-ic{font-size:40px;line-height:1}
+.lpo-done h2{margin:6px 0 4px}
+.lpo-done p{margin:6px 0}
+.lpo-done .ld-dates{font-size:15px}
+.lpo-done .ld-msg{background:#f4f7fb;border:1px solid #dfe6f0;border-radius:12px;padding:10px 12px;text-align:left}
+.lpo-gap{margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:#eef5ff;border:1px solid #c9dcf5;font-size:13px;color:#1d3557}
+.lpo-gap .t-actions{margin-top:8px}
+.lpo-ext{margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:#eaf3ff;border:1px solid #b9d3f3;border-left:4px solid #2f6fbf;font-size:13px;color:#1d3557;line-height:1.5}
+.lpo-ext .le-h{font-weight:700;color:#1f5aa6;margin-bottom:2px}
+.lpo-ext .le-u{font-size:11.5px;color:#5a6b82;margin-top:3px}
+.xt-box{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#fff8ec;border:1px solid #f0d49a}
+.xt-box .xt-h{font-size:13.5px;color:#6b4a00;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -1255,7 +1275,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.86-2026';
+const APP_VERSION = '3.91-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -1428,6 +1448,7 @@ try { S.notified = new Set(JSON.parse(localStorage.getItem('tb-notified') || '[]
 const role = () => S.me && S.me.role;
 const isAdmin = () => role() === 'admin';
 const isStaff = () => ['admin', 'sales', 'driver'].includes(role()); // all roles work the same day to day; admin-only: own cars, deletes, settings
+const isWorker = () => isStaff();
 const getB = id => S.active.get(id) || S.day.get(id) || S.cache.get(id);
 const drivers = () => S.users.filter(u => u.role === 'driver' && u.active !== false);
 
@@ -1783,6 +1804,7 @@ function startListeners() {
   L.push(db.collection('carSvc').onSnapshot(s => { S.svc = new Map(s.docs.map(d => [d.id, d.data()])); refresh(); setTimeout(svcPopup, 2500); }, e => { S.svcErr = true; console.warn(e); }));
   L.push(db.collection('bookings').where('status', 'in', ACTIVE).onSnapshot(s => { S.active = new Map(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); S.loadedActive = true; refresh(); tick(true); }, onErr));
   subscribeDay();
+  L.push(db.collection('lpos').where('status', '==', 'open').onSnapshot(s => { S.lpos = s.docs.map(d => ({ id: d.id, ...d.data() })); refresh(); }, e => { S.lpos = []; console.warn('lpos', e); }));
   clearInterval(S.idleT); S.idleT = setInterval(subIdleSweep, 30 * 60e3); setTimeout(subIdleSweep, 4000);
 }
 /* older versions kept the planned date after an early or late return; fix those records once */
@@ -1965,11 +1987,12 @@ function render() {
   const views = {
     home: viewHome, bookings: viewBookings, new: () => viewForm(null), edit: () => viewForm(id), booking: () => viewDetail(id),
     settle: () => viewSettle(id), onrent: viewOnRent, more: viewMore, cars: viewCars, sales: viewSales, users: viewUsers,
-    settings: viewSettings, account: viewAccount, calendar: viewCalendar, sublease: viewSublease,
+    settings: viewSettings, account: viewAccount, calendar: viewCalendar, sublease: viewSublease, lpos: viewLpos,
     client: () => viewClient(id), agreements: viewAgreements, expiry: viewExpiry, car: () => viewCarHistory(id), quotes: viewQuotes, quote: () => viewQuote(id), events: viewEvents, photos: viewPhotoCars, service: viewService, garages: viewGarages, job: () => viewJob(id), import: viewImport, categories: viewCategories, garage: viewGarage, nrm: viewNrm, reset: viewReset
   };
   if (r !== 'cars') S.carSel = null;
   if (r !== 'new') S.prefillQ = null;
+  if (r !== 'lpos') S.lposAll = null;
   if (!['booking', 'edit', 'settle'].includes(r) && S.detailId) { S.detailUnsub.forEach(f => f()); S.detailUnsub = []; S.detailId = null; }
   const v = (views[r] || viewHome)();
   S.route = r; S.formOpen = !!v.form;
@@ -1981,7 +2004,7 @@ function render() {
 function navBar(r) {
   const items = [['home', 'Dashboard', 'home'], ['bookings', 'Bookings', 'list'], ['quick', 'New', 'plus'], ['agreements', 'Agreements', 'agr'], ['more', 'Settings', 'gear']];
   const cb = S.detailId && getB(S.detailId);
-  const map = { calendar: 'more', expiry: 'more', booking: cb && kindOf(cb) === 'agreements' ? 'agreements' : 'bookings', edit: 'bookings', settle: 'bookings', client: 'bookings', new: 'quick', car: 'more', cars: 'more', sublease: 'more', import: 'more', categories: 'more', garage: 'more', nrm: 'more', reset: 'more', sales: 'more', users: 'more', settings: 'more', account: 'more', onrent: 'more', events: 'more', photos: 'more', service: 'more', garages: 'more', job: 'more', quotes: 'more', quote: 'more' };
+  const map = { calendar: 'more', expiry: 'more', booking: cb && kindOf(cb) === 'agreements' ? 'agreements' : 'bookings', edit: 'bookings', settle: 'bookings', client: 'bookings', new: 'quick', car: 'more', cars: 'more', sublease: 'more', lpos: 'more', import: 'more', categories: 'more', garage: 'more', nrm: 'more', reset: 'more', sales: 'more', users: 'more', settings: 'more', account: 'more', onrent: 'more', events: 'more', photos: 'more', service: 'more', garages: 'more', job: 'more', quotes: 'more', quote: 'more' };
   const cur = map[r] || r;
   return `<nav class="nav" aria-label="Main">${items.map(([k, label, ic]) => k === 'quick'
     ? `<a href="#" role="button" data-act="quick" class="add ${cur === k ? 'on' : ''}" aria-label="New: quick actions"><span class="plus">${ico(ic)}</span>${label}</a>`
@@ -2076,6 +2099,7 @@ ACT.tmenu = ({ id, type }) => {
       ${type === 'pickup' ? it('earlyret', '↩', 'Early return', 'Client returns before the planned date') : ''}
       ${isStaff() ? it('assign', '👤', drv ? 'Change driver' : 'Assign driver', drv ? 'Now: ' + esc(drv) : 'No driver yet') : ''}
       ${type === 'pickup' && b.status === 'onrent' ? it('replace', '🔁', 'Replace car', 'Swap the car during the rental') : ''}
+      ${type === 'delivery' && b.status === 'booked' ? it('rebook', '🔁', 'Replacement booking', 'Book another car; this one becomes available') : ''}
       ${it('ics', '📅', 'Add to phone calendar', 'Reminder in your calendar app')}
       ${it('bkmsg', '💬', 'Booking message', 'Share with the team on WhatsApp')}
     </div><div class="btnrow"><button class="btn" data-act="close">Close</button></div>`);
@@ -2176,6 +2200,8 @@ function attentionItems() {
   const tba = act.filter(b => b.carTba && b.status === 'booked'); if (tba.length) out.push({ k: 'warn', n: tba.length, t: `car${tba.length === 1 ? '' : 's'} to assign`, list: tba.map(b => ({ href: '#/booking/' + b.id, a: `${b.ref}, ${b.clientName}`, b: `${b.carName}, ${fmtDT(b.deliveryAt)}` })) });
   const mi = act.filter(b => b.status === 'booked' && b.deliveryDate <= addDays(t, 1) && !b.carTba && missingInfo(b).length); if (mi.length) out.push({ k: 'warn', n: mi.length, t: `missing details`, list: mi.map(b => ({ href: '#/booking/' + b.id, a: `${b.ref}, ${b.clientName}`, b: missingInfo(b).join(', ') })) });
   const dr = isAdmin() ? (S.dispReq || []) : []; if (dr.length) out.push({ k: 'late', n: dr.length, t: `dispute request${dr.length === 1 ? '' : 's'}`, list: dr.map(b => ({ href: '#/booking/' + b.id, a: `${b.oldRef ? 'Agreement ' + b.oldRef : b.ref}, ${b.clientName}`, b: `${dispReasonTxt(b.dispute)}, by ${b.dispute.reqBy}` })) });
+  const lw = isWorker() ? (S.lpos || []).filter(l => !(l.bookingIds || []).length && !lpoEnded(l)) : []; if (lw.length) out.push({ k: 'info', n: lw.length, t: `LPO${lw.length === 1 ? '' : 's'} without a booking`, href: '#/lpos', list: lw.map(l => ({ href: '#/lpos', a: `${l.no}: ${lpoCarName(l)} ${l.plate || ''}`, b: `${dmyS(l.from)} → ${dmyS(l.to)} · tap Create booking` })) });
+  const lg = isStaff() ? (S.lpos || []).filter(l => lpoGapB(l)) : []; if (lg.length) out.push({ k: 'info', n: lg.length, t: `LPO${lg.length === 1 ? '' : 's'} extended past the booking`, href: '#/lpos', list: lg.map(l => { const b = lpoGapB(l); return { href: '#/lpos', a: `${l.no}: ${l.plate} until ${dmyS(l.to)}`, b: `${b.clientName} returns ${dmyS(b.pickupAt)} · extend or add a new booking` }; }) });
   const sd = svcDue(); if (sd.length) out.push({ k: 'warn', n: sd.length, t: `service due`, href: '#/service', list: sd.map(({ c, st }) => ({ href: '#/car/' + c.id, a: `${c.plate}, ${carTitle(c)}`, b: svcText(st) })) });
   const gl = [...S.garage.values()].filter(g => !isNrm(g) && g.expectedOut && g.expectedOut < t); if (gl.length) out.push({ k: 'warn', n: gl.length, t: `late from garage`, href: '#/garage', list: gl.map(g => ({ href: '#/job/' + g.id, a: `${g.plate}, ${g.garage}`, b: `expected ${fmtDate(g.expectedOut)}` })) });
   const ex = expWhoOk() ? expiryItems() : []; if (ex.length) out.push({ k: 'info', n: ex.length, t: `registration / insurance`, href: '#/expiry', list: [] });
@@ -2387,7 +2413,7 @@ ACT.day = d => {
 function pickupRead() {
   const v = id => parseFloat(($('#' + id) || {}).value) || 0;
   const method = ($('#h-paym') || {}).value || 'cash';
-  return { extraDays: parseInt(($('#h-xdays') || {}).value, 10) || 0, extras: $('#h-ch') ? readCharges(document, 'h', 'pickup') : [], method, ccPct: method === 'card' ? +((($('input[name=h-cc]:checked') || {}).value) || 0) : 0 };
+  return { extraDays: parseFloat(($('#h-xdays') || {}).value) || 0, extras: $('#h-ch') ? readCharges(document, 'h', 'pickup') : [], method, ccPct: method === 'card' ? +((($('input[name=h-cc]:checked') || {}).value) || 0) : 0 };
 }
 function pickupCalc(b, f, pc) {
   const vm = f.vatMode || 'plus', v = vatRate(), rows = [];
@@ -2460,7 +2486,9 @@ ACT.done = ({ id, type }) => {
     <label class="f">Fuel${+((S.cars.find(x => x.id === b.carId) || {}).fuelPoints) === 4 ? ' (4-point gauge)' : ''}<select id="h-fuel">${fuelOpts(b.carId)}</select></label></div>
     <label class="f">Damage and notes<textarea id="h-notes" placeholder="${del ? 'Scratch on rear bumper' : 'No new damage'}"></textarea></label>
     ${del ? '' : `<h3 class="sub-h">Charges at return</h3>
-    <label class="f">Extra days (if late)<input id="h-xdays" class="hc" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+    <div id="h-xt" class="xt-box hidden"><div class="xt-h">⏱ Returned <strong id="h-xth"></strong> after the planned time. Charge the client for the extra time?</div>
+      <div class="pill-choice" role="radiogroup" aria-label="Extra time charge">${[['none', 'No charge'], ['half', 'Half day'], ['full', 'Full day']].map(([k, l], i) => `<label><input type="radio" name="h-xt" value="${k}" ${i === 0 ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
+    <label class="f">Extra days (if late)<input id="h-xdays" class="hc" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0"></label>
     <div style="margin-top:10px">${chargeEditor('h', [], ['salik', 'fuel', 'cleaning', 'fine', 'pickup'])}</div>`}
     <div id="h-due" class="calc small" style="margin-top:12px">Loading price…</div>
     <div class="grid2"><label class="f">Payment collected (AED)<input id="h-pay" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
@@ -2504,7 +2532,13 @@ ACT.done = ({ id, type }) => {
   })();
   const whenHint = () => { const at = `${$('#h-date').value}T${$('#h-time').value}`; const w = $('#h-when'); if (!w) return;
     w.innerHTML = !del && at < b.pickupAt ? `<strong style="color:var(--deliv)">Early return:</strong> planned ${esc(fmtDT(b.pickupAt))}. Days will change to the days actually used.` : !del && at.slice(0, 10) > b.pickupDate ? `Returned after the planned ${esc(fmtDT(b.pickupAt))}.` : del && at.slice(0, 10) !== b.deliveryDate ? `Planned delivery was ${esc(fmtDT(b.deliveryAt))}. The task moves to the actual day.` : ''; };
+  const lateH = () => { if (del) return 0; const at = `${$('#h-date').value}T${$('#h-time').value}`; return Math.max(0, (parseDT(at) - parseDT(b.pickupAt)) / 3600e3); };
+  const xtSync = (setDays) => { const box = o.querySelector('#h-xt'); if (!box) return; const h = lateH(); box.classList.toggle('hidden', h < 0.25);
+    o.querySelector('#h-xth').textContent = h >= 24 ? `${Math.floor(h / 24)} day(s) ${Math.round(h % 24)} h` : `${h < 1 ? Math.round(h * 60) + ' min' : Math.round(h * 10) / 10 + ' h'}`;
+    if (setDays) { const c = (o.querySelector('input[name=h-xt]:checked') || {}).value || 'none', v = Math.floor(h / 24) + (c === 'half' ? 0.5 : c === 'full' ? 1 : 0); const x = o.querySelector('#h-xdays'); x.value = v || ''; x.dispatchEvent(new Event('input')); } };
+  o.querySelectorAll('input[name=h-xt]').forEach(r => r.addEventListener('change', () => xtSync(true)));
   o.querySelector('#h-date').addEventListener('input', whenHint); o.querySelector('#h-time').addEventListener('input', whenHint); whenHint();
+  ['#h-date', '#h-time'].forEach(sel => o.querySelector(sel).addEventListener('input', () => xtSync(false))); xtSync(false);
   o.querySelector('#h-save').onclick = async ev => {
     ev.target.disabled = true;
     const payAmt = parseFloat($('#h-pay').value) || 0, payM = $('#h-paym').value;
@@ -2533,6 +2567,7 @@ ACT.done = ({ id, type }) => {
       moveLog.push(`Returned late: planned ${fmtDT(b.pickupAt)}, returned ${fmtDT(at)}`);
     }
     if (agr && agr !== (b.oldRef || '')) upd.oldRef = agr;
+    if (!del) { const h = lateH(); if (h >= 0.25) { const c = (o.querySelector('input[name=h-xt]:checked') || {}).value || 'none'; upd.extraTime = { hours: Math.round(h * 10) / 10, client: c, days: parseFloat($('#h-xdays').value) || 0 }; moveLog.push(`Extra time ${upd.extraTime.hours} h: client charged ${c === 'none' ? 'nothing' : c === 'half' ? 'half a day' : 'a full day'}`); } }
     let custEmpty = false;
     if (del && b.collectDocs) { const dc = !!($('#h-docs') || {}).checked; upd.docsCollected = dc; if (dc) { upd.docsCollectedBy = `${S.me.name}, ${fmtDT(at)}`; const ci = readCust('hc'); custEmpty = !Object.values(ci).some(Boolean); if (!custEmpty) { upd.clientInfo = { ...ci, by: S.me.name, at: nowLocal() }; saveCustToClient(b, ci); } } }
     if (!del && ($('#h-disp') || {}).checked) {
@@ -2705,6 +2740,7 @@ ACT.extend = async ({ id }) => {
         log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Extended by ${r.add} day${r.add === 1 ? '' : 's'}: return moved from ${fmtDT(cur)} to ${fmtDT(r.at)}${r.cf.length ? ` (clashes with ${r.cf.map(c => c.ref).join(', ')})` : ''}` }) });
       closeSheet(); toast(`${b.plate} extended to ${fmtDT(r.at)}.`);
       const h = S.listHash || ''; go(/^#\/(car|calendar)/.test(h) ? h : '#/home'); window.scrollTo(0, 0);
+      setTimeout(() => bookingExtendedLpo(b, r.at), 600);
     } catch (e) { ev.target.disabled = false; $('#x-err').textContent = friendlyError(e); }
   };
 };
@@ -3124,8 +3160,8 @@ function viewDetail(id) {
   }
   const ho = (h, label) => h ? `<dt>${label}</dt><dd>KM ${esc(h.km || '-')}, fuel ${esc(h.fuel || '-')}${h.notes ? `<br>${esc(h.notes)}` : ''}<br><span class="muted small">by ${esc(h.by || '')}</span></dd>` : '';
   const acts = [];
-  if (b.status === 'booked') acts.push(`<button class="btn good" data-act="done" data-id="${id}" data-type="delivery">Mark delivered</button>`, `<button class="btn" data-act="resched" data-id="${id}" data-type="delivery">Reschedule delivery</button>`);
-  if (b.status === 'onrent') acts.push(`<button class="btn" data-act="replace" data-id="${id}">Replace car</button>`);
+  if (b.status === 'booked') acts.push(`<button class="btn good" data-act="done" data-id="${id}" data-type="delivery">Mark delivered</button>`, `<button class="btn" data-act="rebook" data-id="${id}">🔁 Replacement booking</button>`, `<button class="btn" data-act="resched" data-id="${id}" data-type="delivery">Reschedule delivery</button>`);
+  if (b.status === 'onrent') acts.push(`<button class="btn" data-act="replace" data-id="${id}">🔁 Replace car</button>`);
   if (staff && b.status === 'onrent' && !(b.legs || []).length) acts.push(`<button class="btn" data-act="undodeliver" data-id="${id}">Not delivered yet</button>`);
   if (b.status === 'onrent') acts.push(`<button class="btn good" data-act="done" data-id="${id}" data-type="pickup">Mark picked up</button>`, `<button class="btn" data-act="resched" data-id="${id}" data-type="pickup">Reschedule pickup</button>`);
   if (staff && ['booked', 'onrent'].includes(b.status)) acts.push(`<button class="btn primary" data-act="extend" data-id="${id}">Extend rental</button>`);
@@ -3201,6 +3237,7 @@ function viewDetail(id) {
         ${b.collectDocs ? kv('Documents', b.docsCollected ? `<span class="chip done">✓ Collected</span> <span class="muted small">${esc(b.docsCollectedBy || '')}</span>` : '<span class="chip docs">📄 To collect at delivery</span>') : ''}
         ${(() => { const ci = b.clientInfo; if (ci && Object.values({ a: ci.idNo, b: ci.nationality, c: ci.email, d: ci.licence, e: ci.licenceExp }).some(Boolean)) return kv('Customer', `${ci.idNo ? `${esc(ci.idType || 'ID')}: ${esc(ci.idNo)}<br>` : ''}${ci.nationality ? `Nationality: ${esc(ci.nationality)}<br>` : ''}${ci.licence ? `Licence: ${esc(ci.licence)}${ci.licenceExp ? `, expires ${esc(fmtDate(ci.licenceExp))}` : ''}<br>` : ''}${ci.email ? esc(ci.email) + '<br>' : ''}${isStaff() ? `<button class="btn sm" data-act="cust-edit" data-id="${b.id}" style="margin-top:4px">Edit</button>` : ''}`);
           return b.collectDocs && b.docsCollected && isStaff() ? kv('Customer', `<span class="muted small">Details not filled in (optional)</span> <button class="btn sm" data-act="cust-edit" data-id="${b.id}">Add customer details</button>`) : ''; })()}
+        ${b.lpoId ? (() => { const l = lpoById(b.lpoId); return kv('LPO', `<a href="#/lpos" data-act="lpo-open" data-q="${esc(b.lpoNo || '')}">${esc(b.lpoNo || 'LPO')}</a>${l ? ` · ${esc(l.supplier || '')}, until ${esc(dmyS(lpoEnd(l)))}${l.extTo ? ' (extended)' : ''}${b.pickupAt > lpoEnd(l) ? ` <span class="chip late">Booking ends after the LPO: extend it</span>` : ''}` : ''}`); })() : ''}
         ${kv('Notes', b.notes ? esc(b.notes) : '')}
       </dl></section>
       <section class="dv-sec"><h3>Vehicle</h3><dl class="dv-kv">
@@ -3554,9 +3591,11 @@ function viewForm(id) {
         if (!id) {
           const ref = await nextRef();
           const docRef = db.collection('bookings').doc();
-          batch.set(docRef, { ...data, ref, status: 'booked', pickupDriverId: '', pickupDriverName: '', createdAt: FV.serverTimestamp(), createdBy: S.me.name, log: [{ at: nowLocal(), by: S.me.name, text: 'Booking created' }] });
+          const lk = pq && pq.lpoId && car.id === pq.carId ? pq : null;
+          batch.set(docRef, { ...data, ref, status: 'booked', pickupDriverId: '', pickupDriverName: '', createdAt: FV.serverTimestamp(), createdBy: S.me.name, ...(lk ? { lpoId: lk.lpoId, lpoNo: lk.lpoNo } : {}), log: [{ at: nowLocal(), by: S.me.name, text: lk ? `Booking created as per ${lk.lpoNo}` : 'Booking created' }] });
+          if (lk) batch.update(db.doc('lpos/' + lk.lpoId), { bookingIds: FV.arrayUnion(docRef.id), bookingRefs: FV.arrayUnion(ref), clientName: data.clientName, log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Client booking ${ref} created (${data.clientName})` }) });
           batch.set(db.doc('finance/' + docRef.id), { ...fin, ref });
-          await batch.commit(); saveClient(x, ref, true); S.formOpen = false; toast(`Booking ${ref} created for ${fmtDT(data.deliveryAt)}.`); goHomeOn(x.date);
+          await batch.commit(); saveClient(x, ref, true); S.formOpen = false; toast(`Booking ${ref} created for ${fmtDT(data.deliveryAt)}.${lk ? ` Linked to ${lk.lpoNo}.` : ''}`); if (lk && pu > lk.lpoTo) setTimeout(() => toast(`⚠️ The booking returns after ${lk.lpoNo} ends (${dmyS(lk.lpoTo)}). Extend the LPO with the supplier.`), 2500); goHomeOn(x.date);
           setTimeout(() => openBookedMsg({ ...data, ref, id: docRef.id }, fin, true), 120);
         } else {
           batch.update(db.doc('bookings/' + id), { ...data, log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: 'Booking edited' }) });
@@ -4135,6 +4174,7 @@ function viewMore() {
     ${sec('Fleet', [
       a && item('#/cars', 'car', 'Own cars and plates', 'Add, edit, sell or deactivate company cars', badge(own + ' in fleet')),
       item('#/sublease', 'ext', 'External cars (sub-lease)', 'Cars rented from other companies', badge(ext + ' active')),
+      item('#/lpos', 'doc', 'LPOs (sub-lease hire)', 'Hire a car from a supplier, then book it for the client', badge(((S.lpos || []).length) + ' open')),
       a && item('#/categories', 'tag', 'Car types', 'Luxury, Economy, Small… and their order', badge(catList().length)),
       item('#/photos', 'cam', 'Car photos and brochures', 'Photos and PDF brochures for WhatsApp', badge('Share PDF', 'gold')),
       item('#/expiry', 'shield', 'Registration and insurance', 'Expiry dates, reminders and renewals', due ? badge(due + ' due', 'warn') : badge('Up to date', 'ok')),
@@ -4455,7 +4495,7 @@ function viewSublease() {
     ${c.active === false && !c.retired ? `<div class="lr-sub muted">${c.autoInactive ? 'Moved here automatically: ' + esc((c.inactiveBy || '').replace(/^System: /, '') || 'not used for 24 hours') : 'Made inactive'}${c.inactiveAt ? ' · ' + esc(fmtDT(c.inactiveAt)) : ''}</div>` : subUseLine(c)}
     <div class="t-actions">${c.active === false ? `<button class="btn sm good" data-act="sub-on" data-id="${c.id}">▶ Make active again</button>` : `<button class="btn sm" data-act="sub-off" data-id="${c.id}">⏸ Make inactive</button>`}<button class="btn sm" data-act="sub-menu" data-id="${c.id}">More…</button></div></div>`; };
   const n = k => subs.filter(c => subSt(c) === k).length;
-  const html = `<div class="toolbar"><button class="btn primary" data-act="sub-edit">Add external car</button><a class="btn" href="#/photos">Car photos and brochures</a></div>
+  const html = `<div class="toolbar"><button class="btn primary" data-act="sub-edit">Add external car</button><a class="btn" href="#/lpos">📄 LPOs${(S.lpos || []).length ? ' (' + S.lpos.length + ' open)' : ''}</a><a class="btn" href="#/photos">Car photos and brochures</a></div>
     <div class="seg left" role="group" aria-label="Show">${[['active', `Active ${n('active')}`], ['inactive', `Inactive ${n('inactive')}`], ['retired', `Retired ${n('retired')}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="subtab" data-t="${k}">${l}</button>`).join('')}</div>
     <p class="small muted" style="margin:6px 2px 0">${tab === 'active' ? 'Tap a car name for options. A car with no booking for 24 hours (after its last agreement is closed, its booking is cancelled, or it was added and never used) moves to Inactive by itself. Grey cards are booked but not delivered yet.' : tab === 'inactive' ? 'Inactive cars are hidden from bookings. Tap <strong>Make active again</strong> when you hire the car again.' : 'Cars you won\'t use again. Their history is kept.'}</p>
     <label class="f">Search by plate, car or supplier<input id="sub-q" type="search" value="${esc(q)}" placeholder="9185"></label>
@@ -4504,21 +4544,23 @@ async function subIdleSweep() {
     if (!S.me || !['admin', 'sales', 'driver'].includes(role()) || !S.loadedCars || !S.loadedActive || S.idleBusy) return;
     S.idleBusy = true;
     const H = IDLE_HOURS * 3600e3, now = Date.now(), moved = [];
-    const inUse = id => [...S.active.values()].some(b => b.carId === id || (b.carIds || []).includes(id));
+    const inUse = id => [...S.active.values()].some(b => b.carId === id);
     for (const c of S.cars.filter(c => isSub(c) && c.active !== false && !c.retired)) {
       if (inUse(c.id)) continue;
+      const lp = (S.lpos || []).filter(l => l.carId === c.id || (l.plate && plateKey(l.plate) === plateKey(c.plate)));
+      if (lp.some(l => !lpoEnded(l))) continue;          // on a valid LPO
       const since0 = msOf(c.activeSince);
       if (since0 && now - since0 < H) continue;
       const m = new Map();
       (await db.collection('bookings').where('carIds', 'array-contains', c.id).get()).docs.forEach(d => m.set(d.id, d.data()));
       (await db.collection('bookings').where('carId', '==', c.id).get()).docs.forEach(d => m.set(d.id, d.data()));
       const all = [...m.values()];
-      if (all.some(b => ACTIVE.includes(b.status))) continue;          // still has a booking or open agreement
+      if (all.some(b => ACTIVE.includes(b.status) && b.carId === c.id)) continue;          // still has a booking or open agreement
       const endOf = b => b.status === 'cancelled'
         ? Math.max(msOf(b.cancelledAt), msOf(b.updatedAt), ...(b.log || []).filter(l => /^Cancelled/.test(l.text || '')).map(l => msOf(l.at)))
         : msOf(b.closedRecAt || b.closedAt || b.pickedUpAt || b.pickupAt);
       const last = Math.max(0, ...all.map(endOf));
-      const since = Math.max(since0, last);
+      const since = Math.max(since0, last, ...lp.map(l => msOf(lpoEnd(l))));
       // a car saved before this check existed, never used in any booking: no date to count from, so it is idle now
       if (since && now - since < H) { const iso = localStr(new Date(since)); if (c.idleSince !== iso) await db.doc('cars/' + c.id).update({ idleSince: iso }); continue; }
       const why = all.length && all.every(b => b.status === 'cancelled') ? 'System: booking cancelled, no other booking for 24 hours' : !all.length ? 'System: added but not used in any booking for 24 hours' : 'System: not used for 24 hours';
@@ -4681,6 +4723,7 @@ ACT['user-edit'] = ({ id }) => {
   const o = openSheet(`<h2>Edit ${esc(u.name)}</h2><p class="small muted" style="margin:4px 0 0">Username: ${esc(u.username)} (can't be changed)</p>
     <label class="f">Full name<input id="ue-name" value="${esc(u.name)}"></label>
     ${u.id !== S.me.id ? `<label class="f">Role<select id="ue-role">${[['admin', 'Admin'], ['sales', 'Sales'], ['driver', 'Driver'], ['reader', 'Reader (Reporting link)']].map(([k, l]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
+    <label class="check" id="ue-lpow"><input type="checkbox" id="ue-lpo" ${u.lpoEdit ? 'checked' : ''}> Can create and edit LPOs (for the Reporting System login)</label>
     <label class="f">WhatsApp numbers for the available cars message<textarea id="ue-nums" rows="3" placeholder="+971505226338&#10;+971562909072">${esc(splitNums(u.waNumbers).join('\n'))}</textarea></label>
     <p class="small muted" style="margin:4px 0 0">One per line. For drivers you can put the company numbers here. Leave empty to use the company numbers from Settings.</p>
     <p class="err" id="ue-err"></p><div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="ue-save">Save</button></div>`);
@@ -4688,6 +4731,7 @@ ACT['user-edit'] = ({ id }) => {
     const name = $('#ue-name').value.trim(); if (!name) { $('#ue-err').textContent = 'Enter the name.'; return; }
     const d = { name, waNumbers: splitNums($('#ue-nums').value).join(', ') };
     if ($('#ue-role')) d.role = $('#ue-role').value;
+    d.lpoEdit = $('#ue-lpo').checked;
     try {
       await db.doc('users/' + id).update(d);
       const sp = S.sales.filter(s => s.uid === id); if (sp.length && name !== u.name) { const b = db.batch(); sp.forEach(s => b.update(db.doc('salespeople/' + s.id), { name })); await b.commit(); }
@@ -5327,6 +5371,332 @@ ACT['cat-del'] = async ({ i }) => {
 
 
 /* ========================================================= car replacement and garage */
+/* ===== LPO (local purchase order) for sub-lease hires, shared with the Thomson Reporting System (collection: lpos) ===== */
+const lpoDays = l => Math.max(1, Math.ceil((parseDT(l.to) - parseDT(l.from)) / 864e5));
+const lpoRate = l => `AED ${money(l.rate)} per ${l.rateType === 'month' ? 'month' : 'day'} ${l.vatMode === 'incl' ? 'incl. VAT' : '+ VAT'}`;
+const lpoCarName = l => [l.make, l.model, l.year].filter(Boolean).join(' ');
+/* an extension never changes the original LPO dates: it is kept as extensions[] and extTo */
+const lpoEnd = l => l.extTo && l.extTo > l.to ? l.extTo : l.to;
+const lpoEnded = l => lpoEnd(l) && parseDT(lpoEnd(l)).getTime() < Date.now();
+function lpoExtBox(l, compact) {
+  const ex = (l.extensions || []).filter(x => x && x.to); if (!ex.length) return '';
+  const last = ex[ex.length - 1];
+  return `<div class="lpo-ext${compact ? ' sm' : ''}"><div class="le-h">🔁 LPO extended${ex.length > 1 ? ` (${ex.length} times)` : ''}</div>${ex.map(x => `<div>From <strong>${esc(dmyS(x.from))}, ${esc(time12(tOf(x.from)))}</strong> to <strong>${esc(dmyS(x.to))}, ${esc(time12(tOf(x.to)))}</strong></div>`).join('')}
+    <div class="le-u">Last update: ${esc(dmyS(last.at))}, ${esc(time12(tOf(last.at)))} by ${esc(last.by || '')}${last.app === 'reporting' ? ' (Reporting System)' : ''}</div></div>`;
+}
+async function lpoAddExt(l, to, note) {
+  const x = { from: lpoEnd(l), to, at: nowLocal(), by: S.me.name, app: 'booking', note: note || '' };
+  await db.doc('lpos/' + l.id).update({ extTo: to, extensions: FV.arrayUnion(x), extUpdatedAt: x.at, extUpdatedBy: x.by, updatedAt: FV.serverTimestamp(), updatedBy: S.me.name, updatedFrom: 'booking',
+    log: FV.arrayUnion({ at: x.at, by: x.by, text: `Extended from ${dmyS(x.from)} to ${dmyS(to)}${note ? ' (' + note + ')' : ''}. Original LPO dates unchanged.` }) });
+  const nl = { ...l, extTo: to, extensions: [...(l.extensions || []), x] };
+  S.lpos = (S.lpos || []).map(y => y.id === l.id ? nl : y); S.lposAll = null;
+  return nl;
+}
+ACT['lpo-extend'] = ({ id }) => {
+  const l = lpoById(id); if (!l || !canLpo()) return;
+  const end = lpoEnd(l), sug = localStr(new Date(parseDT(end).getTime() + 864e5));
+  const o = openSheet(`<h2>➕ Extend ${esc(l.no)}</h2>
+    <p class="muted" style="margin:4px 0 0">${esc(lpoCarName(l))} <span class="plate">${esc(l.plate)}</span> · ${esc(l.supplier)}<br>Original LPO: ${esc(dmyS(l.from))} → ${esc(dmyS(l.to))}${l.extTo ? ` · now until <strong>${esc(dmyS(end))}, ${esc(time12(tOf(end)))}</strong>` : ''}</p>
+    <p class="small muted" style="margin:6px 0 0">The original LPO stays as sent. The extension is added to it as a note.</p>
+    <div class="grid2"><label class="f">Extend until<input type="date" id="le-d" value="${sug.slice(0, 10)}"></label><label class="f">Time<input type="time" id="le-t" value="${tOf(end)}"></label></div>
+    <label class="f">Note (optional)<input id="le-n" placeholder="Client extended, supplier agreed on phone"></label>
+    <p class="err" id="le-err"></p>
+    <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="le-save">Extend</button></div>`);
+  o.querySelector('#le-save').onclick = async ev => {
+    const to = `${o.querySelector('#le-d').value}T${o.querySelector('#le-t').value || '00:00'}`;
+    if (!(to > end)) { o.querySelector('#le-err').textContent = `Choose a date after ${dmyS(end)}, ${time12(tOf(end))}.`; return; }
+    ev.target.disabled = true;
+    try { const nl = await lpoAddExt(l, to, o.querySelector('#le-n').value.trim()); closeSheet(); if (S.route === 'lpos') render(); setTimeout(() => lpoExtendAsk(nl), 150); }
+    catch (e) { ev.target.disabled = false; o.querySelector('#le-err').textContent = friendlyError(e); }
+  };
+};
+const lpoBookings = l => (l.bookingIds || []).map(id => getB(id)).filter(Boolean);
+const canLpo = () => isWorker() || (S.me && S.me.lpoEdit);
+function lpoById(id) { return (S.lpos || []).find(l => l.id === id) || (S.lposAll || []).find(l => l.id === id); }
+function lpoChip(l) {
+  if (l.status === 'cancelled') return '<span class="chip cancelled">Cancelled</span>';
+  if (l.status === 'closed') return '<span class="chip done">Closed</span>';
+  return lpoEnded(l) ? '<span class="chip sub-off">Hire ended</span>' : '<span class="chip sub">Open</span>';
+}
+async function loadLposAll() { try { const s = await db.collection('lpos').get(); S.lposAll = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.no).localeCompare(String(a.no))); } catch (e) { S.lposAll = []; toast(friendlyError(e)); } if (S.route === 'lpos') render(); }
+function viewLpos() {
+  const tab = S.lpoTab || 'open', q = (S.lpoQ || '').trim().toLowerCase();
+  if (!S.lposAll) { loadLposAll(); return { title: 'LPOs (sub-lease hire)', back: '#/sublease', html: '<p class="muted">Loading LPOs…</p>' }; }
+  const all = S.lposAll, n = k => all.filter(l => (l.status || 'open') === k).length;
+  const list = all.filter(l => (l.status || 'open') === tab).filter(l => !q || [l.no, l.plate, lpoCarName(l), l.supplier, ...(l.bookingRefs || [])].join(' ').toLowerCase().includes(q) || plateHit(l.plate, q));
+  const card = l => { const bs = lpoBookings(l), late = bs.filter(b => b.pickupAt > lpoEnd(l));
+    return `<div class="list-row lpo-row"><div class="lr-top"><strong>${esc(l.no)}</strong>${lpoChip(l)}${l.source === 'reporting' ? '<span class="chip info">From Reporting System</span>' : ''}</div>
+    <div class="lr-sub"><strong>${esc(lpoCarName(l))}</strong> <span class="plate">${esc(l.plate || 'TBC')}</span> · ${esc(l.supplier || '-')}</div>
+    <div class="lr-sub">📅 ${esc(dmyS(l.from))} ${esc(time12(tOf(l.from)))} → ${esc(dmyS(l.to))} ${esc(time12(tOf(l.to)))} · ${lpoDays(l)} day${lpoDays(l) > 1 ? 's' : ''} · ${esc(lpoRate(l))}</div>
+    <div class="lr-sub">${(l.bookingRefs || []).length ? `🔗 Client booking: ${(l.bookingIds || []).map((id, i) => `<a href="#/booking/${id}">${esc((l.bookingRefs || [])[i] || 'Open')}</a>`).join(', ')}${bs[0] ? ' · ' + esc(bs[0].clientName) : ''}` : '<span class="muted">No client booking yet</span>'}</div>
+    ${lpoExtBox(l)}
+    ${l.returnedAt ? `<div class="lr-sub muted">↩ Returned to supplier ${esc(dmyS(l.returnedAt))}, ${esc(time12(tOf(l.returnedAt)))}${l.supplierExtra ? ` · ${l.supplierExtra.hours} h extra: ${l.supplierExtra.charge === 'none' ? 'no charge' : l.supplierExtra.charge === 'half' ? 'half day' : l.supplierExtra.charge === 'full' ? 'full day' : 'AED ' + money(l.supplierExtra.amount)}` : ''}</div>` : ''}
+    ${lpoGapHtml(l)}
+    ${late.length ? `<div class="lpo-warn">⚠️ Booking ${esc(late[0].ref)} returns ${esc(dmyS(late[0].pickupAt))}, after this LPO ends. Extend the LPO with the supplier.</div>` : ''}
+    <div class="t-actions">${(l.status || 'open') === 'open' && !(l.bookingIds || []).length && isWorker() ? `<button class="btn sm primary" data-act="lpo-book" data-id="${l.id}">📅 Create booking</button>` : ''}${canLpo() ? `<button class="btn sm" data-act="lpo-edit" data-id="${l.id}">Edit</button>` : ''}${(l.status || 'open') === 'open' && canLpo() ? `<button class="btn sm" data-act="lpo-extend" data-id="${l.id}">➕ Extend</button>` : ''}<button class="btn sm" data-act="lpo-share" data-id="${l.id}">💬 Share</button>${(l.status || 'open') === 'open' && canLpo() ? `<button class="btn sm" data-act="lpo-close" data-id="${l.id}">Close LPO</button>` : ''}</div></div>`; };
+  const html = `<div class="toolbar">${canLpo() ? '<button class="btn primary" data-act="lpo-edit">+ New LPO</button>' : ''}<a class="btn" href="#/sublease">External cars</a></div>
+    <p class="small muted" style="margin:4px 2px 8px">An LPO hires a car from a supplier. Saving it adds the car to External cars, and you can book it for the client straight away. LPOs are shared with the Thomson Reporting System, and can be edited from either app.</p>
+    ${isAdmin() ? `<p class="small muted" style="margin:0 2px 8px">B2B grace when returning to suppliers: <button class="btn sm" data-act="lpo-grace">${lpoGrace()} hours</button></p>` : ''}
+    <div class="seg left" role="group">${[['open', `Open ${n('open')}`], ['closed', `Closed ${n('closed')}`], ['cancelled', `Cancelled ${n('cancelled')}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="lpotab" data-t="${k}">${l}</button>`).join('')}</div>
+    <label class="f">Search LPO no., plate, car, supplier or booking<input id="lpo-q" type="search" value="${esc(S.lpoQ || '')}" placeholder="9185"></label>
+    ${list.length ? list.map(card).join('') : `<div class="empty"><h3>No ${tab} LPOs</h3><p>${tab === 'open' ? 'Tap + New LPO when you hire a car from a supplier.' : ''}</p></div>`}`;
+  const mount = () => { let t; $('#lpo-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.lpoQ = e.target.value; render(); const i = $('#lpo-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); }); };
+  return { title: 'LPOs (sub-lease hire)', back: '#/sublease', html, mount };
+}
+ACT.lpotab = ({ t }) => { S.lpoTab = t; render(); };
+ACT['lpo-grace'] = async () => { const o = openSheet(`<h2>B2B grace hours</h2><p class="muted">Extra hours a supplier normally allows without charging. Used as the default when closing an LPO.</p><label class="f">Hours<input id="lg-h" type="number" min="0" max="24" step="0.5" value="${lpoGrace()}"></label><div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="lg-s">Save</button></div>`);
+  o.querySelector('#lg-s').onclick = async () => { const v = Math.max(0, Math.min(24, parseFloat(o.querySelector('#lg-h').value) || 0)); try { await db.doc('meta/settings').set({ lpoGraceH: v }, { merge: true }); S.settings.lpoGraceH = v; closeSheet(); toast(`Grace set to ${v} hours.`); render(); } catch (e) { toast(friendlyError(e)); } }; };
+ACT['lpo-open'] = ({ q }) => { S.lpoQ = q || ''; S.lpoTab = 'open'; const l = (S.lpos || []).find(x => x.no === q); if (!l) S.lpoTab = 'closed'; go('#/lpos'); };
+ACT['lpo-edit'] = ({ id } = {}) => {
+  if (!canLpo()) return toast('Only staff can create or edit LPOs.');
+  closeSheet();
+  const l = id ? lpoById(id) : null; if (id && !l) return;
+  const now = nowLocal(), d0 = l ? l.from : `${now.slice(0, 10)}T${tOf(now)}`, d1 = l ? l.to : localStr(new Date(parseDT(d0).getTime() + 864e5));
+  const subs = S.cars.filter(isSub);
+  const o = openSheet(`<h2>${l ? 'Edit ' + esc(l.no) : '📄 New LPO'}</h2>
+    <p class="small muted" style="margin:4px 0 0">Hire of a car from a supplier. The car is added to External cars (or made active again if its plate is already saved).</p>
+    <label class="f">Supplier<input id="lp-sup" list="lp-sups" value="${esc(l ? l.supplier : '')}" placeholder="Ghazala Rent A Car LLC"><datalist id="lp-sups">${suppliers().map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label>
+    <label class="f">Plate<input id="lp-plate" list="lp-plates" autocapitalize="characters" value="${esc(l ? l.plate || '' : '')}" placeholder="46741-H (or TBC)"><datalist id="lp-plates">${subs.map(c => `<option value="${esc(c.plate)}">${esc(carTitle(c))} · ${esc(c.supplier || '')}</option>`).join('')}</datalist></label>
+    <p class="small muted" id="lp-known" style="margin:-4px 0 0"></p>
+    <div class="grid3"><label class="f">Make<input id="lp-make" value="${esc(l ? l.make : '')}" placeholder="GMC"></label><label class="f">Model<input id="lp-model" value="${esc(l ? l.model : '')}" placeholder="Yukon"></label><label class="f">Year<input id="lp-year" inputmode="numeric" value="${esc(l ? l.year : '')}" placeholder="2025"></label></div>
+    <label class="f">Color<input id="lp-color" value="${esc(l ? l.color || '' : '')}" placeholder="Black"></label>
+    <div class="grid2"><label class="f">Hire from<input type="date" id="lp-d0" value="${d0.slice(0, 10)}"></label><label class="f">Time<input type="time" id="lp-t0" value="${tOf(d0)}"></label></div>
+    <div class="grid2"><label class="f">Hire until<input type="date" id="lp-d1" value="${d1.slice(0, 10)}"></label><label class="f">Time<input type="time" id="lp-t1" value="${tOf(d1)}"></label></div>
+    <p class="small muted" id="lp-days" style="margin:-4px 0 0"></p>
+    <div class="grid3"><label class="f">Rate (AED)<input id="lp-rate" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(l ? l.rate ?? '' : '')}" placeholder="450"></label><label class="f">Per<select id="lp-rt"><option value="day">Day</option><option value="month" ${l && l.rateType === 'month' ? 'selected' : ''}>Month</option></select></label><label class="f">VAT<select id="lp-vat"><option value="plus">+ VAT</option><option value="incl" ${l && l.vatMode === 'incl' ? 'selected' : ''}>Incl. VAT</option></select></label></div>
+    <label class="f">Notes (optional)<input id="lp-notes" value="${esc(l ? l.notes || '' : '')}" placeholder="Delivery to our office, full tank"></label>
+    <p class="err" id="lp-err"></p>
+    <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="lp-save">${l ? 'Save changes' : 'Create LPO'}</button></div>`);
+  const g = s => o.querySelector(s), at = (d, t) => `${g(d).value}T${g(t).value || '00:00'}`;
+  const days = () => { const a = at('#lp-d0', '#lp-t0'), b = at('#lp-d1', '#lp-t1'); g('#lp-days').textContent = b > a ? `${lpoDays({ from: a, to: b })} day(s) hire` : ''; };
+  ['#lp-d0', '#lp-t0', '#lp-d1', '#lp-t1'].forEach(s => g(s).addEventListener('change', days)); days();
+  g('#lp-plate').addEventListener('change', () => { const c = S.cars.find(x => plateKey(x.plate) === plateKey(g('#lp-plate').value));
+    if (c && isSub(c)) { const p = carParts(c); g('#lp-make').value = p.make || ''; g('#lp-model').value = p.model || ''; g('#lp-year').value = p.year || ''; g('#lp-color').value = c.color || ''; if (!g('#lp-sup').value) g('#lp-sup').value = c.supplier || ''; g('#lp-known').textContent = `Saved car: ${carTitle(c)}${c.active === false ? ' (inactive: it will be made active again)' : ''}`; }
+    else g('#lp-known').textContent = c ? `⚠️ ${c.plate} is your own car, not a sub-lease car.` : ''; });
+  g('#lp-save').onclick = async ev => {
+    const err = t => { g('#lp-err').textContent = t; };
+    const d = { supplier: g('#lp-sup').value.trim(), plate: g('#lp-plate').value.trim().toUpperCase() || 'TBC', make: g('#lp-make').value.trim(), model: g('#lp-model').value.trim(), year: g('#lp-year').value.trim(), color: g('#lp-color').value.trim(),
+      from: at('#lp-d0', '#lp-t0'), to: at('#lp-d1', '#lp-t1'), rate: parseFloat(g('#lp-rate').value), rateType: g('#lp-rt').value, vatMode: g('#lp-vat').value, notes: g('#lp-notes').value.trim() };
+    if (!d.supplier || !d.make || !d.model) return err('Enter the supplier, make and model.');
+    if (!(d.to > d.from)) return err('"Hire until" must be after "Hire from".');
+    if (isNaN(d.rate) || d.rate < 0) return err('Enter the rate.');
+    const ex = d.plate !== 'TBC' ? S.cars.find(c => plateKey(c.plate) === plateKey(d.plate)) : null;
+    if (ex && !isSub(ex)) return err(`Plate ${d.plate} is your own car. An LPO is only for cars hired from a supplier.`);
+    if (d.plate !== 'TBC') { const clash = (S.lpos || []).find(x => x.id !== (l && l.id) && (x.status || 'open') === 'open' && plateKey(x.plate) === plateKey(d.plate) && x.from < d.to && lpoEnd(x) > d.from);
+      if (clash) return err(`This car is already on ${clash.no} (${dmyS(clash.from)} → ${dmyS(clash.to)}). Edit that LPO instead of adding the same car twice.`); }
+    ev.target.disabled = true;
+    try {
+      const batch = db.batch(); let carId = l ? l.carId || '' : '';
+      if (isWorker()) {   // staff: keep the car in External cars (the Reporting System leaves this to the booking app)
+        const cd = { make: d.make, model: d.model, year: d.year, color: d.color, plate: d.plate, supplier: d.supplier, type: 'sublease', ...reactivateData() }; cd.name = carTitle(cd);
+        const same = ex || (carId && S.cars.find(c => c.id === carId && plateKey(c.plate) === 'TBC'));
+        if (same) { if (!l || same.active === false || carId !== same.id) batch.update(db.doc('cars/' + same.id), { ...cd, category: same.category || '' }); else batch.update(db.doc('cars/' + same.id), { plate: d.plate, color: d.color, supplier: d.supplier, name: cd.name, make: d.make, model: d.model, year: d.year }); carId = same.id; }
+        else { const r = db.collection('cars').doc(); batch.set(r, { ...cd, category: '' }); carId = r.id; }
+      }
+      const ref = l ? db.doc('lpos/' + l.id) : db.collection('lpos').doc();
+      let no = l ? l.no : '';
+      // link any open booking already made on this car for these dates
+      const linked = carId ? [...S.active.values()].filter(b => b.carId === carId && b.deliveryAt < d.to && b.pickupAt > d.from && !(l && (l.bookingIds || []).includes(b.id))) : [];
+      if (l) {
+        const chg = ['plate', 'from', 'to', 'rate', 'supplier'].filter(k => String(l[k] ?? '') !== String(d[k] ?? '')).map(k => k === 'from' || k === 'to' ? `${k} ${dmyS(l[k])} → ${dmyS(d[k])}` : `${k} ${l[k]} → ${d[k]}`);
+        batch.update(ref, { ...d, carId, updatedAt: FV.serverTimestamp(), updatedBy: S.me.name, updatedFrom: 'booking', log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Edited in booking app${chg.length ? ': ' + chg.join(', ') : ''}` }),
+          ...(linked.length ? { bookingIds: FV.arrayUnion(...linked.map(b => b.id)), bookingRefs: FV.arrayUnion(...linked.map(b => b.ref)) } : {}) });
+      } else {
+        no = await nextNo('LPO');
+        batch.set(ref, { ...d, no, carId, status: 'open', source: 'booking', bookingIds: linked.map(b => b.id), bookingRefs: linked.map(b => b.ref), createdAt: FV.serverTimestamp(), createdBy: S.me.name, log: [{ at: nowLocal(), by: S.me.name, text: 'LPO created in booking app' }] });
+      }
+      linked.forEach(b => batch.update(db.doc('bookings/' + b.id), { lpoId: ref.id, lpoNo: no, log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Linked to ${no}` }) }));
+      await batch.commit();
+      S.lposAll = null;
+      const saved = { id: ref.id, ...(l || {}), ...d, no, carId, bookingIds: [...((l && l.bookingIds) || []), ...linked.map(b => b.id)], bookingRefs: [...((l && l.bookingRefs) || []), ...linked.map(b => b.ref)] };
+      if (l) { closeSheet(); S.lposAll = null; toast(`${no} saved.${linked.length ? ` Linked to booking ${linked.map(b => b.ref).join(', ')}.` : ''}`, 'ok'); if (S.route === 'lpos') render(); }
+      else lpoCreatedSheet(saved, linked);
+    } catch (e) { ev.target.disabled = false; err(friendlyError(e)); }
+  };
+};
+function lpoCreatedSheet(l, linked) {
+  openSheet(`<div class="lpo-done"><div class="ld-ic">✅</div><h2>${esc(l.no)} created</h2>
+    <p><strong>${esc(lpoCarName(l))}</strong> <span class="plate">${esc(l.plate)}</span><br>${esc(l.supplier)}</p>
+    <p class="ld-dates">📅 ${esc(dmyS(l.from))}, ${esc(time12(tOf(l.from)))} → ${esc(dmyS(l.to))}, ${esc(time12(tOf(l.to)))}<br><span class="muted">${lpoDays(l)} day(s) · ${esc(lpoRate(l))}</span></p>
+    ${linked.length ? `<p class="ld-msg">🔗 Linked to booking <strong>${esc(linked.map(b => b.ref).join(', '))}</strong> for ${esc(linked[0].clientName)}.</p>` : `<p class="ld-msg">The car is ready in External cars. <strong>Update the client booking from ${esc(dmyS(l.from))} to ${esc(dmyS(l.to))} as per this LPO?</strong></p>`}</div>
+    <div class="btnrow">${!linked.length && isWorker() ? `<button class="btn primary" data-act="lpo-book" data-id="${l.id}">📅 Create booking for client</button>` : ''}<button class="btn" data-act="lpo-share" data-id="${l.id}">💬 Send LPO to supplier</button></div>
+    <div class="btnrow"><button class="btn" data-act="close">Later</button></div>`);
+  S.lpoJust = l;
+}
+ACT['lpo-book'] = ({ id }) => {
+  const l = lpoById(id) || (S.lpoJust && S.lpoJust.id === id ? S.lpoJust : null); if (!l) return;
+  closeSheet();
+  if (!l.carId) return toast('This LPO has no car in External cars yet. Tap Edit and Save once to add it.');
+  S.prefillCar = l.carId;
+  S.prefillQ = { carId: l.carId, date: l.from.slice(0, 10), time: tOf(l.from), days: lpoDays({ from: l.from, to: lpoEnd(l) }), notes: `Sub-lease ${l.no} (${l.supplier})`, lpoId: l.id, lpoNo: l.no, lpoTo: lpoEnd(l) };
+  toast(`Booking filled in as per ${l.no}. Add the client and rate, then tap Create booking.`); go('#/new');
+};
+ACT['lpo-share'] = ({ id }) => {
+  const l = lpoById(id) || (S.lpoJust && S.lpoJust.id === id ? S.lpoJust : null); if (!l) return;
+  const t = [`*LOCAL PURCHASE ORDER* ${l.no}`, `*${S.settings.companyName || COMPANY}*`, '', `To: ${l.supplier}`, '', `🚗 Vehicle: ${lpoCarName(l)}${l.color ? ', ' + l.color : ''}`, `🔢 Plate: ${l.plate || 'TBC'}`,
+    `📅 Hire: ${dmyS(l.from)} ${time12(tOf(l.from))} → ${dmyS(l.to)} ${time12(tOf(l.to))} (${lpoDays(l)} day${lpoDays(l) > 1 ? 's' : ''})`, `💰 Rate: ${lpoRate(l)}`, l.notes ? `📝 ${l.notes}` : '', ...(l.extensions || []).filter(x => x && x.to).map(x => `🔁 *Extension:* from ${dmyS(x.from)} ${time12(tOf(x.from))} to ${dmyS(x.to)} ${time12(tOf(x.to))}`), '', 'Kindly confirm. Thank you.'].filter(x => x !== '').join('\n').replace('\n\nTo:', '\n\nTo:');
+  closeSheet(); openWhatsApp(t, '');
+};
+const lpoGrace = () => +((S.settings || {}).lpoGraceH ?? 4);
+ACT['lpo-close'] = ({ id }) => {
+  const l = lpoById(id); if (!l || !canLpo()) return;
+  const open = lpoBookings(l).filter(b => b.status === 'onrent' || b.status === 'booked'), end = lpoEnd(l), now = nowLocal();
+  const o = openSheet(`<h2>Close ${esc(l.no)}: car back to supplier</h2>
+    <p class="muted" style="margin:4px 0 0">${esc(lpoCarName(l))} <span class="plate">${esc(l.plate)}</span> · ${esc(l.supplier)}<br>LPO ends <strong>${esc(fmtDT(end))}</strong></p>
+    ${open.length ? `<div class="lpo-warn">⚠️ Booking ${esc(open[0].ref)} (${esc(open[0].clientName)}) is still open on this car.</div>` : ''}
+    <div class="grid2"><label class="f">Returned to supplier on<input type="date" id="lc-d" value="${now.slice(0, 10)}"></label><label class="f">Time<input type="time" id="lc-t" value="${tOf(now)}"></label></div>
+    <div id="lc-x" class="xt-box hidden"><div class="xt-h">⏱ <strong id="lc-h"></strong> after the LPO end. B2B grace: ${lpoGrace()} h. What does ${esc(l.supplier)} charge?</div>
+      <div class="pill-choice" role="radiogroup">${[['none', 'No charge'], ['half', 'Half day'], ['full', 'Full day'], ['custom', 'Other amount']].map(([k, t]) => `<label><input type="radio" name="lc-c" value="${k}"><span>${t}</span></label>`).join('')}</div>
+      <label class="f hidden" id="lc-amtw">Amount (AED, before VAT)<input id="lc-amt" type="number" inputmode="decimal" min="0" step="0.01"></label>
+      <p class="small muted" style="margin:6px 0 0">Suppliers often charge only half a day, or nothing within the grace hours. This goes to the cost and margin review.</p></div>
+    <label class="f">Note (optional)<input id="lc-n" placeholder="Supplier gave half day rebate"></label>
+    <p class="err" id="lc-err"></p>
+    <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="lc-save">Close LPO</button></div>`);
+  const g = q => o.querySelector(q), at = () => `${g('#lc-d').value}T${g('#lc-t').value || '00:00'}`;
+  let picked = false;
+  const sync = () => { const h = Math.max(0, (parseDT(at()) - parseDT(end)) / 3600e3); g('#lc-x').classList.toggle('hidden', h < 0.25);
+    g('#lc-h').textContent = h >= 24 ? `${Math.floor(h / 24)} day(s) ${Math.round(h % 24)} h` : `${Math.round(h * 10) / 10} h`;
+    if (!picked) { const d = h <= lpoGrace() ? 'none' : h <= 12 ? 'half' : 'full'; const r = o.querySelector(`input[name=lc-c][value=${d}]`); if (r) r.checked = true; }
+    g('#lc-amtw').classList.toggle('hidden', (o.querySelector('input[name=lc-c]:checked') || {}).value !== 'custom'); return h; };
+  o.querySelectorAll('input[name=lc-c]').forEach(r => r.addEventListener('change', () => { picked = true; sync(); }));
+  ['#lc-d', '#lc-t'].forEach(q => g(q).addEventListener('input', sync)); sync();
+  g('#lc-save').onclick = async ev => {
+    const h = sync(), c = h >= 0.25 ? (o.querySelector('input[name=lc-c]:checked') || {}).value || 'none' : 'none';
+    const amt = c === 'custom' ? parseFloat(g('#lc-amt').value) : null;
+    if (c === 'custom' && (isNaN(amt) || amt < 0)) { g('#lc-err').textContent = 'Enter the amount the supplier charges.'; return; }
+    const sx = h >= 0.25 ? { hours: Math.round(h * 10) / 10, charge: c, days: Math.floor(h / 24) + (c === 'half' ? 0.5 : c === 'full' ? 1 : 0), amount: amt } : null;
+    const note = g('#lc-n').value.trim();
+    ev.target.disabled = true;
+    try {
+      await db.doc('lpos/' + id).update({ status: 'closed', returnedAt: at(), closedAt: nowLocal(), closedBy: S.me.name, supplierExtra: sx, closeNote: note,
+        log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Car returned to supplier ${dmyS(at())} ${time12(tOf(at()))}${sx ? `, ${sx.hours} h extra: ${c === 'none' ? 'no charge' : c === 'half' ? 'half day' : c === 'full' ? 'full day' : 'AED ' + money(amt)}` : ''}. LPO closed${note ? ' (' + note + ')' : ''}` }) });
+      S.lposAll = null; closeSheet(); toast(`${l.no} closed.`, 'ok'); render();
+    } catch (e) { ev.target.disabled = false; g('#lc-err').textContent = friendlyError(e); }
+  };
+};
+/* LPO and booking extensions ask about each other (3.89) */
+const lpoGapB = l => { if ((l.status || 'open') !== 'open') return null; const bs = lpoBookings(l).filter(b => b.status === 'booked' || b.status === 'onrent').sort((a, c) => c.pickupAt.localeCompare(a.pickupAt)); const b = bs[0];
+  return b && lpoEnd(l) > b.pickupAt && parseDT(lpoEnd(l)) - parseDT(b.pickupAt) >= 3600e3 ? b : null; };   // the LPO runs at least an hour past the client's return
+function lpoGapHtml(l) {
+  const b = lpoGapB(l); if (!b || !isStaff()) return '';
+  return `<div class="lpo-gap"><div>📅 ${esc(l.no)} runs until <strong>${esc(dmyS(lpoEnd(l)))}, ${esc(time12(tOf(lpoEnd(l))))}</strong>, but ${esc(b.oldRef ? 'agreement ' + b.oldRef : b.ref)} (${esc(b.clientName)}) returns <strong>${esc(dmyS(b.pickupAt))}, ${esc(time12(tOf(b.pickupAt)))}</strong>. Who are the extra days for?</div>
+    <div class="t-actions"><button class="btn sm primary" data-act="lpo-ext-same" data-id="${l.id}">Same client: extend ${esc(b.oldRef || b.ref)}</button><button class="btn sm" data-act="lpo-ext-new" data-id="${l.id}">New booking for another client</button></div></div>`;
+}
+function lpoExtendAsk(l) {
+  const b = lpoGapB(l);
+  if (!b) return openSheet(`<h2>✅ ${esc(l.no)} extended</h2><p>The hire now runs until <strong>${esc(dmyS(lpoEnd(l)))}, ${esc(time12(tOf(lpoEnd(l))))}</strong>.</p>
+    <div class="btnrow">${isStaff() && !lpoBookings(l).some(x => x.status === 'booked' || x.status === 'onrent') ? `<button class="btn primary" data-act="lpo-book" data-id="${l.id}">📅 Create booking</button>` : ''}<button class="btn" data-act="lpo-share" data-id="${l.id}">💬 Send updated LPO to supplier</button></div><div class="btnrow"><button class="btn" data-act="close">Done</button></div>`);
+  openSheet(`<h2>✅ ${esc(l.no)} extended</h2>
+    <p class="muted" style="margin:4px 0 8px">${esc(lpoCarName(l))} <span class="plate">${esc(l.plate)}</span> · until <strong>${esc(dmyS(lpoEnd(l)))}, ${esc(time12(tOf(lpoEnd(l))))}</strong></p>
+    <p style="margin:0 0 8px">${esc(b.oldRef ? 'Agreement ' + b.oldRef : b.ref)} for <strong>${esc(b.clientName)}</strong> returns ${esc(dmyS(b.pickupAt))}, ${esc(time12(tOf(b.pickupAt)))}. Who are the extra days for?</p>
+    <div class="tm-list">
+      <button class="tm-item" data-act="lpo-ext-same" data-id="${l.id}"><span><strong>👤 Same client: ${esc(b.clientName)}</strong><small>The ${b.status === 'onrent' ? 'rental agreement' : 'booking'} is extended to ${esc(dmyS(lpoEnd(l)))} automatically</small></span><span class="st-chev">›</span></button>
+      <button class="tm-item" data-act="lpo-ext-new" data-id="${l.id}"><span><strong>➕ New booking for another client</strong><small>${esc(b.clientName)} returns as planned, then the car goes to the new client on this LPO</small></span><span class="st-chev">›</span></button>
+      <button class="tm-item" data-act="lpo-share" data-id="${l.id}"><span><strong>💬 Send updated LPO to supplier</strong><small>WhatsApp with the new hire dates</small></span><span class="st-chev">›</span></button>
+    </div><div class="btnrow"><button class="btn" data-act="close">Decide later</button></div>`);
+}
+ACT['lpo-ext-same'] = async ({ id }) => {
+  const l = lpoById(id); if (!l) return; const b = lpoGapB(l); if (!b || !isStaff()) return closeSheet();
+  closeSheet();
+  const cf = conflicts(b.carId, b.deliveryAt, lpoEnd(l), b.id);
+  if (!(await ask({ title: `Extend ${b.oldRef ? 'agreement ' + b.oldRef : b.ref}?`, ok: 'Extend', text: `<strong>${esc(b.clientName)}</strong>: return moves from ${esc(fmtDT(b.pickupAt))} to <strong>${esc(fmtDT(lpoEnd(l)))}</strong>, as per ${esc(l.no)}.${cf.length ? `<br><br>⚠️ This car is also booked from ${esc(fmtDT(cf[0].deliveryAt))} (${esc(cf[0].ref)}). Arrange another car for that booking.` : ''}` }))) return;
+  const nd = lpoEnd(l).slice(0, 10), days = dayDiff(b.deliveryDate, nd), add = days - (+b.days);
+  try {
+    await db.doc('bookings/' + b.id).update({ pickupAt: lpoEnd(l), pickupDate: nd, days, updatedAt: FV.serverTimestamp(), updatedBy: S.me.name,
+      log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Extended by ${add} day${add === 1 ? '' : 's'} as per ${l.no}: return moved from ${fmtDT(b.pickupAt)} to ${fmtDT(lpoEnd(l))}` }) });
+    await db.doc('lpos/' + l.id).update({ log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Client booking ${b.ref} extended to ${dmyS(lpoEnd(l))}` }) });
+    toast(`✅ ${b.oldRef ? 'Agreement ' + b.oldRef : b.ref} extended to ${fmtDT(lpoEnd(l))} as per ${l.no}.`, 'ok'); render();
+  } catch (e) { toast(friendlyError(e)); }
+};
+ACT['lpo-ext-new'] = ({ id }) => {
+  const l = lpoById(id); if (!l) return; const b = lpoGapB(l); closeSheet();
+  const from = b ? b.pickupAt : l.from;
+  S.prefillCar = l.carId;
+  S.prefillQ = { carId: l.carId, date: from.slice(0, 10), time: tOf(from), days: lpoDays({ from, to: lpoEnd(l) }), notes: `Sub-lease ${l.no} (${l.supplier}), after ${b ? b.clientName + ' returns' : 'the current hire'}`, lpoId: l.id, lpoNo: l.no, lpoTo: lpoEnd(l) };
+  toast(`New booking from ${dmyS(from)} to ${dmyS(lpoEnd(l))} as per ${l.no}. ${b ? b.clientName + "'s pickup stays as planned. " : ''}Add the client and rate.`); go('#/new');
+};
+/* booking extended past its LPO: add an extension note to the LPO (the original LPO is not changed) */
+async function bookingExtendedLpo(b, newAt) {
+  const l = b.lpoId && lpoById(b.lpoId); if (!l || (l.status || 'open') !== 'open' || newAt <= lpoEnd(l)) return;
+  if (!(await ask({ title: `Extend ${l.no} too?`, ok: 'Add extension', text: `${esc(b.oldRef ? 'Agreement ' + b.oldRef : b.ref)} now returns <strong>${esc(fmtDT(newAt))}</strong>, but ${esc(l.no)} with ${esc(l.supplier)} ends ${esc(fmtDT(lpoEnd(l)))}.<br><br>Add an extension to the LPO until ${esc(fmtDT(newAt))}? The original LPO stays as sent.` }))) return toast(`Remember: ${l.no} ends ${fmtDT(lpoEnd(l))}. Extend it with ${l.supplier}.`);
+  try {
+    const nl = await lpoAddExt(l, newAt, `with booking ${b.ref}`);
+    if (await ask({ title: `✅ ${l.no} extended`, ok: '💬 Send to supplier', text: `Extension added: until <strong>${esc(fmtDT(newAt))}</strong>. Send the extension to ${esc(l.supplier)} on WhatsApp?` })) { S.lpoJust = nl; ACT['lpo-share']({ id: l.id }); }
+  } catch (e) { toast(friendlyError(e)); }
+}
+/* Replacement booking: before delivery, move the booking to another car; the old car becomes available */
+const REBOOK_REASONS = ['Client asked for another car', 'Upgrade', 'Downgrade', 'Car not ready (repair / service)', 'Car in accident', 'Other'];
+ACT.rebook = async ({ id }) => {
+  closeSheet();
+  const b = getB(id); if (!b || b.status !== 'booked') return toast('Replacement booking is for bookings not delivered yet. For a car already with the client, use Replace car.');
+  const staff = isStaff();
+  let f = S.fin.get(id);
+  if (!f) { try { const d = await db.doc('finance/' + id).get(); f = d.exists ? d.data() : {}; } catch (e) { f = {}; } }
+  const end = b.pickupAt, start = b.deliveryAt;
+  const cars = S.cars.filter(c => c.active !== false && c.id !== b.carId).sort(byPlateSort);
+  const one = c => { const cf = conflicts(c.id, start, end, id), g = garageClash(c.id, start, end);
+    return `<option value="${c.id}" ${cf.length || g ? 'disabled' : ''}>${esc(`${c.plate}, ${carTitle(c)}${isSub(c) ? ' (sub-lease)' : ''}${cf.length ? `, booked (${cf[0].ref})` : g ? ', ' + garageText(g) : ''}`)}</option>`; };
+  const o = openSheet(`<h2>🔁 Replacement booking</h2>
+    <p class="muted" style="margin:4px 0 8px">${esc(b.ref)} · ${esc(b.clientName)}<br>${esc(fmtDT(start))} → ${esc(fmtDT(end))}</p>
+    <div class="rb-swap"><div><small>Now booked</small><strong>${esc(b.plate)}</strong><span>${esc(b.carName || '')}</span></div><span class="rb-arrow">→</span><div><small>New car</small><strong id="rb-newp">Choose below</strong><span id="rb-newn"></span></div></div>
+    <p class="small muted" style="margin:6px 0 0">The new car is booked for the same dates. <strong>${esc(b.plate)}</strong> becomes available straight away.</p>
+    <label class="f">Reason<select id="rb-why">${REBOOK_REASONS.map(r => `<option>${r}</option>`).join('')}</select></label>
+    <label class="f hidden" id="rb-otherw">Details<input id="rb-other" placeholder="Client prefers a black car"></label>
+    <label class="f">Type plate to find the car<input id="rb-pq" autocomplete="off" autocapitalize="characters" placeholder="9185"></label>
+    <label class="f">New car<select id="rb-car"><option value="">Choose the new car</option>${cars.map(one).join('')}<option value="__hire">+ Sub-lease hire for this booking</option></select></label>
+    <div id="rb-hire" class="hire hidden"><h3>Sub-lease hire</h3>
+      <label class="f">Supplier<input id="rbh-sup" list="rbh-sups" placeholder="Al Futtaim Rent A Car"><datalist id="rbh-sups">${suppliers().map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label>
+      <div class="grid3"><label class="f">Make<input id="rbh-make" placeholder="Nissan"></label><label class="f">Model<input id="rbh-model" placeholder="Patrol"></label><label class="f">Year<input id="rbh-year" inputmode="numeric" placeholder="2025"></label></div>
+      <div class="grid2"><label class="f">Color<input id="rbh-color" placeholder="White"></label><label class="f">Plate (if known)<input id="rbh-plate" autocapitalize="characters" placeholder="TBC"></label></div></div>
+    ${staff ? `<div class="grid2"><label class="f">Rate (AED per ${f.rateType === 'month' ? 'month' : 'day'})<input id="rb-rate" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(f.rate ?? '')}"></label><div class="small muted" style="align-self:end;padding-bottom:10px">Change only for an upgrade or downgrade. Now: ${esc(rateText(f))}</div></div>` : '<p class="small muted">Sales will update the rate if it is an upgrade or downgrade.</p>'}
+    <p class="err" id="rb-err"></p>
+    <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="rb-save">Book new car</button></div>`);
+  const sel = o.querySelector('#rb-car'), why = o.querySelector('#rb-why');
+  const sync = () => {
+    o.querySelector('#rb-hire').classList.toggle('hidden', sel.value !== '__hire');
+    o.querySelector('#rb-otherw').classList.toggle('hidden', why.value !== 'Other');
+    const c = S.cars.find(x => x.id === sel.value);
+    o.querySelector('#rb-newp').textContent = c ? c.plate : sel.value === '__hire' ? 'Sub-lease hire' : 'Choose below';
+    o.querySelector('#rb-newn').textContent = c ? carTitle(c) : '';
+  };
+  sel.onchange = sync; why.onchange = sync; sync();
+  o.querySelector('#rb-pq').addEventListener('input', e => {
+    const hits = plateMatches(e.target.value);
+    [...sel.options].forEach(op => { if (!op.value || op.value === '__hire') return; op.hidden = !!e.target.value.trim() && !hits.some(h => h.id === op.value); });
+    const ok = hits.filter(h => { const op = [...sel.options].find(x => x.value === h.id); return op && !op.disabled; });
+    if (ok.length === 1) { sel.value = ok[0].id; sync(); }
+  });
+  o.querySelector('#rb-save').onclick = async ev => {
+    const err = t => { o.querySelector('#rb-err').textContent = t; };
+    const carSel = sel.value; if (!carSel) return err('Choose the new car.');
+    const reason = why.value === 'Other' ? (o.querySelector('#rb-other').value.trim() || 'Other') : why.value;
+    const newRate = staff ? parseFloat(o.querySelector('#rb-rate').value) : NaN;
+    ev.target.disabled = true;
+    try {
+      const batch = db.batch(); let car;
+      if (carSel === '__hire') {
+        const h = { supplier: $('#rbh-sup').value.trim(), make: $('#rbh-make').value.trim(), model: $('#rbh-model').value.trim(), year: $('#rbh-year').value.trim(), color: $('#rbh-color').value.trim(), plate: $('#rbh-plate').value.trim().toUpperCase() || 'TBC' };
+        if (!h.supplier || !h.make || !h.model) { ev.target.disabled = false; return err('For a sub-lease hire, enter the supplier, make and model.'); }
+        const ex = h.plate !== 'TBC' ? S.cars.find(c => plateKey(c.plate) === plateKey(h.plate)) : null;
+        if (ex && !isSub(ex)) { ev.target.disabled = false; return err(`Plate ${h.plate} is your own car. Choose it from the list.`); }
+        if (ex && conflicts(ex.id, start, end, id).length) { ev.target.disabled = false; return err(`${h.plate} is already booked for these dates.`); }
+        if (ex && ex.active === false) toast(`${h.plate} was inactive. It is active again, no duplicate added.`);
+        const d = { ...h, type: 'sublease', category: ex ? ex.category || '' : '', ...reactivateData() }; d.name = carTitle(d);
+        if (ex) { batch.update(db.doc('cars/' + ex.id), d); car = { id: ex.id, ...d }; } else { const r = db.collection('cars').doc(); batch.set(r, d); car = { id: r.id, ...d }; }
+      } else {
+        car = S.cars.find(c => c.id === carSel);
+        if (conflicts(car.id, start, end, id).length) { ev.target.disabled = false; return err(`${car.plate} was just booked by someone else. Choose another car.`); }
+      }
+      const text = `Replacement booking (${reason}): ${b.plate} → ${car.plate}. ${b.plate} is available again.`;
+      batch.update(db.doc('bookings/' + id), { carId: car.id, carName: carTitle(car), plate: car.plate, carType: isSub(car) ? 'sublease' : 'own', supplier: isSub(car) ? car.supplier || '' : '',
+        carIds: FV.arrayUnion(car.id), replacements: FV.arrayUnion({ at: nowLocal(), by: S.me.name, fromCarId: b.carId, fromPlate: b.plate, fromName: b.carName || '', toCarId: car.id, toPlate: car.plate, reason }),
+        updatedAt: FV.serverTimestamp(), updatedBy: S.me.name, log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text }) });
+      if (staff && !isNaN(newRate) && newRate !== +f.rate) batch.update(db.doc('finance/' + id), { rate: newRate, rateChanges: FV.arrayUnion({ at: nowLocal(), from: +f.rate || 0, to: newRate, by: S.me.name, why: 'Replacement booking' }) });
+      await batch.commit();
+      closeSheet(); toast(`✅ ${car.plate} is booked for ${b.clientName}. ${b.plate} is available again.`, 'ok'); render();
+    } catch (e) { ev.target.disabled = false; err(friendlyError(e)); }
+  };
+};
 const REASONS = ['Repair', 'Oil change / service', 'Accident', 'Customer request', 'Other'];
 const PURPOSES = ['Oil change / service', 'Tyres', 'Repair', 'Accident repair', 'Paint and body', 'Registration / inspection', 'Other'];
 const needsGarage = r => /repair|oil|service|accident/i.test(r || '');
