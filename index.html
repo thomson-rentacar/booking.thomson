@@ -177,6 +177,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 @media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:16px}}
 
 /* toast */
+#toast .toast.tx{display:flex;align-items:flex-start;gap:10px}#toast .tx-m{flex:1;min-width:0}#toast .tx-x{flex:none;border:0;background:rgba(255,255,255,.14);color:inherit;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:11px;line-height:1;opacity:.85;margin:-2px -4px -2px 0}#toast .tx-x:hover{opacity:1;background:rgba(255,255,255,.25)}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;width:min(92vw,460px)}
 .toast{background:var(--ink);color:#fff;padding:12px 14px;border-radius:var(--r-sm);font-size:15px}
 .toast.alert{background:#7A4500}
@@ -1284,6 +1285,41 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 .lpo-paper{width:760px;transform-origin:top left;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 .lpo-vh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.lpo-vh h2{margin:0}
 .lpo-vbtn{margin-top:8px}
+.sheet.ed-dlg{padding:0!important;overflow:hidden;max-width:900px}
+.ed-dlg .lpo-fh{margin:0;border-radius:0}
+.ed-ut{margin-bottom:10px}.ed-ut h4{margin:0 0 6px;font-size:13px;color:#14284b}.ed-tw{max-height:230px;overflow:auto;border-radius:8px}.ed-tab td{padding:5px 8px!important;font-size:12px}.ed-tab th{padding:7px 8px!important}.ed-tab tr{cursor:pointer}
+.ed-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:3px solid #E2B33C}.ed-h h2{margin:0}
+.ed-x{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:14px}
+.ed-body{padding:14px 16px 4px;max-height:70vh;overflow:auto}
+.ed-sec{border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#fff}
+.ed-sec h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#14284b}.ed-sec h3 span{width:22px;height:22px;border-radius:50%;background:#2F55B0;color:#fff;display:inline-grid;place-items:center;font-size:12px}.ed-sec h3 small{text-transform:none;letter-spacing:0;font-weight:400;color:#6b7686;font-size:11.5px}
+.ed-g3{display:grid;grid-template-columns:1fr 1.3fr .8fr;gap:10px}.ed-g2{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.ed-row{display:flex;gap:6px;align-items:stretch}.ed-row select{flex:1;min-width:0;min-height:46px}.ed-row .btn{min-height:46px}
+.ed-used{font-size:13px;line-height:1.7}.ed-u{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px}.ed-ui{margin-right:6px}
+.ed-link{border:0;background:none;padding:0;font:inherit;color:#1f5aa6;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.ed-f{padding:10px 16px 14px;border-top:1px solid #e3e8ef;margin:0;justify-content:flex-end}
+@media(max-width:699px){.ed-g3,.ed-g2{grid-template-columns:1fr}}
+
+.pl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.pl-chips:empty{display:none}
+.pl-chip{display:inline-flex;align-items:center;border:1px solid #dfe4ec;background:#f7f9fc;border-radius:999px;overflow:hidden}.pl-chip button{border:0;background:none;font:inherit;font-size:12px;padding:4px 10px;cursor:pointer;color:#14284b}.pl-chip .pl-x{padding:4px 8px 4px 2px;color:#9aa3b2;font-size:10px}.pl-chip .pl-x:hover{color:#b91c1c}
+.pl-chip.on{background:#14284b;border-color:#14284b}.pl-chip.on button{color:#fff}.pl-chip.on .pl-x{color:#c9d3e1}
+.pl-save{border:1px dashed #b08428;background:#fffaf0;color:#8a5300;border-radius:999px;font:inherit;font-size:12px;font-weight:600;padding:4px 12px;cursor:pointer}
+
+.overlay.lv-ov{padding:0}.overlay.lv-ov .sheet.fullwin{background:#4b4f56;padding:0;gap:0}
+.lv-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;padding:8px 14px;border-bottom:1px solid #d9dee6;flex:none}
+.lv-l,.lv-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lv-r{gap:6px}
+.lv-nav{display:flex;align-items:center;gap:4px;font-size:12px;color:#5b6472}.lv-arrow{border:1px solid #dfe4ec;background:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:16px;line-height:1}.lv-arrow:disabled{opacity:.35;cursor:default}
+.lv-no{font-size:14px;color:#14284b;display:inline-flex;align-items:center;gap:8px}
+.lv-var{display:inline-flex;gap:4px}.lv-var button{border:1px solid #dfe4ec;background:#fff;color:#4a5568;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}.lv-var button.on{background:#14284b;border-color:#14284b;color:#fff;font-weight:600}
+.lv-chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#14284b;cursor:pointer}.lv-chk input{width:16px;height:16px}
+.lv-hint{margin:0;padding:0 14px;font-size:11.5px;color:#e8ebf0;background:#4b4f56;flex:none}.lv-hint:not(:empty){padding:6px 14px}
+.lv-stage{flex:1;min-height:0;overflow:auto;padding:22px 18px 40px}
+.lv-stage #lv-extra{max-width:760px;margin:0 auto}.lv-stage #lv-extra>*{margin-bottom:10px}
+.lv-stage .lpo-paper{box-shadow:0 8px 30px rgba(0,0,0,.45)}.lv-stage .lpo-paper-wrap{background:transparent!important;border:0!important;padding:0!important;border-radius:0!important}
+@media(max-width:699px){.lv-long{display:none}.lv-bar{gap:6px;padding:6px 10px}.lv-r .btn.sm{padding:5px 10px;font-size:12.5px}.lv-var button{padding:5px 9px;font-size:11px}.lv-stage{padding:12px 8px 30px}}
+
+.btn.wa-go{background:#25D366;border-color:#25D366;color:#fff;font-weight:700;font-size:16px;padding:12px}
+.lv-tabs{margin:0;border:0}.lv-sign{padding:14px 4px}.lv-imgs{display:flex;gap:16px;flex-wrap:wrap}.lv-imgs figure{margin:0;flex:1;min-width:200px;border:1px solid #E3E8EF;border-radius:12px;padding:12px;text-align:center;background:#FAFBFD}.lv-imgs figure div{height:150px;display:flex;align-items:center;justify-content:center}.lv-imgs img{max-height:150px;max-width:100%;object-fit:contain}.lv-imgs figcaption{font-size:12.5px;font-weight:600;color:#4a5568;margin-top:6px}
 .lpo-fh{background:linear-gradient(135deg,#2f55b0,#4a73d1);color:#fff;margin:-18px -18px 12px;padding:16px 18px;border-radius:16px 16px 0 0}
 .lpo-fh h2{color:#fff;margin:0}.lpo-fh b{color:#ffd166}.lpo-need{margin:6px 0 0;opacity:.95}
 .lpo-form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.lpo-form-grid>*{min-width:0}.lpo-paper-wrap{position:relative}.lpo-paper{position:absolute;left:0;top:0}
@@ -1341,6 +1377,43 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
   .lp-list .lp-tablewrap{overflow:auto;border-radius:8px}
   .lp-table thead th{position:sticky;top:0;z-index:3}
 }
+.l-st{white-space:nowrap}
+.lst{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;letter-spacing:.02em;border:1px solid}
+.lst-act{background:#16a34a;border-color:#15803d;color:#fff;box-shadow:0 2px 8px rgba(22,163,74,.35)}
+.lst-act i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lstp 1.6s ease-in-out infinite}
+@keyframes lstp{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.lst-act i{animation:none}}
+.lst-up{background:#eaf2fc;border-color:#bfd6f3;color:#1e4f8f}.lst-end{background:#fff4e0;border-color:#f1d1a0;color:#8a5300}
+.lst-ret{background:#f1f3f6;border-color:#dfe4ec;color:#5b6472}.lst-cx{background:#fdecea;border-color:#f2b8b1;color:#a1281d}
+.lst-sub{display:block;font-size:10.5px;color:#6b7686;margin:2px 0 0 2px}
+.ls-ag{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 7px}.ls-ag.ok{background:#eef2fb;color:#14284b}.ls-ag.no{background:#fff;color:#b91c1c;border:1px dashed #f0a9a9}
+.lp-table tr.is-active td{background:#f3fbf5}.lp-table tr.is-active td:first-child{box-shadow:inset 4px 0 0 #16a34a}
+.lpo-card.is-active{border-color:#86d19c;box-shadow:inset 4px 0 0 #16a34a}.lc-st{margin:4px 0 2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lc-st .lst-sub{display:inline;margin:0}
+.lpo-kpis .k-act{background:#16a34a!important;border-color:#15803d!important;color:#fff!important}.lpo-kpis .k-act b{color:#fff!important}.lpo-kpis .k-act i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:5px;animation:lstp 1.6s ease-in-out infinite}
+.l-rm{white-space:nowrap}.lrm{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;border:1px solid}
+.lrm-org{background:#f5f7fa;border-color:#dfe4ec;color:#5b6472}.lrm-ext{background:#eaf2fc;border-color:#9fc0ea;color:#1f5aa6}.lrm-used{background:#eefaf2;border-color:#a8dcb8;color:#166534}.lrm-cx{background:#fdecea;border-color:#f2b8b1;color:#a1281d}
+/* one-line LPO rows (15-20 on screen) */
+.lp-table tr.l1 td{padding:3px 8px!important;white-space:nowrap;vertical-align:middle;height:30px;line-height:1.15}
+.lp-table tr.l1 .ls{font-size:11px}
+.lp-table tr.l1 .lpo-no{font-size:13px}
+.lp-table tr.l1 .lst{padding:1px 8px;font-size:11px}
+.lp-table tr.l1 .ls-ag{margin:0 0 0 3px;font-size:10px;padding:1px 5px}
+.lp-table tr.l1 .lrm{padding:1px 6px;font-size:11px}
+.lp-table tr.l1 .la-b{width:24px;height:22px;font-size:11px;border-radius:6px}
+.lp-table tr.l1 .la{gap:3px}
+.lp-table td.l-ell{max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.lp-table td.l-sup.l-ell{max-width:190px}
+.l-warn{margin-left:4px;cursor:help}
+.la-b.la-sp{visibility:hidden}.lpo-card .la-b.la-sp{display:none}
+.lp-table thead th{padding:7px 8px}
+/* LPO page on a computer: tighter header so more rows fit */
+@media(min-width:900px){
+  body:has(.lp-list) .lp-tabs{margin-bottom:8px}body:has(.lp-list) .lp-tabs button{padding:7px 12px;font-size:13.5px}
+  body:has(.lp-list) .lpo-panel{padding:9px 12px;margin-bottom:8px}
+  .lp-filters{margin-top:7px}.lp-filters select,.lp-filters input{height:34px}
+  .lp-list>.lp-cap.lc-rec{display:none}
+}
+@media(max-width:1699px){.lp-table tr.l1 td:nth-child(10),.lp-table.lrec thead th:nth-child(10){display:none}.lp-table td.l-ell{max-width:125px}.lp-table td.l-sup.l-ell{max-width:140px}.lp-table tr.l1 .l-rm .ls{display:none}.lp-table tr.l1 td{padding:3px 6px!important}.lp-table tr.l1 .la-b{width:22px}.lp-table tr.l1 .la{gap:2px}}
 /* LPO Records: compact rows, one line of action buttons (as in the Reporting System) */
 .lp-table:not(.lpl-table) td{padding:6px 10px;vertical-align:middle;line-height:1.3}
 .lp-table .ls{font-size:11px;line-height:1.3}
@@ -1450,7 +1523,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.03-2026';
+const APP_VERSION = '4.11-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2039,8 +2112,11 @@ function toast(msg, kind) {
     const i = msg.indexOf(': '), title = i > 0 ? msg.slice(0, i) : msg, det = i > 0 ? msg.slice(i + 2) : '', del = /al-del/.test(kind);
     el.innerHTML = `<span class="tn-ic" aria-hidden="true">${del ? '➜' : '↩'}</span><span class="tn-tx"><strong>${esc(title)}</strong>${det ? `<span>${esc(det)}</span>` : ''}</span><button type="button" class="tn-x" aria-label="Close">✕</button>`;
     el.querySelector('.tn-x').onclick = () => el.remove();
-  } else el.textContent = msg;
-  $('#toast').appendChild(el); setTimeout(() => el.remove(), kind === 'alert' ? 9000 : 3800);
+  } else { el.classList.add('tx'); el.innerHTML = `<span class="tx-m"></span><button type="button" class="tx-x" aria-label="Close" title="Close">✕</button>`; el.querySelector('.tx-m').textContent = msg; el.querySelector('.tx-x').onclick = () => el.remove(); }
+  $('#toast').appendChild(el);
+  /* stays a little longer if it is a long message; pointing at it keeps it open; ✕ closes it */
+  let t = setTimeout(() => el.remove(), kind === 'alert' ? 9000 : Math.min(9000, 3800 + Math.max(0, String(msg).length - 60) * 40));
+  el.onmouseenter = () => clearTimeout(t); el.onmouseleave = () => { t = setTimeout(() => el.remove(), 2000); };
 }
 function openSheet(html, opt) {
   closeSheet();
@@ -3638,8 +3714,8 @@ function viewForm(id) {
     <label class="f">Agreement No (if already opened)<input id="b-agr" inputmode="numeric" value="${esc(v.agr)}" placeholder="15797"></label>
     <label class="f">Client name<input id="b-name" value="${esc(v.clientName)}" autocomplete="off" placeholder="Mohammed Khan"></label>
     <label class="f">Phone<input id="b-phone" type="tel" value="${esc(v.clientPhone)}" placeholder="050 123 4567"></label>
-    <label class="f">Delivery location<input id="b-loc" value="${esc(v.location)}" placeholder="Business Bay, Bay Square 3"></label>
-    <label class="f">Pickup location, if different<input id="b-ploc" value="${esc(v.pickupLocation)}" placeholder="Same as delivery"></label>
+    <label class="f">Delivery location<input id="b-loc" list="b-places" autocomplete="off" value="${esc(v.location)}" placeholder="Business Bay, Bay Square 3"></label><div class="pl-chips" id="b-plchips"></div>
+    <label class="f">Pickup location, if different<input id="b-ploc" list="b-places" autocomplete="off" value="${esc(v.pickupLocation)}" placeholder="Same as delivery"></label><datalist id="b-places">${lpoPlaces().map(x => `<option value="${esc(x)}">`).join('')}</datalist>
     <label class="f">Broker / Agent (optional)<input id="b-broker" list="b-brokers" autocomplete="off" value="${esc(v.broker)}" placeholder="Leave blank for a direct client"></label><datalist id="b-brokers">${brokerList().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
   </section>
   <section class="card"><h2>Car and dates</h2>
@@ -3678,7 +3754,7 @@ function viewForm(id) {
   </section>
   <p class="err" id="b-err" role="alert"></p>
   <div class="btnrow"><a class="btn" href="${id ? '#/booking/' + id : '#/home'}">Go back</a><button class="btn primary" id="b-save">${id ? 'Save changes' : 'Create booking'}</button></div>`;
-  const mount = () => {
+  const mount = () => { if ($('#b-plchips')) placeChips($('#b-plchips'), $('#b-loc'));
     const val = () => ({
       agr: $('#b-agr').value.trim(), name: $('#b-name').value.trim(), broker: ((($('#b-broker') || {}).value) || '').trim().replace(/\s+/g, ' '), phone: $('#b-phone').value.trim(), loc: $('#b-loc').value.trim(), ploc: $('#b-ploc').value.trim(),
       carId: $('#b-car').value, hire: { supplier: ($('#h-sup') || {}).value?.trim() || '', make: $('#h-make').value.trim(), model: $('#h-model').value.trim(), year: $('#h-year').value.trim(), color: $('#h-color').value.trim(), plate: $('#h-plate').value.trim().toUpperCase() }, date: $('#b-date').value, time: $('#b-time').value, days: parseInt($('#b-days').value, 10) || 0,
@@ -5048,16 +5124,37 @@ const printFoot = () => `<div class="p-foot">Printed by ${esc(S.me.name)} on ${e
 const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load the PDF maker. Check the internet connection.')); document.head.appendChild(s); });
 /* phones, tablets and home-screen apps block the print window, so there we build a real PDF file */
 const useFilePdf = () => window.FORCE_FILE_PDF || matchMedia('(pointer: coarse)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-function browserPrint(html, landscape) {
+function browserPrint(html, landscape, margin) {
   $('#print').innerHTML = html;
   let ps = $('#pagestyle'); if (!ps) { ps = document.createElement('style'); ps.id = 'pagestyle'; document.head.appendChild(ps); }
-  ps.textContent = `@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:12mm}`;
+  ps.textContent = `@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:${margin || '12mm'}}`;
   const imgs = $$('#print img'); let n = imgs.length;
   const go = () => setTimeout(() => window.print(), 150);
   if (!n) return go();
   imgs.forEach(i => { if (i.complete) { if (--n === 0) go(); } else { i.onload = i.onerror = () => { if (--n === 0) go(); }; } });
 }
-async function doPrint(html, landscape, fileName, forceFile) {
+/* WhatsApp: straight to the share sheet (WhatsApp is in it) — no extra choices.
+   If the phone wants one more tap first, a single green button is shown. On a computer without file
+   sharing, the PDF is saved and WhatsApp opens with the message ready, so the file just needs attaching. */
+async function pdfToWhatsApp(file, url, name, text, canShare) {
+  const title = name.replace(/\.pdf$/i, '');
+  const download = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+  const oneTap = (label, fn, note) => { const o = openSheet(`<h2>PDF ready</h2><p class="muted small" style="margin:2px 0 12px">${esc(name)}</p>
+      <button class="btn block wa-go" id="wa-go">${label}</button>${note ? `<p class="small muted" style="margin:10px 0 0">${note}</p>` : ''}
+      <div class="btnrow"><button class="btn" data-act="close">Close</button></div>`); o.querySelector('#wa-go').onclick = fn; };
+  if (canShare) {
+    closeSheet();
+    const share = async () => { try { await navigator.share({ files: [file], title, text: text || title }); closeSheet(); } catch (e) { if (e && e.name === 'AbortError') { closeSheet(); return; } throw e; } };
+    try { await share(); }
+    catch (e) { oneTap('🟢 Send on WhatsApp', () => share().catch(() => toast('Sharing was blocked on this phone.'))); }
+    return;
+  }
+  download();
+  const w = window.open('https://wa.me/?text=' + encodeURIComponent((text || title) + '\n(PDF attached)'), '_blank');
+  if (w) { closeSheet(); toast(`PDF saved to Downloads. WhatsApp opened: pick the chat and attach ${name}.`); }
+  else oneTap('🟢 Open WhatsApp', () => { window.open('https://wa.me/?text=' + encodeURIComponent((text || title) + '\n(PDF attached)'), '_blank'); closeSheet(); }, `The PDF is saved in Downloads. Attach <b>${esc(name)}</b> in the chat.`);
+}
+async function doPrint(html, landscape, fileName, forceFile, waText) {
   const name = (fileName || BR.short).replace(/[\\/:*?"<>|]+/g, '-').trim() + '.pdf';
   if (!forceFile && !useFilePdf()) return browserPrint(html, landscape);
   openSheet(`<h2>Preparing PDF…</h2><p class="muted">${esc(name)}</p><div class="pdf-spin" aria-hidden="true"></div>`);
@@ -5082,6 +5179,7 @@ async function doPrint(html, landscape, fileName, forceFile) {
     const file = new File([blob], name, { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+    if (waText != null) { pdfToWhatsApp(file, url, name, waText, canShare); return; }
     const o = openSheet(`<h2>PDF ready</h2><p class="muted" style="margin:4px 0 0">${esc(name)}, ${Math.max(1, Math.round(blob.size / 1024))} KB</p>
       <div class="btnrow">${canShare ? '<button class="btn primary" id="pdf-share">Share or save</button>' : ''}<a class="btn ${canShare ? '' : 'primary'}" id="pdf-open" href="${url}" target="_blank" rel="noopener">Open PDF</a><a class="btn" href="${url}" download="${esc(name)}">Download</a></div>
       <p class="small muted" style="margin:10px 0 0">${canShare ? 'Share or save sends it to WhatsApp, email, Files or Print.' : 'Open PDF shows it, and from there you can share or print it.'}</p>
@@ -5666,6 +5764,7 @@ function lpoSubscribe(L) {
   const put = () => { const all = new Map([...m2, ...m1]); S.lpos = [...all.values()].filter(x => !x.deleted).sort((a, b) => lpoSortKey(b) - lpoSortKey(a)); refresh(); };
   L.push(db.collection('lpos').where('openFlag', '==', true).onSnapshot(s => { m1.clear(); s.docs.forEach(d => m1.set(d.id, lpoNorm(d.id, d.data()))); put(); }, e => console.warn('lpos', e)));
   L.push(db.collection('lpos').where('date', '>=', addD(todayIso(), -45)).onSnapshot(s => { m2.clear(); s.docs.forEach(d => m2.set(d.id, lpoNorm(d.id, d.data()))); put(); }, e => console.warn('lpos recent', e)));
+  L.push(db.doc('meta/places').onSnapshot(d => { S.places = d.exists ? d.data().list || [] : null; }, () => { }));
   L.push(db.doc('meta/lpoLists').onSnapshot(d => { S.lpoLists = d.exists ? d.data() : {}; refresh(); }, () => { S.lpoLists = {}; }));
   /* suppliers, cars and vehicle types added, edited or deleted here: shown at once, applied by the Reporting System */
   L.push(db.collection('lpoListEdits').where('done', '==', false).onSnapshot(s => { S.lpoEdits = s.docs.map(d => ({ _id: d.id, ...d.data() })).sort((a, b) => String(a.at || '').localeCompare(String(b.at || ''))); refresh(); }, e => console.warn('lpo list edits', e)));
@@ -5693,55 +5792,90 @@ async function lpoNextNo(dateStr) {
 function lpoStampWrite(r) { return { src: 'booking', rev: Date.now(), revBy: S.me ? S.me.name : '', sig: lpoSig(r), openFlag: lpoOpenFlag(r), deleted: false }; }
 
 /* ---------- the printed LPO (same layout as the Reporting System) ---------- */
-function lpoDocHtml(r, kit, stamp) {
+function lpoDocHtml(r, kit, stamp, variant, viewNote) {
   kit = kit || {}; const co = kit.companyName || BR.company || 'Thomson Rent A Car LLC', logo = LOGO_URL || 'logo.png' /* the app's own premium logo */, tdc = 'border:1px solid #9AA3B2;padding:9px 8px;text-align:center';
-  const sig = stamp && kit.signature, stp = stamp && kit.stamp;
-  return `<div class="lpo-doc" style="padding:26px 30px 8px;position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:262mm;box-sizing:border-box;color:#1D2330;font:13px/1.45 Arial,Helvetica,sans-serif;background:#fff">
-  <div style="position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);opacity:.07;pointer-events:none"><img src="${logo}" alt="" style="height:130px"></div>
+  const sig = stamp && kit.signature, stp = stamp && kit.stamp; const lh = variant === 'lh'; /* letterhead paper: no logo, header or foot lines, 2 inch top margin (as in the Reporting System) */
+  return `<div class="lpo-doc" style="padding:${lh ? '2in 32px 10px' : '30px 32px 10px'};position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:278mm;box-sizing:border-box;color:#1D2330;font:13px/1.45 Arial,Helvetica,sans-serif;background:#fff">
+  ${lh ? '' : `<div style="position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);opacity:.07;pointer-events:none"><img src="${logo}" alt="" style="height:130px"></div>`}
   ${r.status === 'Cancelled' ? `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none"><div style="transform:rotate(-15deg);border:3px solid #C62828;outline:1px solid #C62828;outline-offset:3px;color:#C62828;padding:5px 16px;border-radius:6px;text-align:center;font-family:'Arial Black',Arial,sans-serif;opacity:.85;background:rgba(255,255,255,.35)"><div style="font-size:24px;font-weight:900;letter-spacing:3px;line-height:1.1">CANCELLED</div>${r.cancelledAt ? `<div style="font-size:10px;font-weight:700">${esc(lpoStamp(r.cancelledAt))}</div>` : ''}</div></div>` : ''}
   <div style="position:relative;z-index:1;display:flex;flex-direction:column;flex:1">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px">
-      <img src="${logo}" alt="${esc(co)}" style="height:80px;max-width:290px;object-fit:contain">
-      <div style="text-align:right;font-size:11px;line-height:1.5">TEL: +971 4 294 9677<br>P.O Box: 81766<br>Dubai, United Arab Emirates<br>Email: Accounts@thomsonrac.ae<br>www.thomsoncarrental.com</div>
+    ${lh ? '' : `<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px">
+      <img src="${logo}" alt="${esc(co)}" style="height:86px;max-width:300px;object-fit:contain">
+      <div style="text-align:right;font-size:11.5px;line-height:1.5">TEL: +971 4 294 9677<br>P.O Box: 81766<br>Dubai, United Arab Emirates<br>Email: Accounts@thomsonrac.ae<br>www.thomsoncarrental.com</div>
     </div>
-    <div style="height:4px;background:#2F55B0"></div><div style="height:2px;background:#F2B705;margin-top:2px"></div>
-    <div style="margin-top:24px;display:grid;grid-template-columns:56px auto;row-gap:12px;font-size:13.5px;justify-content:start"><b>Date:</b><span>${esc(ddmmyyyy(r.date))}</span><b>Ref:</b><span style="color:#C62828;font-weight:700">${esc(r.lpoNumber || '—')}</span></div>
-    <div style="display:flex;justify-content:center;margin:28px 0 24px"><div style="display:grid;grid-template-columns:auto max-content;column-gap:12px;row-gap:20px;align-items:baseline">
+    <div style="height:4px;background:#2F55B0"></div><div style="height:2px;background:#F2B705;margin-top:2px"></div>`}
+    <div style="margin-top:${lh ? 0 : 26}px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px"><div style="display:grid;grid-template-columns:56px auto;align-items:baseline;row-gap:12px;font-size:13.5px;justify-content:start"><b>Date:</b><span>${esc(ddmmyyyy(r.date))}</span><b>Ref:</b><span style="color:#C62828;font-weight:700">${esc(r.lpoNumber || '—')}</span></div>${viewNote ? lpoViewNote(r, lh) : ''}</div>
+    <div style="display:flex;justify-content:center;margin:30px 0 26px"><div style="display:grid;grid-template-columns:auto max-content;column-gap:12px;row-gap:20px;align-items:baseline">
       <span style="text-align:right;font-size:13.5px;color:#5B6472">To:</span><span style="font-size:14px;font-weight:700;color:#2F55B0;border-bottom:1.5px solid #2F55B0;padding-bottom:2px">${esc(lpoSupName(r) || '—')}</span>
       <span style="text-align:right;font-size:13.5px;color:#5B6472">Subject:</span><span style="font-size:14px;font-weight:700;color:#2F55B0;border-bottom:1.5px solid #2F55B0;padding-bottom:2px">Local Purchase Order</span></div></div>
-    <p style="font-size:13.5px;margin:0 0 10px">We are requesting you to provide us the car, as per the following detail:</p>
-    <table style="width:100%;border-collapse:collapse"><thead><tr>${['SN', 'Vehicle Type', 'Model', 'Color', 'Plate No', 'Rate', 'Period'].map(h => `<th style="border:1px solid #2F55B0;padding:8px;font-size:11.5px;background:#2F55B0;color:#fff;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact">${h}</th>`).join('')}</tr></thead>
+    <p style="font-size:13.5px;margin:0 0 10px;line-height:1.5">We are requesting you to provide us the car, as per the following detail:</p>
+    <table style="width:100%;border-collapse:collapse"><thead><tr>${['SN', 'Vehicle Type', 'Model', 'Color', 'Plate No', 'Rate', 'Period'].map(h => `<th style="border:1px solid #2F55B0;padding:8px;font-size:11.5px;background:#2F55B0;color:#fff;text-align:center;text-transform:none;letter-spacing:normal;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact">${h}</th>`).join('')}</tr></thead>
       <tbody><tr style="font-size:13px"><td style="${tdc}">1</td><td style="${tdc};font-weight:600">${esc(lpoTypeName(r) || '—')}</td><td style="${tdc}">${esc(r.model || '—')}</td><td style="${tdc}">${esc(r.color || '—')}</td><td style="${tdc};font-weight:600">${esc(r.plate ? formatPlateR(r.plate) : '—')}</td><td style="${tdc}">${esc(lpoRateWithUnit(r))}</td><td style="${tdc}">${esc(lpoPeriodText(r))}</td></tr></tbody></table>
-    <div style="margin-top:26px;display:grid;grid-template-columns:150px 1fr;row-gap:16px;column-gap:12px;font-size:13.5px;max-width:560px"><b>Delivery Date:</b><span>${esc(ddmmyyyy(r.deliveryDate))}</span><b>Delivery Time:</b><span>${esc(r.deliveryTime ? fmtT12(r.deliveryTime) : '—')}</span><b>Delivery Location:</b><span>${esc(r.deliveryLocation || '—')}</span></div>
-    <div style="margin-top:26px;font-size:13.5px;line-height:1.6"><p style="margin:0 0 10px">${esc(co)} will be responsible for all the fines, salik, or any other dues related to this contractual period.</p><p style="margin:0">Thank you for your business and continued cooperation with us.</p></div>
-    <div style="margin-top:36px;display:flex;align-items:flex-end"><div style="width:250px"><div style="height:92px;position:relative">${sig ? `<img src="${sig}" alt="signature" style="position:absolute;left:18px;bottom:-10px;height:104px;max-width:230px;object-fit:contain">` : ''}</div>
+    <div style="margin-top:28px;display:grid;grid-template-columns:150px 1fr;row-gap:16px;column-gap:12px;font-size:13.5px;max-width:560px"><b>Delivery Date:</b><span>${esc(ddmmyyyy(r.deliveryDate))}</span><b>Delivery Time:</b><span>${esc(r.deliveryTime ? fmtT12(r.deliveryTime) : '—')}</span><b>Delivery Location:</b><span>${esc(r.deliveryLocation || '—')}</span></div>
+    <div style="margin-top:28px;font-size:13.5px;line-height:1.6"><p style="margin:0 0 10px">${esc(co)} will be responsible for all the fines, salik, or any other dues related to this contractual period.</p><p style="margin:0">Thank you for your business and continued cooperation with us.</p></div>
+    ${!lh || sig || stp ? `<div style="margin-top:40px;display:flex;align-items:flex-end"><div style="width:250px"><div style="height:92px;position:relative">${sig ? `<img src="${sig}" alt="signature" style="position:absolute;left:18px;bottom:-10px;height:104px;max-width:230px;object-fit:contain">` : ''}</div>
       <div style="border-top:1px solid #1D2330;padding-top:6px;font-size:12px">Authorised Signatory</div><div style="font-size:13.5px;margin-top:3px"><b>For ${esc(co)}</b></div></div>
-      ${stp ? `<img src="${stp}" alt="company stamp" style="height:138px;width:auto;margin-left:-60px;margin-bottom:-12px;transform:rotate(-8deg);opacity:.9">` : ''}</div>
-    <div style="margin-top:auto;padding-top:16px"><div style="height:1px;background:#E2B33C"></div><div style="height:2px;background:#2F55B0;margin-top:2px"></div>
-      <div style="text-align:center;font-size:9.5px;color:#2F3B52;padding:6px 0 0">TEL +971 4 294 9677 · P.O Box 81766, Dubai, United Arab Emirates · Accounts@thomsonrac.ae · www.thomsoncarrental.com</div>
-      <div style="padding-top:4px;font-size:8.5px;color:#8A93A3;display:flex;justify-content:space-between;gap:10px"><span>${r.createdBy || r.createdAt ? `Created by ${esc(r.createdBy || '—')}${r.createdAt ? ' · ' + esc(lpoStamp(r.createdAt)) : ''}${r.editedAt ? ` · Last edited by ${esc(r.editedBy || '—')} · ${esc(lpoStamp(r.editedAt))}` : ''}` : 'System-generated LPO'}</span><span>LPO ${esc(r.lpoNumber || '')} · Page 1 of 1</span></div></div>
+      ${stp ? `<img src="${stp}" alt="company stamp" style="height:138px;width:auto;margin-left:-60px;margin-bottom:-12px;transform:rotate(-8deg);opacity:.9">` : ''}</div>` : ''}
+    <div style="margin-top:auto;padding-top:18px">${lh ? '' : `<div style="height:1px;background:#E2B33C"></div><div style="height:2px;background:#2F55B0;margin-top:2px"></div>
+      <div style="text-align:center;font-size:9.5px;color:#2F3B52;padding:6px 0 0">TEL +971 4 294 9677 · P.O Box 81766, Dubai, United Arab Emirates · Accounts@thomsonrac.ae · www.thomsoncarrental.com</div>`}
+      <div style="padding-top:${lh ? 4 : 4}px;margin-top:${lh ? 0 : 2}px;${lh ? 'border-top:1px solid #E3E6EC;' : ''}font-size:8.5px;color:#8A93A3;display:flex;justify-content:space-between;gap:10px"><span>${r.createdBy || r.createdAt ? `Created by ${esc(r.createdBy || '—')}${r.createdAt ? ' · ' + esc(lpoStamp(r.createdAt)) : ''}${r.editedAt ? ` · Last edited by ${esc(r.editedBy || '—')} · ${esc(lpoStamp(r.editedAt))}` : ''}` : 'System-generated LPO'}</span><span>LPO ${esc(r.lpoNumber || '')} · Page 1 of 1</span></div></div>
   </div></div>`;
 }
+/* the note shown on the LPO in the viewer only (never printed, saved or sent): extensions and the return to the supplier */
+function lpoViewNote(r, lh) {
+  const xs = lpoExtList(r), parts = [];
+  if (xs.length) parts.push(`<div style="font-weight:700;color:#1f5aa6">🔁 Extended${xs.length > 1 ? ` ${xs.length}×` : ''} → ends ${esc(dmyDash(lpoEndOf(r)))}${r.extendedTime ? ' ' + esc(fmtT12(r.extendedTime)) : ''}</div>`
+    + xs.map(x => `<div><b>+${x.days}d</b> ${esc(dmyDash(x.from).slice(0, 5))} → ${esc(dmyDash(x.to).slice(0, 5))}${x.at ? ` · <span style="color:#5B6472">${esc(lpoStamp(x.at).slice(0, 5))} ${esc(lpoStamp(x.at).slice(11))}${x.by ? ' ' + esc(x.by.split(' ')[0]) : ''}</span>` : ''}</div>`).join(''));
+  if (r.returnedOn) { const st = lpoStartOf(r), used = st ? Math.max(1, Math.round((parseDT(r.returnedOn + 'T12:00') - parseDT(st + 'T12:00')) / 864e5)) : 0, x = r.supplierExtra;
+    parts.push(`<div style="font-weight:700;color:#166534;${xs.length ? 'margin-top:4px' : ''}">↩ Returned ${esc(dmyDash(r.returnedOn))}${r.returnedTime ? ', ' + esc(fmtT12(r.returnedTime)) : ''}</div><div>${used ? `Actual used <b>${used} day${used > 1 ? 's' : ''}</b>` : ''}${x && x.hours ? ` · ${esc(x.hours)} h extra, ${x.charge === 'none' ? 'no charge' : x.charge === 'half' ? 'half day' : x.charge === 'full' ? 'full day' : esc(x.days || '') + ' day(s)'}` : ''}</div>`); }
+  if (!parts.length) return '';
+  return `<div class="lpo-vnote" style="position:relative;flex:none;width:270px;margin-top:2px;border:1.5px solid #9fc0ea;border-left:4px solid #2F55B0;background:#F1F6FD;border-radius:7px;padding:10px 10px 6px;font-size:10.5px;line-height:1.45;color:#1D2330;z-index:2">
+    <span style="position:absolute;top:-8px;right:8px;background:#2F55B0;color:#fff;font-size:8px;font-weight:700;letter-spacing:.06em;padding:1px 7px;border-radius:999px">VIEW ONLY · NOT PRINTED</span>${parts.join('')}</div>`;
+}
 const lpoFileName = r => `LPO ${String(r.lpoNumber || 'LPO').replace('/', '-')} - ${(lpoSupName(r) || 'Supplier').replace(/[\\/:*?"<>|]+/g, ' ')} - ${(lpoTypeName(r) || 'Car').replace(/[\\/:*?"<>|]+/g, ' ')}`;
+/* LPO viewer, as in the Reporting System: full screen, the A4 page in the middle, ‹ 1 of N › between LPOs,
+   Standard or Letterhead paper, stamp & signature on/off, Print / Save PDF / WhatsApp / Close */
 ACT['lpo-view'] = async ({ id }) => {
-  const r = lpoById(id); if (!r) return;
-  closeSheet(); const kit = await lpoKit(); S.lpoStamp = S.lpoStamp ?? true;
-  const o = openSheet(`<div class="lpo-vh"><h2>LPO ${esc(r.lpoNumber)}${r.status === 'Cancelled' ? ' <span class="chip cancelled">Cancelled</span>' : ''}</h2>
-      <label class="check" style="margin:0"><input type="checkbox" id="lv-st" ${S.lpoStamp ? 'checked' : ''}> <span>Stamp &amp; signature on print and PDF${!kit.stamp || !kit.signature ? '<br><span class="small" style="color:#b45309">⚠️ Not received from the Reporting System yet</span>' : '<br><span class="small muted">WhatsApp always includes them</span>'}</span></label></div>
-    <div class="btnrow lpo-vbtn"><button class="btn primary" id="lv-print">🖨 Print</button><button class="btn" id="lv-pdf">⬇ Save PDF</button><button class="btn wa" id="lv-wa">🟢 WhatsApp</button><button class="btn" data-act="close">✕ Close</button></div>
-    ${lpoExtBox(r)}${lpoRetLine(r)}
-    <div class="lpo-paper-wrap"><div class="lpo-paper" id="lv-doc">${lpoDocHtml(r, kit, S.lpoStamp)}</div></div>`, { wide: true });
-  const doc = () => lpoDocHtml(r, kit, S.lpoStamp);
-  o.querySelector('#lv-st').onchange = e => { S.lpoStamp = e.target.checked; o.querySelector('#lv-doc').innerHTML = doc(); lpoFitPaper(o); };
-  o.querySelector('#lv-print').onclick = () => browserPrint(doc(), false);
-  o.querySelector('#lv-pdf').onclick = () => doPrint(doc(), false, lpoFileName(r), true);
+  let r = lpoById(id); if (!r) return;
+  closeSheet(); const kit = await lpoKit(); S.lpoStamp = S.lpoStamp ?? true; S.lpoVariant = S.lpoVariant || 'std';
+  const nav = (S.lpoNav || []).filter(x => lpoById(x)); if (!nav.includes(r.id)) nav.unshift(r.id);
+  const has = kit.stamp && kit.signature;
+  const o = openSheet(`<div class="lv-bar">
+      <div class="lv-l"><div class="lv-nav"><button class="lv-arrow" id="lv-prev" aria-label="Previous LPO">‹</button><span id="lv-pos"></span><button class="lv-arrow" id="lv-next" aria-label="Next LPO">›</button></div>
+        <b class="lv-no" id="lv-no"></b>
+        <div class="lv-var" role="group"><button data-v="std">▣ Standard<span class="lv-long"> (Logo, Watermark &amp; Signature)</span></button><button data-v="lh">▭ Letterhead<span class="lv-long"> paper (No Logo — 2in top margin)</span></button></div>
+        <label class="lv-chk" title="${has ? 'WhatsApp always includes them' : 'Not received from the Reporting System yet'}"><input type="checkbox" id="lv-st" ${S.lpoStamp ? 'checked' : ''}> Stamp &amp; signature${has ? '' : ' ⚠️'}</label></div>
+      <div class="lv-r"><button class="btn sm primary" id="lv-print">🖨 Print</button><button class="btn sm" id="lv-pdf">⬇ Save PDF</button><button class="btn sm wa" id="lv-wa">🟢 WhatsApp</button><button class="btn sm" data-act="close">✕ Close</button></div></div>
+    <p class="lv-hint" id="lv-hint"></p>
+    <div class="lv-stage"><div id="lv-extra"></div><div class="lpo-paper-wrap"><div class="lpo-paper" id="lv-doc"></div></div></div>`, { full: true });
+  o.classList.add('lv-ov');
+  const doc = (v = S.lpoVariant) => lpoDocHtml(r, kit, S.lpoStamp, v);
+  const show = () => {
+    const i = nav.indexOf(r.id);
+    o.querySelector('#lv-pos').textContent = `${i + 1} of ${nav.length}`;
+    o.querySelector('#lv-prev').disabled = i <= 0; o.querySelector('#lv-next').disabled = i >= nav.length - 1;
+    o.querySelector('#lv-no').innerHTML = `LPO ${esc(r.lpoNumber)} ${lpoStatusHtml(r).split('<span class="lst-sub"')[0].replace(/<span class="ls-ag[\s\S]*$/, '')}`;
+    o.querySelectorAll('.lv-var button').forEach(x => x.classList.toggle('on', x.dataset.v === S.lpoVariant));
+    o.querySelector('#lv-hint').textContent = S.lpoVariant === 'lh' ? 'For printing directly onto your pre-printed letterhead paper: no logo, contact header or foot lines, and a 2 inch top margin to clear the printed header.' : '';
+    o.querySelector('#lv-extra').innerHTML = '';
+    o.querySelector('#lv-doc').innerHTML = lpoDocHtml(r, kit, S.lpoStamp, S.lpoVariant, true); lpoFitPaper(o);
+  };
+  const go = d => { const i = nav.indexOf(r.id) + d; if (i < 0 || i >= nav.length) return; r = lpoById(nav[i]) || r; show(); };
+  o.querySelector('#lv-prev').onclick = () => go(-1); o.querySelector('#lv-next').onclick = () => go(1);
+  o.querySelectorAll('.lv-var button').forEach(x => x.onclick = () => { S.lpoVariant = x.dataset.v; show(); });
+  o.querySelector('#lv-st').onchange = e => { S.lpoStamp = e.target.checked; show(); };
+  o.onkeydown = e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); };
+  o.tabIndex = -1; o.focus();
+  o.querySelector('#lv-print').onclick = () => browserPrint(doc(), false, '8mm');
+  o.querySelector('#lv-pdf').onclick = () => doPrint(doc(), false, lpoFileName(r) + (S.lpoVariant === 'lh' ? ' (letterhead)' : ''), true);
   o.querySelector('#lv-wa').onclick = () => ACT['lpo-wa']({ id: r.id });
-  lpoFitPaper(o);
+  show();
 };
 /* the A4 preview is scaled to fit the phone or panel width */
-function lpoFitPaper(o) { requestAnimationFrame(() => (o || document).querySelectorAll('.lpo-paper').forEach(p => { const w = p.parentElement.clientWidth || 360, k = Math.min(1, w / 760); p.style.transform = `scale(${k})`; p.parentElement.style.height = Math.ceil(p.scrollHeight * k) + 'px'; })); }
+function lpoFitPaper(o) { requestAnimationFrame(() => (o || document).querySelectorAll('.lpo-paper').forEach(p => { const w = p.parentElement.clientWidth || 360, k = Math.min(1, w / 760); p.style.transform = `scale(${k})`; p.style.marginLeft = Math.max(0, (w - 760 * k) / 2) + 'px'; p.parentElement.style.height = Math.ceil(p.scrollHeight * k) + 'px'; })); }
 function lpoExtBox(l) {
-  const ex = (l.extensions || []).filter(x => x && x.to); if (!ex.length && !l.extendedUntil) return '';
+  const ex = (l.extensions || []).filter(x => x && x.to && String(x.to).slice(0, 10) > String(x.from || '').slice(0, 10)); if (!ex.length && !l.extendedUntil) return '';
+  if (!(lpoEndOf(l) > lpoBaseEndOf(l))) return ''; /* "extended" to the same end date is not an extension */
   const rows = ex.length ? ex : [{ from: lpoBaseEndOf(l), to: l.extendedUntil, at: l.extendedAt, by: '' }];
   const last = rows[rows.length - 1];
   return `<div class="lpo-ext"><div class="le-h">🔁 LPO extended${rows.length > 1 ? ` (${rows.length} times)` : ''}</div>${rows.map(x => `<div>From <strong>${esc(dmyDash(x.from))}</strong> to <strong>${esc(dmyDash(x.to))}${x.toTime ? ', ' + esc(fmtT12(x.toTime)) : ''}</strong>${x.app === 'reporting' ? ' <span class="small muted">(Reporting System)</span>' : ''}</div>`).join('')}
@@ -5763,6 +5897,57 @@ async function loadLposMonth(m) {
   S.lposAllFor = m; if (S.route === 'lpos') render();
 }
 /* the LPO table fills the screen down to the menu bar and scrolls inside, so its header stays put */
+/* saved delivery addresses (our office first, airports): one tap to fill, ★ to save a new one */
+const PLACES_DEFAULT = ['Our office - Port Saeed, Deira, Dubai', 'Dubai Airport (DXB) Terminal 1', 'Dubai Airport (DXB) Terminal 2', 'Dubai Airport (DXB) Terminal 3', 'Al Maktoum Airport (DWC)'];
+const lpoPlaces = () => (S.places && S.places.length ? S.places : PLACES_DEFAULT);
+async function placesSave(list) { S.places = list; try { await db.doc('meta/places').set({ list, by: S.me.name, at: nowLocal() }); } catch (e) { toast(/permission|insufficient/i.test(String(e.code || e.message)) ? 'Not saved: publish the new firestore.rules (4.05) in Firebase first.' : 'Not saved: ' + (e.message || e)); } }
+function placeChips(box, input, onPick) {
+  const draw = () => {
+    const v = input.value.trim(), list = lpoPlaces(), known = list.some(x => x.toLowerCase() === v.toLowerCase());
+    box.innerHTML = list.map((x, i) => `<span class="pl-chip${x.toLowerCase() === v.toLowerCase() ? ' on' : ''}"><button type="button" data-i="${i}">${i === 0 ? '🏢' : /airport/i.test(x) ? '✈️' : '📍'} ${esc(x.replace(/^Our office - /, 'Office · '))}</button>${isStaff() ? `<button type="button" class="pl-x" data-x="${i}" title="Remove from saved addresses">✕</button>` : ''}</span>`).join('')
+      + (v && !known && isStaff() ? `<button type="button" class="pl-save" title="Keep this address for next time">★ Save address</button>` : '');
+    box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { input.value = list[+b.dataset.i]; draw(); onPick && onPick(); });
+    box.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => { const x = list[+b.dataset.x]; if (!await ask({ title: 'Remove this saved address?', text: esc(x), ok: 'Remove' })) return; await placesSave(list.filter((_, j) => j !== +b.dataset.x)); draw(); });
+    const sv = box.querySelector('.pl-save'); if (sv) sv.onclick = async () => { await placesSave([...list, v.replace(/\s+/g, ' ')]); toast('Address saved.', 'ok'); draw(); };
+  };
+  input.addEventListener('input', draw); draw();
+}
+/* every real extension of an LPO: from, to, how many days, when and by whom */
+function lpoExtList(r) {
+  const base = lpoBaseEndOf(r), end = lpoEndOf(r); if (!(end && base && end > base)) return [];
+  let ex = (r.extensions || []).filter(x => x && x.to && String(x.to).slice(0, 10) > String(x.from || '').slice(0, 10));
+  if (!ex.length) ex = [{ from: base, to: end, at: r.extendedAt, by: r.editedBy || '', toTime: r.extendedTime }];
+  return ex.map(x => { const f = String(x.from || base).slice(0, 10), t = String(x.to).slice(0, 10);
+    return { from: f, to: t, toTime: x.toTime || '', days: Math.max(1, Math.round((parseDT(t + 'T12:00') - parseDT(f + 'T12:00')) / 864e5)), at: x.at || '', by: x.by || '' }; });
+}
+/* Remarks: Original (as sent), Extended (to the new date), or Actual used (days, once the car went back to the supplier) */
+function lpoRemarkHtml(r) {
+  if (r.status === 'Cancelled') return '<span class="lrm lrm-cx">Cancelled</span>';
+  const base = lpoBaseEndOf(r), end = lpoEndOf(r), ext = end && base && end > base;
+  const upd = r.extendedAt ? lpoStamp(r.extendedAt) : '';
+  if (r.returnedOn) {
+    const st = lpoStartOf(r), used = st ? Math.max(1, Math.round((parseDT(r.returnedOn + 'T12:00') - parseDT(st + 'T12:00')) / 864e5)) : 0;
+    return `<span class="lrm lrm-used">Actual used</span><div class="ls">${used ? `${used} day${used > 1 ? 's' : ''} · ` : ''}back ${esc(dmyDash(r.returnedOn))}</div>${ext ? `<div class="ls">was extended to ${esc(dmyDash(end))}</div>` : ''}`;
+  }
+  if (ext) { const xs = lpoExtList(r), tot = xs.reduce((a, x) => a + x.days, 0), last = xs[xs.length - 1] || {};
+    return `<span class="lrm lrm-ext">Extended +${tot} day${tot > 1 ? 's' : ''}${xs.length > 1 ? ` (${xs.length}×)` : ''}</span><div class="ls"><b>${esc(dmyDash(base))} → ${esc(dmyDash(end))}</b>${last.toTime ? ', ' + esc(fmtT12(last.toTime)) : ''}</div>${last.at || upd ? `<div class="ls">on ${esc(lpoStamp(last.at || r.extendedAt))}${last.by ? ' · ' + esc(last.by) : ''}</div>` : ''}`; }
+  return '<span class="lrm lrm-org">Original</span>';
+}
+/* one clear status per LPO: Active (running now) stands out; Upcoming, Ended (car not returned yet), Returned, Cancelled */
+function lpoStatus(r) {
+  if (r.status === 'Cancelled') return { k: 'cx', t: 'Cancelled' };
+  if (r.returnedOn) return { k: 'ret', t: 'Returned', sub: dmyDash(r.returnedOn) };
+  const now = Date.now(), st = parseDT(`${lpoStartOf(r)}T${r.deliveryTime || '00:00'}`).getTime(), en = parseDT(lpoEnd(r)).getTime();
+  if (st > now) return { k: 'up', t: 'Upcoming', sub: 'from ' + dmyDash(lpoStartOf(r)) };
+  if (en < now) return { k: 'end', t: 'Ended', sub: 'not returned yet' };
+  return { k: 'act', t: 'Active', sub: 'until ' + dmyDash(lpoEndOf(r)) };
+}
+function lpoStatusHtml(r) {
+  const x = lpoStatus(r), bs = lpoBookings(r), refs = r.bookingRefs || [];
+  const ag = x.k === 'cx' ? '' : bs.length ? `<span class="ls-ag ok" title="Client booking / agreement">🔗 ${esc(bs[0].oldRef ? 'Agr ' + bs[0].oldRef : bs[0].ref)}${bs.length > 1 ? ' +' + (bs.length - 1) : ''}</span>`
+    : refs.length ? `<span class="ls-ag ok">🔗 ${esc(refs[0])}</span>` : x.k === 'ret' ? '' : '<span class="ls-ag no" title="No client booking or agreement is linked to this LPO">No agreement</span>';
+  return `<span class="lst lst-${x.k}">${x.k === 'act' ? '<i></i>' : ''}${x.t}</span>${x.sub ? `<span class="lst-sub">${esc(x.sub)}</span>` : ''}${ag}`;
+}
 function lpoFitTable() {
   const w = document.querySelector('.lp-list .lp-tablewrap'); if (!w) return;
   if (innerWidth < 900) { w.style.maxHeight = ''; return; }
@@ -5792,36 +5977,49 @@ function viewLpos() {
       <button class="la-b" data-act="lpo-pdf" data-id="${r.id}" title="Save PDF">⬇</button>
       <button class="la-b wa" data-act="lpo-wa" data-id="${r.id}" title="WhatsApp (PDF)">💬</button>
       ${canLpo() && r.status !== 'Cancelled' ? `<button class="la-b" data-act="lpo-edit" data-id="${r.id}" title="Edit">✏️</button>` : ''}
-      ${canLpo() && r.status !== 'Cancelled' && !r.returnedOn ? `<button class="la-b la-warn" data-act="lpo-cancel" data-id="${r.id}" title="Cancel LPO">⊘</button>` : isAdmin() && r.status === 'Cancelled' ? `<button class="la-b" data-act="lpo-restore" data-id="${r.id}" title="Restore">↺</button>` : ''}
+      ${canLpo() && r.status !== 'Cancelled' && !r.returnedOn ? `<button class="la-b la-warn" data-act="lpo-cancel" data-id="${r.id}" title="Cancel LPO">⊘</button>` : isAdmin() && r.status === 'Cancelled' ? `<button class="la-b" data-act="lpo-restore" data-id="${r.id}" title="Restore">↺</button>` : '<span class="la-b la-sp" aria-hidden="true"></span>'}
       <button class="la-b more" data-act="lpo-more" data-id="${r.id}" title="More: book for client, extend, returned, cancel">⋯</button></div>`;
   const subRow = r => { const bs = lpoBookings(r), late = bs.filter(b => b.pickupAt > lpoEnd(r));
-    const x = [lpoExtBox(r), lpoRetLine(r), lpoGapHtml(r), late.length ? `<div class="lpo-warn">⚠️ Booking ${esc(late[0].ref)} returns ${esc(dmyS(late[0].pickupAt))}, after this LPO ends. Extend the LPO with the supplier.</div>` : ''].filter(Boolean).join('');
+    const x = [lpoGapHtml(r), late.length ? `<div class="lpo-warn">⚠️ Booking ${esc(late[0].ref)} returns ${esc(dmyS(late[0].pickupAt))}, after this LPO ends. Extend the LPO with the supplier.</div>` : ''].filter(Boolean).join('');
     return x; };
-  const tr = r => { const sub = subRow(r);
-    return `<tr class="lp-row${r.status === 'Cancelled' ? ' is-cancelled' : ''}${sub ? ' has-sub' : ''}" data-act="lpo-view" data-id="${r.id}">
-      <td><button type="button" class="lpo-no" data-act="lpo-view" data-id="${r.id}">${esc(r.lpoNumber || '—')}</button><div class="ls">${esc(dmyDash(r.date))}</div><div class="lts">${chip(r)}${bkTag(r)}</div></td>
-      <td class="l-sup">${esc(lpoSupName(r) || '—')}</td>
-      <td><b>${esc(lpoTypeName(r) || '—')}</b><div class="ls">${esc([r.model, r.color].filter(Boolean).join(' · '))}</div></td>
+  /* one line per LPO, so 15-20 fit on the screen; details show when you point at a cell */
+  const dm = d => d ? dmyDash(d).slice(0, 6) + String(d).slice(2, 4) : '';
+  const tr = r => { const sub = subRow(r), st = lpoStatus(r), bs = lpoBookings(r), refs = r.bookingRefs || [];
+    const ag = st.k === 'cx' || st.k === 'ret' ? '' : bs.length || refs.length ? `<span class="ls-ag ok" title="Client booking / agreement">🔗 ${esc(bs.length ? (bs[0].oldRef ? bs[0].oldRef : bs[0].ref) : refs[0])}</span>` : '<span class="ls-ag no" title="No client booking or agreement is linked to this LPO">No agr.</span>';
+    const warn = sub ? `<span class="l-warn" title="${esc(sub.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())}">⚠️</span>` : '';
+    const xs = lpoExtList(r), tot = xs.reduce((q, x) => q + x.days, 0), last = xs[xs.length - 1] || {};
+    const rm = st.k === 'cx' ? '<span class="lrm lrm-cx">Cancelled</span>'
+      : r.returnedOn ? (() => { const s0 = lpoStartOf(r), u = s0 ? Math.max(1, Math.round((parseDT(r.returnedOn + 'T12:00') - parseDT(s0 + 'T12:00')) / 864e5)) : 0; return `<span class="lrm lrm-used">Actual used</span> <span class="ls">${u ? u + 'd · ' : ''}back ${esc(dm(r.returnedOn))}</span>`; })()
+      : xs.length ? `<span class="lrm lrm-ext">Extended +${tot}d${xs.length > 1 ? ' (' + xs.length + '×)' : ''}</span> <span class="ls">→ <b>${esc(dm(lpoEndOf(r)))}</b>${last.at ? ' · on ' + esc(lpoStamp(last.at).slice(0, 5) + ' ' + lpoStamp(last.at).slice(11)) : ''}${last.by ? ' · ' + esc(last.by.split(' ')[0]) : ''}</span>`
+      : '<span class="lrm lrm-org">Original</span>';
+    const rmTitle = xs.map(x => `+${x.days} day(s): ${dmyDash(x.from)} → ${dmyDash(x.to)}${x.at ? ', extended on ' + lpoStamp(x.at) : ''}${x.by ? ' by ' + x.by : ''}`).join('\n');
+    return `<tr class="lp-row l1${r.status === 'Cancelled' ? ' is-cancelled' : ''}${st.k === 'act' ? ' is-active' : ''}" data-act="lpo-view" data-id="${r.id}">
+      <td><button type="button" class="lpo-no" data-act="lpo-view" data-id="${r.id}">${esc(r.lpoNumber || '—')}</button> <span class="ls">${esc(dm(r.date))}</span></td>
+      <td class="l-st" title="${esc(st.t + (st.sub ? ' · ' + st.sub : ''))}"><span class="lst lst-${st.k}">${st.k === 'act' ? '<i></i>' : ''}${st.t}</span> ${ag}${warn}</td>
+      <td class="l-sup l-ell" title="${esc(lpoSupName(r))}">${esc(lpoSupName(r) || '—')}</td>
+      <td class="l-rm" title="${esc(rmTitle)}">${rm}</td>
+      <td class="l-ell" title="${esc([lpoTypeName(r), r.model, r.color].filter(Boolean).join(' · '))}"><b>${esc(lpoTypeName(r) || '—')}</b> <span class="ls">${esc([r.model, r.color].filter(Boolean).join(' · '))}</span></td>
       <td class="l-pl">${esc(r.plate ? formatPlateR(r.plate) : 'TBC')}</td>
-      <td><b>${esc(lpoRateText(r.rate, r.taxType))}</b><div class="ls">per ${isMonthlyLpo(r) ? 'month' : 'day'}</div></td>
-      <td>${esc(lpoPeriodText(r))}${r.extendedUntil ? `<div class="ls ext">🔁 to ${esc(dmyDash(lpoEndOf(r)))}</div>` : ''}</td>
-      <td>${esc(dmyDash(r.deliveryDate))}<div class="ls">${esc(r.deliveryTime ? fmtT12(r.deliveryTime) : '')}${r.deliveryLocation ? ' · ' + esc(r.deliveryLocation) : ''}</div></td>
-      <td><div class="ls">${esc(r.createdBy || '')}</div><div class="ls">${esc(r.createdAt ? lpoStamp(r.createdAt) : '')}</div></td>
-      <td class="l-act">${acts(r)}</td></tr>${sub ? `<tr class="lpo-subrow"><td colspan="9">${sub}</td></tr>` : ''}`; };
-  const card = r => `<div class="lpo-card${r.status === 'Cancelled' ? ' is-cancelled' : ''}">
-      <div class="lc-1"><button type="button" class="lpo-no" data-act="lpo-view" data-id="${r.id}">${esc(r.lpoNumber || '—')}</button>${chip(r)}${bkTag(r)}<span class="lc-dt">${esc(dmyDash(r.date))}</span></div>
+      <td class="l-nw"><b>${esc(lpoRateText(r.rate, r.taxType))}</b><span class="ls">/${isMonthlyLpo(r) ? 'mo' : 'day'}</span></td>
+      <td class="l-nw">${esc(lpoPeriodText(r))}</td>
+      <td class="l-ell" title="${esc([dmyDash(r.deliveryDate), r.deliveryTime ? fmtT12(r.deliveryTime) : '', r.deliveryLocation].filter(Boolean).join(' · '))}">${esc(dm(r.deliveryDate))} <span class="ls">${esc(r.deliveryTime ? fmtT12(r.deliveryTime) : '')}${r.deliveryLocation ? ' · ' + esc(r.deliveryLocation) : ''}</span></td>
+      <td class="l-ell ls" title="${esc([r.createdBy, r.createdAt ? lpoStamp(r.createdAt) : ''].filter(Boolean).join(' · '))}">${esc((r.createdBy || '').split(' ')[0])} ${esc(r.createdAt ? lpoStamp(r.createdAt).slice(0, 5) + ' ' + lpoStamp(r.createdAt).slice(11) : '')}</td>
+      <td class="l-act">${acts(r)}</td></tr>`; };
+  const card = r => `<div class="lpo-card${r.status === 'Cancelled' ? ' is-cancelled' : ''}${lpoStatus(r).k === 'act' ? ' is-active' : ''}">
+      <div class="lc-1"><button type="button" class="lpo-no" data-act="lpo-view" data-id="${r.id}">${esc(r.lpoNumber || '—')}</button><span class="lc-dt">${esc(dmyDash(r.date))}</span></div><div class="lc-st">${lpoStatusHtml(r)}${lpoRemarkHtml(r).replace(/<div class="ls">/g, '<span class="ls">').replace(/<\/div>/g, '</span>')}</div>
       <div class="lc-sup">${esc(lpoSupName(r) || '—')}</div>
       <div class="lc-car"><b>${esc(lpoTypeName(r) || '—')}</b> <span class="ls">${esc([r.model, r.color].filter(Boolean).join(' · '))}</span> <span class="plate">${esc(r.plate ? formatPlateR(r.plate) : 'TBC')}</span></div>
       <div class="lc-row"><span><b>${esc(lpoRateText(r.rate, r.taxType))}</b> / ${isMonthlyLpo(r) ? 'month' : 'day'}</span><span>${esc(lpoPeriodText(r))}</span></div>
       <div class="lc-row ls"><span>🚚 ${esc(dmyDash(r.deliveryDate))}${r.deliveryTime ? ', ' + esc(fmtT12(r.deliveryTime)) : ''}</span><span>${esc(r.deliveryLocation || '')}</span></div>
       ${subRow(r)}${acts(r)}</div>`;
+  S.lpoNav = rows.map(r => r.id);
   const loading = loads && (S.lposAll == null || S.lposAllFor !== m);
   const empty = `<div class="empty"><h3>No LPOs here</h3><p>${view === 'active' ? 'LPOs still running show here. Older ones are under By month and All.' : view === 'all' ? 'No LPOs have come from the Reporting System yet: see the box above.' : 'Try another month, supplier or car type.'}</p></div>`;
   const Lk = S.lpoLists || {}, rev = +Lk.rev || 0, per = view === 'all' ? 'All dates' : mLabel(m);
   const html = `${lpoTabsHtml('records')}
     <section class="lpo-panel">
       <div class="lp-top">
-        <div class="lpo-kpis"><span><b>${rows.length}</b> LPOs</span><span><b>${nSup}</b> Suppliers</span><span><b>${nCars}</b> Cars</span><span class="${nCancel ? 'red' : ''}"><b>${nCancel}</b> Cancelled</span><span class="lp-per">${esc(per)}</span><span class="lpo-next" id="lpo-next">Next LPO <b>…</b></span>
+        <div class="lpo-kpis"><span><b>${rows.length}</b> LPOs</span><span class="k-act"><i></i><b>${rows.filter(r => lpoStatus(r).k === 'act').length}</b> Active</span><span><b>${nSup}</b> Suppliers</span><span><b>${nCars}</b> Cars</span><span class="${nCancel ? 'red' : ''}"><b>${nCancel}</b> Cancelled</span><span class="lp-per">${esc(per)}</span><span class="lpo-next" id="lpo-next">Next LPO <b>…</b></span>
           ${rev ? `<span class="lp-link" title="LPOs come from and go to the Thomson Reporting System">↔ Linked · ${esc(lpoStamp(new Date(rev).toISOString()).slice(11))}</span>` : ''}</div>
         <div class="lp-btns">${isAdmin() ? `<button class="btn sm" data-act="lpo-grace" title="B2B grace when a car goes back to the supplier">⚙ Grace ${lpoGrace()} h</button>` : ''}<button class="btn" data-act="lpo-export">📤 Export</button>${canLpo() ? '<button class="btn primary" data-act="lpo-edit">+ Make New LPO</button>' : ''}</div>
       </div>
@@ -5834,9 +6032,9 @@ function viewLpos() {
       </div>
     </section>
     <section class="lpo-panel lp-list">
-      <div class="lp-cap"><span><b>${rows.length}</b> LPOs · ${esc(per)}</span><span class="ls">Click a row to preview · ⋯ for book for client, extend, returned</span></div>
+      <div class="lp-cap lc-rec"><span><b>${rows.length}</b> LPOs · ${esc(per)}</span><span class="ls">Click a row to preview · ⋯ for book for client, extend, returned</span></div>
       ${loading ? '<p class="muted" style="padding:12px">Loading LPOs…</p>' : !rows.length ? empty : `
-      <div class="lp-tablewrap"><table class="lp-table"><thead><tr><th>LPO no / date</th><th>Supplier</th><th>Car</th><th>Plate</th><th>Rate</th><th>Period</th><th>Delivery</th><th>Created</th><th class="l-act">Actions</th></tr></thead>
+      <div class="lp-tablewrap"><table class="lp-table lrec"><thead><tr><th>LPO no / date</th><th>Status</th><th>Supplier</th><th>Remarks</th><th>Car</th><th>Plate</th><th>Rate</th><th>Period</th><th>Delivery</th><th>Created</th><th class="l-act">Actions</th></tr></thead>
         <tbody>${rows.map(tr).join('')}</tbody></table></div>
       <div class="lp-cards">${rows.map(card).join('')}</div>`}
     </section>`;
@@ -5850,7 +6048,7 @@ function viewLpos() {
   };
   return { title: 'LPO & Sub Lease', html, mount, wide: true, full: true };
 }
-ACT['lpo-print'] = async ({ id }) => { const r = lpoById(id); if (!r) return; const kit = await lpoKit(); browserPrint(lpoDocHtml(r, kit, S.lpoStamp ?? true), false); };
+ACT['lpo-print'] = async ({ id }) => { const r = lpoById(id); if (!r) return; const kit = await lpoKit(); browserPrint(lpoDocHtml(r, kit, S.lpoStamp ?? true), false, '8mm'); };
 ACT['lpo-pdf'] = async ({ id }) => { const r = lpoById(id); if (!r) return; const kit = await lpoKit(); doPrint(lpoDocHtml(r, kit, S.lpoStamp ?? true), false, lpoFileName(r), true); };
 /* ⋯ on an LPO: everything else you can do with it */
 ACT['lpo-more'] = ({ id }) => {
@@ -5883,7 +6081,7 @@ function viewLpoLists(tab) {
     title = 'Sub Lease Vehicles'; count = rows.length; addBtn = '+ Add Vehicle'; head = ['S.No', 'Plate', 'Vehicle type', 'Model', 'Colour', 'Supplier', 'LPOs', ''];
     note = 'The master list of which car (by plate) belongs to which supplier.';
     extra = `<select id="lpo-lsup"><option value="">All suppliers</option>${L.suppliers.map(x => `<option value="${esc(x.id)}" ${S.lpoLsup === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
-    body = rows.map((c, i) => `<tr><td class="sn">${i + 1}</td><td class="l-pl">${esc(formatPlateR(c.plate))}${pendTag(c.id)}</td><td>${esc(typeName(c.vehicleTypeId) || c.vehicleTypeName || '—')}</td><td>${esc(c.model || '—')}</td><td>${esc(c.color || '—')}</td><td>${esc(supName(c.supplierId) || '—')}</td><td class="num">${nL(r => plateKey(r.plate) === plateKey(c.plate) && r.status !== 'Cancelled') || '—'}</td>${actB('car', c.id)}</tr>`);
+    body = rows.map((c, i) => `<tr class="lp-row" data-act="lpol-edit" data-k="car" data-id="${esc(c.id)}" title="Open: details, LPOs and agreements"><td class="sn">${i + 1}</td><td class="l-pl">${esc(formatPlateR(c.plate))}${pendTag(c.id)}</td><td>${esc(typeName(c.vehicleTypeId) || c.vehicleTypeName || '—')}</td><td>${esc(c.model || '—')}</td><td>${esc(c.color || '—')}</td><td>${esc(supName(c.supplierId) || '—')}</td><td class="num">${nL(r => plateKey(r.plate) === plateKey(c.plate) && r.status !== 'Cancelled') || '—'}</td>${actB('car', c.id)}</tr>`);
   } else if (tab === 'suppliers') {
     const rows = L.suppliers.filter(x => !q || [x.name, x.contactPerson, x.contactPhone, x.phone, x.tradeLicenseNo].join(' ').toLowerCase().includes(q));
     const inc = L.suppliers.filter(x => !x.contactPerson || !x.contactPhone).length;
@@ -5937,26 +6135,70 @@ ACT['lpol-edit'] = ({ k, id }) => {
       if (await lpoListWrite('supplier', 'save', id || lpoUid('sls'), data)) { closeSheet(); toast(`${data.name} ${isNew ? 'added' : 'saved'}.`, 'ok'); }
     };
   } else if (k === 'car') {
+    /* as in the Reporting System: Edit Sub Lease Vehicle — the vehicle, and where it is used (LPOs and agreements) */
     const x = isNew ? { supplierId: S.lpoLsup || '' } : L.cars.find(z => z.id === id) || {};
-    const tn = x.vehicleTypeName || (L.types.find(t => t.id === x.vehicleTypeId) || {}).name || '';
-    const o = openSheet(`<h2>${isNew ? 'Add vehicle' : 'Edit vehicle'}</h2><p class="muted small" style="margin-top:-4px">A sub-lease car (by plate) and the supplier it belongs to.</p>
-      <div class="grid2"><label class="f">Plate No <span class="req-mark">*</span><input id="lc-plate" autocapitalize="characters" value="${esc(x.plate ? formatPlateR(x.plate) : '')}" placeholder="14199-K"></label>
-        <label class="f">Supplier <span class="req-mark">*</span><select id="lc-sup"><option value="">— choose —</option>${L.suppliers.map(z => `<option value="${esc(z.id)}" ${z.id === x.supplierId ? 'selected' : ''}>${esc(z.name)}</option>`).join('')}</select></label></div>
-      <label class="f">Vehicle type <span class="req-mark">*</span><input id="lc-type" list="lc-types" value="${esc(tn)}" placeholder="GMC Yukon"><datalist id="lc-types">${L.types.map(t => `<option value="${esc(t.name)}">`).join('')}</datalist></label>
-      <div class="grid2"><label class="f">Model (year) <span class="req-mark">*</span><input id="lc-model" inputmode="numeric" maxlength="4" value="${esc(x.model || '')}" placeholder="2025"></label><label class="f">Colour <span class="req-mark">*</span><input id="lc-color" value="${esc(x.color || '')}" placeholder="Black"></label></div>
-      <p class="err" id="lc-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="lc-save">${isNew ? 'Add vehicle' : 'Save'}</button></div>`, { wide: true });
-    o.querySelector('#lc-save').onclick = async () => {
-      const v = s => o.querySelector(s).value.trim(), plate = formatPlateR(v('#lc-plate')), sup = v('#lc-sup'), tname = v('#lc-type'), model = v('#lc-model'), color = v('#lc-color'), miss = [];
-      if (!plate) miss.push('Plate No'); else if (!/^\d{1,6}-[A-Z]{1,3}$/.test(plate)) miss.push('a real Plate No (number and letter, e.g. 14199-K)');
-      if (!sup) miss.push('Supplier'); if (!tname) miss.push('Vehicle type'); if (!/^\d{4}$/.test(model)) miss.push('Model year as 4 digits'); if (!color) miss.push('Colour');
+    const t0 = L.types.find(t => t.id === x.vehicleTypeId) || L.types.find(t => t.name === x.vehicleTypeName);
+    const oldPlate = x.plate ? formatPlateR(x.plate) : '';
+    const o = openSheet(`<div class="lpo-fh ed-h"><div><h2>🚗 ${isNew ? 'Add Sub Lease Vehicle' : 'Edit Sub Lease Vehicle — ' + esc(oldPlate)}</h2><p class="small" style="margin:2px 0 0">Plate, car, model, colour and supplier are required</p></div><button class="ed-x" data-act="close" aria-label="Close">✕</button></div>
+      <div class="ed-body">
+      <section class="ed-sec"><h3><span>1</span> Vehicle</h3>
+        <div class="ed-g3"><label class="f">Plate number <span class="req-mark">*</span><input id="lc-plate" autocapitalize="characters" value="${esc(oldPlate)}" placeholder="14199-K"></label>
+          <label class="f">Vehicle type <span class="req-mark">*</span><span class="ed-row"><select id="lc-tsel"><option value="">— choose —</option>${L.types.map(t => `<option value="${esc(t.id)}" ${t0 && t0.id === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}<option value="__new">+ New vehicle type…</option></select><button type="button" class="btn sm" id="lc-tnew" title="Add a vehicle type">+</button></span>
+            <input id="lc-type" class="hidden" placeholder="New type, e.g. GMC Yukon"></label>
+          <label class="f">Model <span class="req-mark">*</span><input id="lc-model" inputmode="numeric" maxlength="4" value="${esc(x.model || '')}" placeholder="2025"></label></div>
+        <div class="ed-g2"><label class="f">Colour <span class="req-mark">*</span><input id="lc-color" value="${esc(x.color || '')}" placeholder="Black"></label>
+          <label class="f">Supplier <span class="req-mark">*</span><select id="lc-sup"><option value="">— choose —</option>${L.suppliers.map(z => `<option value="${esc(z.id)}" ${z.id === x.supplierId ? 'selected' : ''}>${esc(z.name)}</option>`).join('')}</select></label></div></section>
+      ${isNew ? '' : `<section class="ed-sec"><h3><span>2</span> Used on <small>changing the plate asks whether to update these too</small></h3><div id="lc-used" class="ed-used muted small">Looking up LPOs and agreements…</div></section>`}
+      <p class="err" id="lc-err"></p></div>
+      <div class="btnrow ed-f"><button class="btn" data-act="close">${canLpo() ? 'Cancel' : 'Close'}</button>${canLpo() ? `<button class="btn primary" id="lc-save">💾 ${isNew ? 'Add vehicle' : 'Save changes'}</button>` : ''}</div>`, { wide: true });
+    o.querySelector('.sheet').classList.add('ed-dlg');
+    const tsel = o.querySelector('#lc-tsel'), tin = o.querySelector('#lc-type');
+    const newType = () => { tsel.value = '__new'; tin.classList.remove('hidden'); tin.focus(); };
+    o.querySelector('#lc-tnew').onclick = newType; tsel.onchange = () => { if (tsel.value === '__new') newType(); else tin.classList.add('hidden'); };
+    /* Used on: LPOs with this plate, and client agreements / bookings with this car */
+    let usedL = [];
+    if (!isNew) (async () => {
+      const pk = plateKey(oldPlate), seen = new Map();
+      [...(S.lpos || []), ...(S.lposAll || [])].forEach(r => { if (plateKey(r.plate) === pk) seen.set(r.id, r); });
+      try { (await db.collection('lpos').where('plate', '==', oldPlate).get()).docs.forEach(d => { if (!seen.has(d.id)) seen.set(d.id, lpoNorm(d.id, d.data())); }); } catch (e) { }
+      usedL = [...seen.values()].filter(r => !r.deleted).sort((a, c) => lpoSortKey(c) - lpoSortKey(a));
+      const bk = new Map(), fleet = S.cars.filter(c => plateKey(c.plate) === pk);
+      [...S.day.values(), ...S.active.values()].forEach(b => { if (plateKey(b.plate) === pk) bk.set(b.id, b); });
+      for (const c of fleet) { try { (await db.collection('bookings').where('carId', '==', c.id).get()).docs.forEach(d => bk.set(d.id, { id: d.id, ...d.data() })); } catch (e) { } }
+      const bs = [...bk.values()].filter(b => b.status !== 'cancelled').sort((a, c) => String(c.deliveryAt || '').localeCompare(String(a.deliveryAt || '')));
+      const box = o.querySelector('#lc-used'); if (!box) return;
+      box.classList.remove('muted');
+      const bst = b => b.status === 'onrent' ? '<span class="lst lst-act"><i></i>On rent</span>' : b.status === 'booked' ? '<span class="lst lst-up">Booked</span>' : '<span class="lst lst-ret">Returned</span>';
+      box.innerHTML = `<div class="ed-ut"><h4>📄 ${usedL.length} LPO${usedL.length === 1 ? '' : 's'}</h4>${usedL.length ? `<div class="ed-tw"><table class="lp-table ed-tab"><thead><tr><th>LPO</th><th>Status</th><th>Supplier</th><th>Period</th><th>Rate</th></tr></thead><tbody>${usedL.map(r => `<tr class="lp-row" data-lpo="${esc(r.id)}"><td><b class="ed-link">${esc(r.lpoNumber)}</b><div class="ls">${esc(dmyDash(r.date))}</div></td><td>${lpoStatusHtml(r).replace(/<span class="ls-ag[\s\S]*$/, '')}</td><td>${esc(lpoSupName(r))}</td><td>${esc(dmyDash(lpoStartOf(r)))} → ${esc(dmyDash(lpoEndOf(r)))}<div class="ls">${esc(lpoPeriodText(r))}</div></td><td>${esc(lpoRateText(r.rate, r.taxType))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted small" style="margin:0">No LPO with this plate yet.</p>'}</div>
+        <div class="ed-ut"><h4>📑 ${bs.length} agreement${bs.length === 1 ? '' : 's'} / booking${bs.length === 1 ? '' : 's'}</h4>${bs.length ? `<div class="ed-tw"><table class="lp-table ed-tab"><thead><tr><th>Agreement</th><th>Status</th><th>Client</th><th>Delivery → Return</th></tr></thead><tbody>${bs.map(b => `<tr class="lp-row" data-bk="${esc(b.id)}"><td><b class="ed-link">${esc(b.oldRef ? 'RA# ' + b.oldRef : b.ref)}</b>${b.oldRef ? `<div class="ls">${esc(b.ref)}</div>` : ''}</td><td>${bst(b)}</td><td>${esc(b.clientName || '')}</td><td>${esc(fmtDate(String(b.deliveryAt || b.deliveryDate || '').slice(0, 10)))} → ${esc(fmtDate(String(b.pickupAt || b.pickupDate || '').slice(0, 10)))}</td></tr>`).join('')}</tbody></table></div><p class="muted small" style="margin:4px 0 0">Agreements keep the plate they were made with.</p>` : '<p class="muted small" style="margin:0">No agreement or booking with this car yet.</p>'}</div>`;
+      box.querySelectorAll('[data-bk]').forEach(tr => tr.onclick = () => { closeSheet(); go('#/booking/' + tr.dataset.bk); });
+      box.querySelectorAll('[data-lpo]').forEach(tr => tr.onclick = () => ACT['lpo-view']({ id: tr.dataset.lpo }));
+    })();
+    if (!canLpo()) o.querySelectorAll('.ed-sec input,.ed-sec select,#lc-tnew').forEach(el => el.disabled = true);
+    if (canLpo()) o.querySelector('#lc-save').onclick = async () => {
+      const v = q => o.querySelector(q).value.trim(), plate = formatPlateR(v('#lc-plate')), sup = v('#lc-sup'), model = v('#lc-model'), color = v('#lc-color'), miss = [];
+      const tid = tsel.value, tname = tid === '__new' ? v('#lc-type') : (L.types.find(t => t.id === tid) || {}).name || '';
+      if (!plate) miss.push('Plate number'); else if (!/^\d{1,6}-[A-Z]{1,3}$/.test(plate)) miss.push('a real plate number (number and letter, e.g. 14199-K)');
+      if (!tname) miss.push('Vehicle type'); if (!/^\d{4}$/.test(model)) miss.push('Model year as 4 digits'); if (!color) miss.push('Colour'); if (!sup) miss.push('Supplier');
       const dupe = plate && L.cars.find(c => c.id !== id && plateKey(c.plate) === plateKey(plate));
       if (dupe) { o.querySelector('#lc-err').textContent = `${plate} is already registered under ${(L.suppliers.find(z => z.id === dupe.supplierId) || {}).name || 'another supplier'}.`; return; }
       if (plate && S.cars.some(c => !isSub(c) && plateKey(c.plate) === plateKey(plate))) miss.unshift(`${plate} is your own car, not a sub-lease car`);
       if (miss.length) { o.querySelector('#lc-err').textContent = 'Please fill in: ' + miss.join(', '); return; }
-      let t = L.types.find(z => z.name.trim().toLowerCase() === tname.toLowerCase());
-      if (!t) { t = { id: lpoUid('vt'), name: tname.replace(/\b\w/g, ch => ch.toUpperCase()), model: '' }; if (!await lpoListWrite('type', 'save', t.id, { name: t.name, model: model })) return; }
+      let t = tid && tid !== '__new' ? L.types.find(z => z.id === tid) : L.types.find(z => z.name.trim().toLowerCase() === tname.toLowerCase());
+      if (!t) { t = { id: lpoUid('vt'), name: tname.replace(/\b\w/g, ch => ch.toUpperCase()), model: '' }; if (!await lpoListWrite('type', 'save', t.id, { name: t.name, model })) return; }
       const data = { plate, supplierId: sup, vehicleTypeId: t.id, vehicleTypeName: t.name, model, color: color.replace(/\b\w/g, ch => ch.toUpperCase()) };
-      if (await lpoListWrite('car', 'save', id || lpoUid('slv'), data)) { closeSheet(); toast(`${plate} ${isNew ? 'added to Sub Lease Vehicles' : 'saved'}.`, 'ok'); }
+      /* plate changed: offer to change it on the LPOs too (they are shared with the Reporting System) */
+      let fixL = false;
+      if (!isNew && oldPlate && plateKey(oldPlate) !== plateKey(plate) && usedL.length) {
+        fixL = await ask({ title: `Change ${oldPlate} to ${plate} on ${usedL.length} LPO${usedL.length > 1 ? 's' : ''} too?`, text: 'Choose Go back to change only the car list. Agreements keep the plate they were made with.', ok: `Yes, update ${usedL.length} LPO${usedL.length > 1 ? 's' : ''}` });
+        if (!fixL && !await ask({ title: 'Change only the car list?', text: `The LPOs keep ${esc(oldPlate)}.`, ok: 'Yes, car list only' })) return;
+      }
+      if (!await lpoListWrite('car', 'save', id || lpoUid('slv'), data)) return;
+      if (fixL) {
+        try { const bt = db.batch(); usedL.forEach(r => { const n = { ...r, plate, editedBy: S.me.name, editedAt: nowLocal() }; bt.set(db.doc('lpos/' + r.id), { plate, editedBy: n.editedBy, editedAt: n.editedAt, ...lpoStampWrite(n) }, { merge: true }); }); await bt.commit(); }
+        catch (e) { toast('The car is saved, but the LPOs could not be updated: ' + (e.message || e)); return; }
+      }
+      closeSheet(); toast(`${plate} ${isNew ? 'added to Sub Lease Vehicles' : 'saved'}${fixL ? ` and changed on ${usedL.length} LPO${usedL.length > 1 ? 's' : ''}` : ''}.`, 'ok');
     };
   } else {
     const x = isNew ? {} : L.types.find(z => z.id === id) || {};
@@ -6020,7 +6262,7 @@ ACT['lpo-grant'] = async () => {
   catch (e) { toast(friendlyError(e)); }
 };
 /* WhatsApp always sends the LPO with the company stamp and signature */
-ACT['lpo-wa'] = async ({ id }) => { const r = lpoById(id); if (!r) return; const kit = await lpoKit(); if (!kit.stamp || !kit.signature) toast('⚠️ The stamp and signature have not come from the Reporting System yet. Open the Reporting System as Admin once, then try again.'); doPrint(lpoDocHtml(r, kit, true), false, lpoFileName(r), true); };
+ACT['lpo-wa'] = async ({ id }) => { const r = lpoById(id); if (!r) return; const kit = await lpoKit(); if (!kit.stamp || !kit.signature) toast('⚠️ The stamp and signature have not come from the Reporting System yet. Open the Reporting System as Admin once, then try again.'); doPrint(lpoDocHtml(r, kit, true), false, lpoFileName(r), true, `Local Purchase Order ${r.lpoNumber} - ${lpoSupName(r)}\n${lpoTypeName(r)} ${r.plate ? formatPlateR(r.plate) : ''}`.trim()); };
 ACT['lpo-open'] = ({ q }) => { S.lpoQ = q || ''; S.lpoView = (S.lpos || []).some(x => x.lpoNumber === q) ? 'recent' : 'month'; S.lpoMonth = ''; S.lposAll = null; go('#/lpos'); };
 
 /* ---------- New / edit LPO: the Reporting System's form, with a live preview ---------- */
@@ -6070,7 +6312,8 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
           <label class="check" style="align-self:end;padding-bottom:12px"><input type="checkbox" id="lf-ext" ${d.extendable ? 'checked' : ''}> Extendable</label></div></section>
       <section class="lpo-sec"><h3><span>4</span> Delivery</h3>
         <div class="grid2"><label class="f">Delivery date <span class="req-mark">*</span><input type="date" id="lf-dd" value="${esc(d.deliveryDate)}"></label><label class="f">Delivery time <span class="req-mark">*</span><input type="time" id="lf-dt" value="${esc(d.deliveryTime)}"></label></div>
-        <label class="f">Delivery location <span class="req-mark">*</span><input id="lf-dl" value="${esc(d.deliveryLocation)}" placeholder="e.g. Dubai Airport Terminal 3"></label>
+        <label class="f">Delivery location <span class="req-mark">*</span><input id="lf-dl" list="lf-places" autocomplete="off" value="${esc(d.deliveryLocation || (d.isNew ? (lpoPlaces()[0] || '') : ''))}" placeholder="e.g. Dubai Airport Terminal 3"><datalist id="lf-places">${lpoPlaces().map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+        <div class="pl-chips" id="lf-plchips"></div>
         <label class="f">Notes (internal — not printed)<textarea id="lf-notes" rows="2">${esc(d.notes || '')}</textarea></label></section>
       <p class="err" id="lf-err"></p>
     </div>
@@ -6123,6 +6366,7 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
   };
   g('#lf-plate').addEventListener('change', () => { const c = carByPlate(g('#lf-plate').value); if (c) { g('#lf-plate').value = formatPlateR(c.plate); if (!g('#lf-sup').value.trim()) { g('#lf-sup').value = supName(c.supplierId); lastSupId = c.supplierId; fillPlates(); } } sync(); });
   fillPlates();
+  placeChips(g('#lf-plchips'), g('#lf-dl'), () => sync());
   const supKey = n => String(n || '').toUpperCase().replace(/L\.?\s*L\.?\s*C\.?/g, '').replace(/[^A-Z0-9]/g, '');
   const fillSups = () => { g('#lf-sups').innerHTML = L.suppliers.map(z => `<option value="${esc(z.name)}">`).join(''); g('#nc-sup').innerHTML = '<option value="">— choose —</option>' + L.suppliers.map(z => `<option value="${esc(z.id)}">${esc(z.name)}</option>`).join(''); };
   fillSups();
@@ -7265,7 +7509,7 @@ async function checkVersion(manual) {
 ACT.checkver = () => checkVersion(true);
 ACT.reloadapp = () => { doUpdate(); };
 /* small gold note at the bottom, once per new version per device (as in the Reporting System) */
-const APP_WHATS_NEW = 'LPO tables: the header line stays in place while the rows scroll. Add and edit suppliers, sub-lease cars and vehicle types (shared with the Reporting System). Shortcut buttons on booking cards, booking View as an A4 page, wider calendar and new menu icons.';
+const APP_WHATS_NEW = 'The view-only extension / return note now sits in a small box beside Date and Ref on the LPO. Messages at the bottom now have ✕ to close them. LPO list is one compact line per LPO (about 20 on screen). LPO Remarks show each extension (+days, dates, when and by whom), and the LPO viewer shows it on the page as a view-only note (not printed). Tap a sub-lease car to see its LPOs and agreements (Edit Sub Lease Vehicle, as in the Reporting System). LPO list has a Status column (Active stands out), the LPO opens in a full-screen viewer like the Reporting System (Standard or Letterhead paper), and delivery addresses can be saved. LPO page now has exactly the same layout and margins as the Reporting System, and the stamp & signature have their own tab. LPO tables: the header line stays in place while the rows scroll. Add and edit suppliers, sub-lease cars and vehicle types (shared with the Reporting System). Shortcut buttons on booking cards, booking View as an A4 page, wider calendar and new menu icons.';
 function versionNote() {
   let seen = ''; try { seen = localStorage.getItem('tb-seen-version') || ''; } catch (e) { }
   if (seen === APP_VERSION) return;
