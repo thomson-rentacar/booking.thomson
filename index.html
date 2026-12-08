@@ -1252,6 +1252,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 .lpo-kpis>span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;color:#4a5568}
 .lpo-kpis>span b{color:#14284b;font-size:14px;margin-right:2px}.lpo-kpis>span.red b{color:#c62828}
 .lpo-kpis .lpo-next{border:1px dashed #e0b25a;background:#fff8ec;color:#8a5a00}.lpo-kpis .lpo-next b{color:#c62828;font-family:ui-monospace,Menlo,monospace}
+.lpo-link{margin:4px 0 8px;padding:9px 12px;border-radius:12px;font-size:13px}.lpo-link.ok{background:#eaf7ef;border:1px solid #bfe3cc;color:#1f6b3c}.lpo-link.warn{background:#fff8ec;border:1px solid #f0d49a;color:#6b4a00}.lpo-link ol{margin:6px 0 0;padding-left:20px}.lpo-link li{margin:4px 0}
 .lpo-filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.lpo-filters select,.lpo-filters input{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;font:inherit}
 .lpo-filters input{flex:1 1 220px}
 .lpo-row{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;display:grid;grid-template-columns:1fr;gap:6px}
@@ -1308,7 +1309,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '3.93-2026';
+const APP_VERSION = '3.94-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -5599,9 +5600,10 @@ async function loadLposMonth(m) {
   S.lposAllFor = m; if (S.route === 'lpos') render();
 }
 function viewLpos() {
-  const view = S.lpoView || 'active', m = S.lpoMonth ?? todayIso().slice(0, 7), q = (S.lpoQ || '').trim().toLowerCase();
-  if (view === 'month' && (S.lposAll == null || S.lposAllFor !== m)) { loadLposMonth(m); }
-  const src = view === 'active' ? (S.lpos || []).filter(lpoOpen) : view === 'month' ? (S.lposAll || []) : (S.lpos || []);
+  const view = S.lpoView || 'active', m = view === 'all' ? '' : view === 'month' ? (S.lpoMonth ?? todayIso().slice(0, 7)) : '', q = (S.lpoQ || '').trim().toLowerCase();
+  const loads = view === 'month' || view === 'all';
+  if (loads && (S.lposAll == null || S.lposAllFor !== m)) { loadLposMonth(m); }
+  const src = view === 'active' ? (S.lpos || []).filter(lpoOpen) : loads ? (S.lposAll || []) : (S.lpos || []);
   const L = lpoLists();
   const rows = src.filter(r => (!S.lpoSup || r.supplierId === S.lpoSup) && (!q || [r.lpoNumber, r.plate, lpoSupName(r), lpoTypeName(r), ...(r.bookingRefs || []), r.clientName].join(' ').toLowerCase().includes(q) || plateHit(r.plate, q)));
   const months = []; for (let i = 0; i < 12; i++) { const d = parseDT(todayIso().slice(0, 7) + '-15T12:00'); d.setMonth(d.getMonth() - i); months.push(localStr(d).slice(0, 7)); }
@@ -5630,12 +5632,13 @@ function viewLpos() {
   const html = `<div class="lpo-top">
       <div class="lpo-kpis"><span><b>${rows.length}</b> LPOs</span><span><b>${nSup}</b> Suppliers</span><span><b>${nCars}</b> Cars</span><span class="${nCancel ? 'red' : ''}"><b>${nCancel}</b> Cancelled</span><span class="lpo-next" id="lpo-next">Next LPO <b>…</b></span></div>
       ${canLpo() ? '<button class="btn primary" data-act="lpo-edit">+ Make New LPO</button>' : ''}</div>
-    <div class="seg left" role="group">${[['active', `Active ${(S.lpos || []).filter(lpoOpen).length}`], ['month', 'By month'], ['recent', 'Recent']].map(([k, l]) => `<button class="${view === k ? 'on' : ''}" data-act="lpoview" data-v="${k}">${l}</button>`).join('')}</div>
-    <div class="lpo-filters">${view === 'month' ? `<select id="lpo-m"><option value="">All dates</option>${months.map(x => `<option value="${x}" ${x === m ? 'selected' : ''}>${mLabel(x)}</option>`).join('')}</select>` : ''}
+    ${lpoLinkBox()}
+    <div class="seg left" role="group">${[['active', `Active ${(S.lpos || []).filter(lpoOpen).length}`], ['recent', 'Last 45 days'], ['month', 'By month'], ['all', 'All LPOs']].map(([k, l]) => `<button class="${view === k ? 'on' : ''}" data-act="lpoview" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="lpo-filters">${view === 'month' ? `<select id="lpo-m">${months.map(x => `<option value="${x}" ${x === m ? 'selected' : ''}>${mLabel(x)}</option>`).join('')}</select>` : ''}
       <select id="lpo-sup"><option value="">All suppliers</option>${L.suppliers.map(x => `<option value="${esc(x.id)}" ${S.lpoSup === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
       <input id="lpo-q" type="search" value="${esc(S.lpoQ || '')}" placeholder="Search LPO no., plate or supplier"></div>
     ${isAdmin() ? `<p class="small muted" style="margin:6px 2px">B2B grace when returning to suppliers: <button class="btn sm" data-act="lpo-grace">${lpoGrace()} hours</button></p>` : ''}
-    ${view === 'month' && S.lposAll == null ? '<p class="muted">Loading LPOs…</p>' : rows.length ? rows.map(card).join('') : `<div class="empty"><h3>No LPOs here</h3><p>${view === 'active' ? 'LPOs that are still running show here. Old LPOs are under By month.' : 'Try another month or supplier.'}</p></div>`}
+    ${loads && (S.lposAll == null || S.lposAllFor !== m) ? '<p class="muted">Loading LPOs…</p>' : rows.length ? rows.map(card).join('') : `<div class="empty"><h3>No LPOs here</h3><p>${view === 'active' ? 'LPOs that are still running show here. Older LPOs are under By month and All LPOs.' : view === 'all' ? 'No LPOs have come from the Reporting System yet: see the box above.' : 'Try another month or supplier.'}</p></div>`}
     <p class="small muted" style="margin:12px 2px">LPOs are shared with the Thomson Reporting System: one made or edited in either app shows in both.</p>`;
   const mount = () => {
     let t; $('#lpo-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.lpoQ = e.target.value; render(); const i = $('#lpo-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); });
@@ -5645,7 +5648,26 @@ function viewLpos() {
   };
   return { title: 'LPO & Sub Lease', html, mount, wide: true };
 }
-ACT.lpoview = ({ v }) => { S.lpoView = v; if (v === 'month') S.lposAll = null; render(); };
+ACT.lpoview = ({ v }) => { S.lpoView = v; if (v === 'month' || v === 'all') { S.lposAll = null; S.lposAllFor = null; } render(); };
+/* is the Reporting System sending its LPOs? shown at the top of the LPO page */
+function lpoLinkBox() {
+  const L = S.lpoLists || {}, rev = +L.rev || 0;
+  if (rev) return `<div class="lpo-link ok">↔ Linked with the Reporting System · last copy ${esc(lpoStamp(new Date(rev).toISOString()))}${L.lpoCount != null ? ` · ${L.lpoCount} LPOs on file` : ''}</div>`;
+  if (!isAdmin()) return '<div class="lpo-link warn">The Reporting System has not sent its LPOs yet. Ask the admin to check the link.</div>';
+  const readers = (S.users || []).filter(u => u.role === 'reader' && u.active !== false), noPerm = readers.filter(u => !u.lpoEdit);
+  return `<div class="lpo-link warn"><strong>⚠️ No LPOs received from the Reporting System yet.</strong>
+    <ol>
+      <li>${!readers.length ? 'There is no <strong>Reader (Reporting link)</strong> login. Create it in Settings → Users and roles.' : noPerm.length ? `The Reporting login <strong>${esc(noPerm.map(u => u.name || u.username).join(', '))}</strong> can't write LPOs yet. <button class="btn sm primary" data-act="lpo-grant">✓ Allow LPOs for ${noPerm.length > 1 ? 'them' : 'it'}</button>` : '✓ The Reporting login is allowed to write LPOs.'}</li>
+      <li>Publish the <strong>firestore.rules</strong> from version 3.93 or later in Firebase (thomson-booking → Firestore → Rules).</li>
+      <li>Open the <strong>Reporting System as Admin</strong> and wait a minute. Its Settings → Booking app link shows "↔ LPOs shared with the Booking app" when it works, or the reason if it doesn't.</li>
+    </ol></div>`;
+}
+ACT['lpo-grant'] = async () => {
+  if (!isAdmin()) return;
+  const noPerm = (S.users || []).filter(u => u.role === 'reader' && u.active !== false && !u.lpoEdit);
+  try { for (const u of noPerm) await db.doc('users/' + u.id).update({ lpoEdit: true }); noPerm.forEach(u => u.lpoEdit = true); toast('✓ The Reporting login can now write LPOs. Open the Reporting System as Admin to send them across.', 'ok'); render(); }
+  catch (e) { toast(friendlyError(e)); }
+};
 ACT['lpo-wa'] = async ({ id }) => { const r = lpoById(id); if (!r) return; const kit = await lpoKit(); doPrint(lpoDocHtml(r, kit, S.lpoStamp ?? true), false, lpoFileName(r), true); };
 ACT['lpo-open'] = ({ q }) => { S.lpoQ = q || ''; S.lpoView = (S.lpos || []).some(x => x.lpoNumber === q) ? 'recent' : 'month'; S.lpoMonth = ''; S.lposAll = null; go('#/lpos'); };
 
