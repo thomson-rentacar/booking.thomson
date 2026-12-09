@@ -1517,6 +1517,8 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 .lp-table tr.is-sel td{background:#eef3fd!important}
 .lp-bulk{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:7px 12px;background:#14284b;color:#fff;border-radius:9px;font-size:13px}.lp-bulk .btn.sm{height:30px}.lp-bulk .btn:not(.danger){background:#fff}
 .la-b.okb{width:auto;padding:0 8px;font-weight:700;color:#166534;background:#f1fbf4;border-color:#bfe5cb}
+/* PIN boxes: text boxes shown as dots, so browsers don't fill in the saved sign-in password (and the email into the next box) */
+.pinbox{-webkit-text-security:disc;text-security:disc}
 /* LPO Records: compact rows, one line of action buttons (as in the Reporting System) */
 .lp-table:not(.lpl-table) td{padding:6px 10px;vertical-align:middle;line-height:1.3}
 .lp-table .ls{font-size:11px;line-height:1.3}
@@ -1626,7 +1628,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.31-2026';
+const APP_VERSION = '4.32-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -3152,7 +3154,7 @@ ACT.cancelbk = ({ id }) => {
   const b = getB(id); if (!b) return;
   const o = openSheet(`<h2>Cancel ${esc(b.oldRef ? 'agreement ' + b.oldRef : b.ref)}?</h2><p class="muted">${esc(b.clientName)} · ${carLabel(b)}<br>The booking stays in history as cancelled and the car becomes available.</p>
     <label class="f">Reason<input id="cx-why" placeholder="Client cancelled"></label>
-    <label class="f">Cancel PIN<input id="cx-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"></label>
+    <label class="f">Cancel PIN<input id="cx-pin" type="text" class="pinbox" data-lpignore="true" data-1p-ignore="true" data-form-type="other" inputmode="numeric" autocomplete="one-time-code" placeholder="••••"></label>
     <p class="err" id="cx-err"></p><div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn danger" id="cx-ok">Cancel booking</button></div>`);
   o.querySelector('#cx-ok').onclick = async ev => {
     const why = o.querySelector('#cx-why').value.trim(); if (!why) { o.querySelector('#cx-err').textContent = 'Enter a reason.'; return; }
@@ -5277,9 +5279,9 @@ function viewSettings() {
     <label class="f">Default VAT mode<select id="st-mode"><option value="plus" ${s.defaultVatMode !== 'incl' ? 'selected' : ''}>Price + VAT</option><option value="incl" ${s.defaultVatMode === 'incl' ? 'selected' : ''}>VAT inclusive</option></select></label></div>
     <div class="grid2"><label class="f">CC charge options %<input id="st-cc" value="${esc(s.ccOptions || '4,5')}" placeholder="4,5"></label><label class="f">Default CC %<input id="st-ccd" type="number" inputmode="decimal" step="0.01" value="${esc(s.defaultCc ?? 5)}"></label></div></section>
   <section class="card"><h2>PINs</h2><p class="small muted" style="margin:0">Leave a box blank to keep the current PIN.</p>
-    <div class="grid2"><label class="f">Delete PIN<input id="st-pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="4 to 8 digits"></label>
-    <label class="f">Reset PIN<input id="st-rpin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="6 to 8 digits"></label></div>
-    <div class="grid2"><label class="f">Cancel PIN ${s.cancelPinHash ? '<span class="small" style="color:#15803d">✓ set</span>' : '<span class="small" style="color:#b45309">not set yet</span>'}<input id="st-cpin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="4 to 8 digits"></label></div>
+    <div class="grid2"><label class="f">Delete PIN<input id="st-pin" type="text" class="pinbox" data-lpignore="true" data-1p-ignore="true" data-form-type="other" inputmode="numeric" autocomplete="one-time-code" placeholder="4 to 8 digits"></label>
+    <label class="f">Reset PIN<input id="st-rpin" type="text" class="pinbox" data-lpignore="true" data-1p-ignore="true" data-form-type="other" inputmode="numeric" autocomplete="one-time-code" placeholder="6 to 8 digits"></label></div>
+    <div class="grid2"><label class="f">Cancel PIN ${s.cancelPinHash ? '<span class="small" style="color:#15803d">✓ set</span>' : '<span class="small" style="color:#b45309">not set yet</span>'}<input id="st-cpin" type="text" class="pinbox" data-lpignore="true" data-1p-ignore="true" data-form-type="other" inputmode="numeric" autocomplete="one-time-code" placeholder="4 to 8 digits"></label></div>
     <p class="small muted" style="margin:6px 0 0">Delete PIN: asked before deleting a booking or car. Reset PIN: asked before resetting data. Cancel PIN: asked before anyone cancels a booking or an LPO (give it to the staff who may cancel). Use different PINs.</p></section>
   <section class="card danger-zone"><h2>Reset data</h2><p class="small" style="margin:0">Erase bookings, cars or other records to start fresh. Needs the Reset PIN.</p>
     <div class="btnrow"><a class="btn danger" href="#/reset">Open reset data</a></div></section>
@@ -6474,7 +6476,7 @@ ACT['lpo-bulkcancel'] = () => {
   const ls = [...(S.lpoSel || [])].map(lpoById).filter(l => l && l.status !== 'Cancelled'); if (!ls.length) return;
   const o = openSheet(`<h2>Cancel ${ls.length} LPO${ls.length > 1 ? 's' : ''}?</h2><p class="muted">${ls.map(l => `<b>${esc(l.lpoNumber)}</b> ${esc(lpoSupName(l))} · ${esc(formatPlateR(l.plate))}`).join('<br>')}</p>
     <p class="small muted">They are kept and marked <strong>CANCELLED</strong> (numbers are not used again), here and in the Reporting System.</p>
-    <label class="f">Cancel PIN<input id="lx-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"></label>
+    <label class="f">Cancel PIN<input id="lx-pin" type="text" class="pinbox" data-lpignore="true" data-1p-ignore="true" data-form-type="other" inputmode="numeric" autocomplete="one-time-code" placeholder="••••"></label>
     <p class="err" id="lx-err"></p><div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn danger" id="lx-ok">Cancel ${ls.length} LPO${ls.length > 1 ? 's' : ''}</button></div>`);
   o.querySelector('#lx-ok').onclick = async ev => {
     ev.target.disabled = true; if (!await cancelPinOk(o, '#lx-pin', '#lx-err')) { ev.target.disabled = false; return; }
@@ -6974,7 +6976,7 @@ ACT['lpo-close'] = ({ id }) => {
 ACT['lpo-cancel'] = ({ id }) => {
   const l = lpoById(id); if (!l || !canLpo()) return;
   const o = openSheet(`<h2>Cancel LPO ${esc(l.lpoNumber)}?</h2><p class="muted">${esc(lpoSupName(l))} · ${esc(lpoCarName(l))} ${esc(formatPlateR(l.plate))}<br>The LPO is kept and marked <strong>CANCELLED</strong> (the number is not used again). It shows as cancelled in the Reporting System too.</p>
-    <label class="f">Cancel PIN<input id="lx-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"></label>
+    <label class="f">Cancel PIN<input id="lx-pin" type="text" class="pinbox" data-lpignore="true" data-1p-ignore="true" data-form-type="other" inputmode="numeric" autocomplete="one-time-code" placeholder="••••"></label>
     <p class="err" id="lx-err"></p><div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn danger" id="lx-ok">Cancel LPO</button></div>`);
   o.querySelector('#lx-ok').onclick = async ev => {
     ev.target.disabled = true;
@@ -8009,7 +8011,7 @@ function viewReset() {
   <section class="card"><h2>2. Choose what to erase</h2>
     ${RESET_SETS.map(s => `<label class="check rs-opt"><input type="checkbox" value="${s.k}"><span><strong>${s.label}</strong><br><span class="small muted">${s.note}</span></span></label>`).join('')}</section>
   <section class="card"><h2>3. Confirm</h2>
-    <label class="f">Reset PIN<input id="rs-pin" type="password" inputmode="numeric" autocomplete="off"></label>
+    <label class="f">Reset PIN<input id="rs-pin" type="text" class="pinbox" data-lpignore="true" data-1p-ignore="true" data-form-type="other" inputmode="numeric" autocomplete="one-time-code"></label>
     <label class="f">Type RESET in capitals<input id="rs-word" autocapitalize="characters" autocomplete="off"></label>
     <p class="err" id="rs-err"></p><p class="small" id="rs-prog"></p>
     <div class="btnrow"><button class="btn danger" id="rs-go">Erase selected data</button></div></section>`;
