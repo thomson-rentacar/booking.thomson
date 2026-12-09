@@ -1626,7 +1626,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.30-2026';
+const APP_VERSION = '4.31-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -6027,7 +6027,13 @@ function lpoFleetSync() {
         const pk = plateKey(l.plate); if (done.has(pk)) continue; done.add(pk);
         const car = S.cars.find(c => plateKey(c.plate) === pk);
         if (car && !isSub(car)) continue;                       // our own car: never touched
-        if (car) { if (car.active === false || car.retired) { await db.doc('cars/' + car.id).update(reactivateData()); console.info('Sub lease car switched back on for LPO', l.lpoNumber, car.plate); } continue; }
+        if (car) {
+          /* plate re-issued to a different car (e.g. was a Range Rover, now a Mercedes S500): the car on the plate follows the running LPO; past bookings keep their own car name */
+          const tn0 = lpoTypeName(l), same = !tn0 || norm(carTitle(car)).includes(norm(tn0)) || norm(tn0).includes(norm([car.make, car.model].filter(Boolean).join(' ')));
+          if (!same) { const ps = tn0.split(/\s+/), upd = { make: ps[0] || tn0, model: ps.slice(1).join(' '), year: l.model || car.year || '', color: l.color || car.color || '', supplier: lpoSupName(l) || car.supplier || '',
+              previousCars: [...(car.previousCars || []), { name: carTitle(car), supplier: car.supplier || '', until: todayIso() }], ...reactivateData() };
+            upd.name = carTitle({ ...car, ...upd }); await db.doc('cars/' + car.id).update(upd); console.info('Plate now on a different car (LPO', l.lpoNumber + '):', car.plate, '→', upd.name); continue; }
+          if (car.active === false || car.retired) { await db.doc('cars/' + car.id).update(reactivateData()); console.info('Sub lease car switched back on for LPO', l.lpoNumber, car.plate); } continue; }
         const tn = lpoTypeName(l), parts = tn.split(/\s+/);
         const cd = { make: parts[0] || tn || 'Car', model: parts.slice(1).join(' '), year: l.model || '', color: l.color || '', plate: formatPlateR(l.plate), supplier: lpoSupName(l), type: 'sublease', category: '', fromLpo: l.lpoNumber, ...reactivateData() };
         cd.name = carTitle(cd);
