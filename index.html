@@ -1512,7 +1512,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 .lp-table.lrec td.l-cu{max-width:190px;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:12px;color:#14284b}
 .lp-table.lrec th:last-child,.lp-table.lrec td.l-act{width:1%}
 .lst-short{background:#fff1e6;border-color:#f6c08f;color:#9a4a07}.lst-early{background:#f3effc;border-color:#cdbef0;color:#5b3aa6}.lrm-short{background:#fff1e6;border-color:#f6c08f;color:#9a4a07}
-.l-sel{width:1%;padding-right:0!important}.lsel{width:18px;height:18px;border:1.5px solid #9aa3b2;border-radius:4px;background:#fff;cursor:pointer;font-size:11px;line-height:1;color:#fff;padding:0;display:inline-grid;place-items:center}.lsel.on{background:#2F55B0;border-color:#2F55B0}
+.l-sel{width:1%;padding-right:0!important}.lp-more{text-align:center;padding:10px}.lsel{width:18px;height:18px;border:1.5px solid #9aa3b2;border-radius:4px;background:#fff;cursor:pointer;font-size:11px;line-height:1;color:#fff;padding:0;display:inline-grid;place-items:center}.lsel.on{background:#2F55B0;border-color:#2F55B0}
 thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{background:#E2B33C;border-color:#E2B33C}
 .lp-table tr.is-sel td{background:#eef3fd!important}
 .lp-bulk{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:7px 12px;background:#14284b;color:#fff;border-radius:9px;font-size:13px}.lp-bulk .btn.sm{height:30px}.lp-bulk .btn:not(.danger){background:#fff}
@@ -1628,7 +1628,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.32-2026';
+const APP_VERSION = '4.33-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2343,6 +2343,7 @@ function tick(silentRender) {
 }
 /* ========================================================= router & shell */
 function render() {
+  lpoAgrMemo.clear(); lpoIdx = null;
   if (!S.me) return;
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const r = parts[0] || 'home', id = parts[1];
@@ -2354,7 +2355,7 @@ function render() {
   };
   if (r !== 'cars') S.carSel = null;
   if (r !== 'new') S.prefillQ = null;
-  if (r !== 'lpos') { S.lposAll = null; S.lposAllFor = null; }
+  /* the loaded LPO list is kept when leaving the page (opening it again is instant; it reloads in the background) */
   if (!['booking', 'edit', 'settle'].includes(r) && S.detailId) { S.detailUnsub.forEach(f => f()); S.detailUnsub = []; S.detailId = null; }
   const v = (views[r] || viewHome)();
   S.route = r; S.formOpen = !!v.form;
@@ -6186,12 +6187,14 @@ function lpoRetLine(l) {
 
 /* ---------- LPO list (same columns as the Reporting System) ---------- */
 async function loadLposMonth(m) {
+  if (S.lposLoading === (m || 'all')) return;      /* already on its way: don't start it again on every refresh */
+  S.lposLoading = m || 'all';
   try {
     let q = db.collection('lpos');
     if (m) { const [y, mo] = m.split('-').map(Number), nx = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`; q = q.where('date', '>=', m + '-01').where('date', '<', nx + '-01'); }
     const s = await q.get(); S.lposAll = s.docs.map(d => lpoNorm(d.id, d.data())).filter(x => !x.deleted).sort((a, b) => lpoSortKey(b) - lpoSortKey(a));
   } catch (e) { S.lposAll = []; toast(friendlyError(e)); }
-  S.lposAllFor = m; if (S.route === 'lpos') render();
+  S.lposAllFor = m; S.lposAllAt = Date.now(); S.lposLoading = null; lpoAgrMemo.clear(); if (S.route === 'lpos') render();
 }
 /* the LPO table fills the screen down to the menu bar and scrolls inside, so its header stays put */
 /* saved delivery addresses (our office first, airports): one tap to fill, ★ to save a new one */
@@ -6250,25 +6253,42 @@ const spanOverlap = (a, c) => Math.min(a[1], c[1]) - Math.max(a[0], c[0]);
 /* agreements of an LPO. Linked ones (Book for client) always count. Others only when the car was really with that client
    during this LPO: same plate (or same supplier + model when the plate is TBC / typed differently), overlapping by more than
    a few hours, and this is the LPO it overlaps most (so one agreement is not shown on the next LPO of the same car). */
+/* lpoAgr is asked many times per screen: remember each answer until the data changes (cleared on every render) */
+const lpoAgrMemo = new Map(); let lpoIdx = null;
+function lpoAgrIndex() {
+  if (lpoIdx) return lpoIdx;
+  const byPlate = new Map(), bySup = new Map(), lposByPlate = new Map(), lposBySup = new Map(), seen = new Set();
+  const add = (m, k, v) => { if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
+  [...((S.lpoBk && S.lpoBk.list) || []), ...S.active.values(), ...S.day.values()].forEach(b => { if (!b || seen.has(b.id) || b.status === 'cancelled' || b.deleted) return; seen.add(b.id);
+    new Set([b.plate, ...((b.legs || []).map(l => l.plate))].map(plateKey).filter(Boolean)).forEach(k => add(byPlate, k, b)); add(bySup, lpoSupKey(b.supplier || ''), b); });
+  const ls = [...(S.lpos || []), ...(S.lposAll || [])].filter((x, i, a) => a.findIndex(y => y.id === x.id) === i && x.status !== 'Cancelled' && lpoStartOf(x));
+  ls.forEach(x => { add(lposByPlate, plateKey(x.plate), x); add(lposBySup, lpoSupKey(lpoSupName(x)), x); });
+  return (lpoIdx = { byPlate, bySup, lposByPlate, lposBySup });
+}
 function lpoAgr(r) {
   if (!r || r.status === 'Cancelled') return [];
+  const mk = r.id + '|' + (r.rev || '') + '|' + (r.plate || '') + '|' + (r.returnedOn || '');
+  if (lpoAgrMemo.has(mk)) return lpoAgrMemo.get(mk);
+  const res = lpoAgrRaw(r); lpoAgrMemo.set(mk, res); return res;
+}
+function lpoAgrRaw(r) {
   const m = new Map(); lpoBookings(r).forEach(b => m.set(b.id, b));
   (r.bookingIds || []).forEach(id => { const b = (S.lpoBk && S.lpoBk.list.find(x => x.id === id)); if (b && !m.has(id)) m.set(id, b); });
   const pk = plateKey(r.plate); if (!lpoStartOf(r)) return [...m.values()];
   const minMs = Math.max(lpoGrace(), 6) * 3600e3, ls = lpoSpan(r);
-  const lpos = [...(S.lpos || []), ...(S.lposAll || [])].filter((x, i, a) => a.findIndex(y => y.id === x.id) === i && x.status !== 'Cancelled' && lpoStartOf(x));
-  const sk = lpoSupKey(lpoSupName(r)), ty = norm(lpoTypeName(r));
+  const IX = lpoAgrIndex(), sk = lpoSupKey(lpoSupName(r)), ty = norm(lpoTypeName(r));
   const fits = (b, x) => { const plates = [b.plate, ...((b.legs || []).map(l => l.plate))].map(plateKey);
     if (plateKey(x.plate) && plates.includes(plateKey(x.plate))) return 'plate';
     const car = norm(b.carName || b.tbaModel || '');
     return lpoSupKey(lpoSupName(x)) && lpoSupKey(b.supplier || '') === lpoSupKey(lpoSupName(x)) && norm(lpoTypeName(x)) && car.includes(norm(lpoTypeName(x))) ? 'model' : ''; };
-  const pool = [...((S.lpoBk && S.lpoBk.list) || []), ...S.active.values(), ...S.day.values()];
+  const pool = [...new Set([...(IX.byPlate.get(pk) || []), ...(IX.bySup.get(sk) || [])])];  /* only bookings with this plate or this supplier */
   pool.forEach(b => {
     if (!b || m.has(b.id) || b.status === 'cancelled' || b.deleted) return;
     const how = fits(b, r); if (!how) return;
     const bs = bkSpan(b), ov = spanOverlap(bs, ls); if (!(ov >= minMs)) return;
     /* is another LPO a better home for this agreement? (linked there, or overlaps it more) */
-    const better = lpos.some(x => x.id !== r.id && ((x.bookingIds || []).includes(b.id) || (fits(b, x) && spanOverlap(bs, lpoSpan(x)) > ov)));
+    const near = new Set([...[b.plate, ...((b.legs || []).map(l => l.plate))].map(plateKey).flatMap(k => IX.lposByPlate.get(k) || []), ...(IX.lposBySup.get(lpoSupKey(b.supplier || '')) || [])]);
+    const better = [...near].some(x => x.id !== r.id && ((x.bookingIds || []).includes(b.id) || (fits(b, x) && spanOverlap(bs, lpoSpan(x)) > ov)));
     if (better) return;
     m.set(b.id, how === 'plate' ? { ...b, _auto: true } : { ...b, _auto: true, _plateDiff: !b.carTba && b.plate && !/^tbc$/i.test(b.plate) ? b.plate : '', _tbc: !!b.carTba || !b.plate });
   });
@@ -6342,6 +6362,7 @@ function viewLpos() {
   const view = S.lpoView === 'all' ? 'all' : 'month', m = view === 'all' ? '' : (S.lpoMonth || todayIso().slice(0, 7)), q = (S.lpoQ || '').trim().toLowerCase();
   const loads = true;
   if (loads && (S.lposAll == null || S.lposAllFor !== m)) { loadLposMonth(m); }
+  else if (loads && Date.now() - (S.lposAllAt || 0) > 90000) loadLposMonth(m);  /* kept list: freshen it quietly in the background */
   const live = new Map((S.lpos || []).map(r => [r.id, r]));  /* the newest copy of each LPO (live), over the one loaded for the month */
   const src = (view === 'active' ? (S.lpos || []).filter(lpoOpen) : loads ? (S.lposAll || []) : (S.lpos || [])).map(r => live.get(r.id) || r).filter(r => !r.deleted);
   const L = lpoLists();
@@ -6434,8 +6455,8 @@ function viewLpos() {
       ${review ? `<div class="lp-note">⚠ <b>${rowsShown.length}</b> LPO${rowsShown.length === 1 ? '' : 's'} started over a day ago with no agreement found (by plate, supplier + model, or the Reporting System). Check each one: book it for the client, correct the plate, cancel it, or tap <b>✓ OK</b> if it really had no agreement.</div>` : ''}
       ${S.lpoSel.size ? `<div class="lp-bulk"><b>${S.lpoSel.size}</b> selected<button class="btn sm danger" data-act="lpo-bulkcancel">⊘ Cancel selected</button><button class="btn sm" data-act="lposelnone">Clear</button></div>` : ''}
       <div class="lp-tablewrap"><table class="lp-table lrec"><thead><tr><th class="l-sel">${canLpo() ? `<button type="button" class="lsel${S.lpoSel.size && rowsShown.filter(r => r.status !== 'Cancelled').every(r => S.lpoSel.has(r.id)) ? ' on' : ''}" data-act="lposelall" aria-label="Select all">${S.lpoSel.size && rowsShown.filter(r => r.status !== 'Cancelled').every(r => S.lpoSel.has(r.id)) ? '✓' : ''}</button>` : ''}</th><th>LPO No</th><th>Date</th><th>Status</th><th>RA#</th><th>Customer</th><th>Supplier</th><th>Remarks</th><th>Car</th><th>Plate</th><th>Rate</th><th>Period</th><th>Delivery</th><th>Created</th><th class="l-act">Actions</th></tr></thead>
-        <tbody>${rowsShown.map(tr).join('')}</tbody></table></div>
-      <div class="lp-cards">${rowsShown.map(card).join('')}</div>`}
+        <tbody>${rowsShown.slice(0, S.lpoShowN || 150).map(tr).join('')}</tbody></table></div>${rowsShown.length > (S.lpoShowN || 150) ? `<div class="lp-more"><button class="btn sm" data-act="lpomore">Show ${Math.min(150, rowsShown.length - (S.lpoShowN || 150))} more</button> <span class="ls">showing ${S.lpoShowN || 150} of ${rowsShown.length}</span></div>` : ''}
+      <div class="lp-cards">${rowsShown.slice(0, S.lpoShowN || 150).map(card).join('')}</div>`}
     </section>`;
   const mount = () => {
     let t; $('#lpo-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.lpoQ = e.target.value; render(); const i = $('#lpo-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); });
@@ -6466,6 +6487,7 @@ ACT['lpo-more'] = ({ id }) => {
 };
 /* the Reporting System's LPO tabs: LPO Records · Sub Lease Cars · Suppliers · Vehicle Types */
 const lpoTabsHtml = cur => `<div class="lp-tabs">${[['records', 'LPO Records'], ['review', `⚠ Review${S.lpoRevN ? ` (${S.lpoRevN})` : ''}`], ['cars', 'Sub Lease Cars'], ['suppliers', 'Suppliers'], ['types', 'Vehicle Types']].map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" data-act="lpotab" data-t="${k}">${l}</button>`).join('')}</div>`;
+ACT.lpomore = () => { S.lpoShowN = (S.lpoShowN || 150) + 150; render(); };
 ACT.lposel = ({ id }) => { S.lpoSel = S.lpoSel || new Set(); S.lpoSel.has(id) ? S.lpoSel.delete(id) : S.lpoSel.add(id); refresh(); };
 ACT.lposelnone = () => { S.lpoSel = new Set(); refresh(); };
 ACT.lposelall = () => { const ids = [...document.querySelectorAll('.lrec tr.lp-row [data-act=lposel]')].map(b => b.dataset.id); const all = ids.length && ids.every(i => S.lpoSel.has(i)); S.lpoSel = all ? new Set() : new Set(ids); refresh(); };
@@ -6660,7 +6682,7 @@ ACT['lpo-export'] = () => {
   const csv = [head.map(q).join(','), ...rows.map(r => [r.lpoNumber, dmyDash(r.date), lpoSupName(r), lpoTypeName(r), r.model, r.color, formatPlateR(r.plate), lpoRateText(r.rate, r.taxType), isMonthlyLpo(r) ? 'Monthly' : 'Daily', lpoPeriodText(r), dmyDash(r.deliveryDate), r.deliveryTime ? fmtT12(r.deliveryTime) : '', r.deliveryLocation, r.status === 'Cancelled' ? 'Cancelled' : 'Issued', r.extendedUntil ? dmyDash(r.extendedUntil) : '', r.returnedOn ? dmyDash(r.returnedOn) : '', (r.bookingRefs || []).join(' '), r.createdBy, r.createdAt ? lpoStamp(r.createdAt) : ''].map(q).join(','))].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = `LPO Records ${todayIso()}.csv`; document.body.appendChild(a); a.click(); a.remove();
 };
-ACT.lpoview = ({ v }) => { S.lpoView = v; if (v === 'month' || v === 'all') { S.lposAll = null; S.lposAllFor = null; } render(); };
+ACT.lpoview = ({ v }) => { S.lpoView = v; S.lpoShowN = 150; if (v === 'month' || v === 'all') { S.lposAll = null; S.lposAllFor = null; } render(); };
 /* is the Reporting System sending its LPOs? shown at the top of the LPO page */
 function lpoLinkBox() {
   const L = S.lpoLists || {}, rev = +L.rev || 0;
