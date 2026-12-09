@@ -1626,7 +1626,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.29-2026';
+const APP_VERSION = '4.30-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -6091,6 +6091,7 @@ function lpoDocHtml(r, kit, stamp, variant, viewNote) {
     <p style="font-size:13.5px;margin:0 0 10px;line-height:1.5">We are requesting you to provide us the car, as per the following detail:</p>
     <table style="width:100%;border-collapse:collapse"><thead><tr>${['SN', 'Vehicle Type', 'Model', 'Color', 'Plate No', 'Rate', 'Period'].map(h => `<th style="border:1px solid #2F55B0;padding:8px;font-size:11.5px;background:#2F55B0;color:#fff;text-align:center;text-transform:none;letter-spacing:normal;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact">${h}</th>`).join('')}</tr></thead>
       <tbody><tr style="font-size:13px"><td style="${tdc}">1</td><td style="${tdc};font-weight:600">${esc(lpoTypeName(r) || '—')}</td><td style="${tdc}">${esc(r.model || '—')}</td><td style="${tdc}">${esc(r.color || '—')}</td><td style="${tdc};font-weight:600">${esc(r.plate ? formatPlateR(r.plate) : '—')}</td><td style="${tdc}">${esc(lpoRateWithUnit(r))}</td><td style="${tdc}">${esc(lpoPeriodText(r))}</td></tr></tbody></table>
+    ${viewNote ? lpoUtilStamp(r) : ''}
     <div style="margin-top:28px;display:grid;grid-template-columns:150px 1fr;row-gap:16px;column-gap:12px;font-size:13.5px;max-width:560px"><b>Delivery Date:</b><span>${esc(ddmmyyyy(r.deliveryDate))}</span><b>Delivery Time:</b><span>${esc(r.deliveryTime ? fmtT12(r.deliveryTime) : '—')}</span><b>Delivery Location:</b><span>${esc(r.deliveryLocation || '—')}</span></div>
     <div style="margin-top:28px;font-size:13.5px;line-height:1.6"><p style="margin:0 0 10px">${esc(co)} will be responsible for all the fines, salik, or any other dues related to this contractual period.</p><p style="margin:0">Thank you for your business and continued cooperation with us.</p></div>
     ${!lh || sig || stp ? `<div style="margin-top:40px;display:flex;align-items:flex-end"><div style="width:250px"><div style="height:92px;position:relative">${sig ? `<img src="${sig}" alt="signature" style="position:absolute;left:18px;bottom:-10px;height:104px;max-width:230px;object-fit:contain">` : ''}</div>
@@ -6111,6 +6112,14 @@ function lpoViewNote(r, lh) {
   if (!parts.length) return '';
   return `<div class="lpo-vnote" style="position:relative;flex:none;width:270px;margin-top:2px;border:1.5px solid #9fc0ea;border-left:4px solid #2F55B0;background:#F1F6FD;border-radius:7px;padding:10px 10px 6px;font-size:10.5px;line-height:1.45;color:#1D2330;z-index:2">
     <span style="position:absolute;top:-8px;right:8px;background:#2F55B0;color:#fff;font-size:8px;font-weight:700;letter-spacing:.06em;padding:1px 7px;border-radius:999px">VIEW ONLY · NOT PRINTED</span>${parts.join('')}</div>`;
+}
+/* view only: green UTILIZED stamp with the agreement number(s) and client(s) — never printed, saved or sent */
+function lpoUtilStamp(r) {
+  if (!r || r.status === 'Cancelled') return '';
+  const bs = lpoAgr(r).filter(b => raNo(b)); if (!bs.length) return '';
+  const ras = bs.map(b => esc(raNo(b))).join(' / '), cl = [...new Set(bs.map(b => (b.clientName || '').trim()).filter(Boolean))].map(esc).join(' / ');
+  return `<div style="position:relative;height:0"><div class="lpo-util" style="position:absolute;right:6px;top:22px;transform:rotate(-7deg);border:3px double #1F8A4C;color:#1F8A4C;border-radius:8px;padding:6px 12px;text-align:center;background:rgba(255,255,255,.88);max-width:260px;line-height:1.25;z-index:3">
+    <div style="font-size:17px;font-weight:800;letter-spacing:.14em">UTILIZED</div><div style="font-size:12.5px;font-weight:700">RA# ${ras}</div>${cl ? `<div style="font-size:11px;font-weight:600">${cl}</div>` : ''}</div></div>`;
 }
 const lpoFileName = r => `LPO ${String(r.lpoNumber || 'LPO').replace('/', '-')} - ${(lpoSupName(r) || 'Supplier').replace(/[\\/:*?"<>|]+/g, ' ')} - ${(lpoTypeName(r) || 'Car').replace(/[\\/:*?"<>|]+/g, ' ')}`;
 /* LPO viewer, as in the Reporting System: full screen, the A4 page in the middle, ‹ 1 of N › between LPOs,
