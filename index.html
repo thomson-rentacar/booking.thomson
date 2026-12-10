@@ -1628,7 +1628,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.33-2026';
+const APP_VERSION = '4.34-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -1816,6 +1816,11 @@ let auth, db, FV;
 if (configured) {
   firebase.initializeApp(FIREBASE_CONFIG);
   auth = firebase.auth(); db = firebase.firestore(); FV = firebase.firestore.FieldValue;
+  { /* saving an LPO also updates the copy already loaded on this device, so the list never has to be read again */
+    const doc0 = db.doc.bind(db);
+    db.doc = path => { const ref = doc0(path); if (!/^lpos\//.test(path)) return ref; const set0 = ref.set.bind(ref), id = path.slice(5);
+      ref.set = (data, opt) => set0(data, opt).then(r => { lpoPatchLocal(id, data); return r; }); return ref; };
+  }
 }
 const emailOf = u => `${String(u).trim().toLowerCase()}@${EMAIL_DOMAIN}`;
 function friendlyError(e) {
@@ -1826,6 +1831,7 @@ function friendlyError(e) {
   if (/too-many-requests/.test(c)) return 'Too many attempts. Wait a few minutes and try again.';
   if (/permission-denied/.test(c)) return "You don't have permission for this.";
   if (/unavailable|network/.test(c)) return 'No connection. Check your internet and try again.';
+  if (/resource-exhausted/.test(c) || /quota/i.test((e && e.message) || '')) return "Today's free Firebase limit is used up. Saving works again after 12:00 noon (Dubai time).";
   if (/requires-recent-login/.test(c)) return 'Sign out and sign in again, then retry.';
   return (e && e.message) || 'Something went wrong. Try again.';
 }
@@ -6071,11 +6077,21 @@ async function lpoMigrateOld() {
 }
 const lpoSortKey = r => { const p = parseLpo(r.lpoNumber); return (+p.year || +String(r.date || '').slice(0, 4) || 0) * 100000 + (p.seq || 0); };
 async function lpoKit() { if (S.lpoKitC && S.lpoKitC.stamp && S.lpoKitC.signature) return S.lpoKitC; try { const d = await db.doc('meta/lpoKit').get(); S.lpoKitC = d.exists ? d.data() : {}; } catch (e) { S.lpoKitC = {}; } return S.lpoKitC; }
+/* The exact next number reads the year's LPOs from the server, so it is only done when an LPO is really being made.
+   The "Next LPO" line on the list uses the LPOs already on this device (or the last exact answer) - no reads at all. */
+let lpoYearCache = null;  /* { year, list, at } */
 async function lpoNextNo(dateStr) {
   const year = (dateStr || todayIso()).slice(0, 4), kit = await lpoKit();
   let list = S.lpos || [];
-  try { const s = await db.collection('lpos').where('date', '>=', year + '-01-01').get(); list = s.docs.map(d => lpoNorm(d.id, d.data())).filter(x => !x.deleted); } catch (e) { /* use what is loaded */ }
+  const c = lpoYearCache;
+  if (c && c.year === year && Date.now() - c.at < 20000) list = c.list;  /* asked again within seconds (same form): reuse */
+  else try { const s = await db.collection('lpos').where('date', '>=', year + '-01-01').get(); list = s.docs.map(d => lpoNorm(d.id, d.data())).filter(x => !x.deleted); lpoYearCache = { year, list, at: Date.now() }; } catch (e) { /* use what is loaded */ }
   return nextLpoNumber(list, dateStr, kit.start);
+}
+async function lpoNextNoQuick() {
+  const kit = await lpoKit(), year = todayIso().slice(0, 4), seen = new Map();
+  [...(S.lposFull || []), ...((lpoYearCache && lpoYearCache.year === year && lpoYearCache.list) || []), ...(S.lposAll || []), ...(S.lpos || [])].forEach(x => { if (!x.deleted) seen.set(x.id, x); });
+  return nextLpoNumber([...seen.values()], todayIso(), kit.start);
 }
 /* every save carries the shared signature, so the Reporting System knows what changed and where */
 function lpoStampWrite(r) { return { src: 'booking', rev: Date.now(), revBy: S.me ? S.me.name : '', sig: lpoSig(r), openFlag: lpoOpenFlag(r), deleted: false }; }
@@ -6186,15 +6202,23 @@ function lpoRetLine(l) {
 }
 
 /* ---------- LPO list (same columns as the Reporting System) ---------- */
+function lpoPatchLocal(id, data) {
+  const plain = {}; Object.keys(data || {}).forEach(k => { const v = data[k]; if (!(v && typeof v === 'object' && (typeof FV === 'function' ? v instanceof FV : v.constructor !== Object && !Array.isArray(v)))) plain[k] = v; });
+  [S.lposFull, S.lposAll].forEach(L => { if (!L) return; const i = L.findIndex(x => x.id === id); if (i >= 0) L[i] = lpoNorm(id, { ...L[i], ...plain }); });
+}
 async function loadLposMonth(m) {
   if (S.lposLoading === (m || 'all')) return;      /* already on its way: don't start it again on every refresh */
   S.lposLoading = m || 'all';
+  if (S.lposFull) {  /* everything was already read once this session: cut the month out of it, no new reads */
+    S.lposAll = S.lposFull.filter(x => !m || String(x.date || '').startsWith(m));
+    S.lposAllFor = m; S.lposLoading = null; lpoAgrMemo.clear(); if (S.route === 'lpos') render(); return;
+  }
   try {
     let q = db.collection('lpos');
     if (m) { const [y, mo] = m.split('-').map(Number), nx = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`; q = q.where('date', '>=', m + '-01').where('date', '<', nx + '-01'); }
     const s = await q.get(); S.lposAll = s.docs.map(d => lpoNorm(d.id, d.data())).filter(x => !x.deleted).sort((a, b) => lpoSortKey(b) - lpoSortKey(a));
   } catch (e) { S.lposAll = []; toast(friendlyError(e)); }
-  S.lposAllFor = m; S.lposAllAt = Date.now(); S.lposLoading = null; lpoAgrMemo.clear(); if (S.route === 'lpos') render();
+  if (!m) S.lposFull = S.lposAll; S.lposAllFor = m; S.lposLoading = null; lpoAgrMemo.clear(); if (S.route === 'lpos') render();
 }
 /* the LPO table fills the screen down to the menu bar and scrolls inside, so its header stays put */
 /* saved delivery addresses (our office first, airports): one tap to fill, ★ to save a new one */
@@ -6358,13 +6382,13 @@ function lpoFitTable() {
 addEventListener('resize', () => { if (S.route === 'lpos') lpoFitTable(); });
 function viewLpos() {
   const tab = S.lpoTab || 'records'; if (tab !== 'records' && tab !== 'review') return viewLpoLists(tab);
-  const review = tab === 'review'; if (review && S.lpoView !== 'all') S.lpoView = 'all';
-  const view = S.lpoView === 'all' ? 'all' : 'month', m = view === 'all' ? '' : (S.lpoMonth || todayIso().slice(0, 7)), q = (S.lpoQ || '').trim().toLowerCase();
+  const review = tab === 'review';  /* Review looks at all dates, without changing the Records setting */
+  const view = review || S.lpoView === 'all' ? 'all' : 'month', m = view === 'all' ? '' : (S.lpoMonth || todayIso().slice(0, 7)), q = (S.lpoQ || '').trim().toLowerCase();
   const loads = true;
   if (loads && (S.lposAll == null || S.lposAllFor !== m)) { loadLposMonth(m); }
-  else if (loads && Date.now() - (S.lposAllAt || 0) > 90000) loadLposMonth(m);  /* kept list: freshen it quietly in the background */
   const live = new Map((S.lpos || []).map(r => [r.id, r]));  /* the newest copy of each LPO (live), over the one loaded for the month */
-  const src = (view === 'active' ? (S.lpos || []).filter(lpoOpen) : loads ? (S.lposAll || []) : (S.lpos || [])).map(r => live.get(r.id) || r).filter(r => !r.deleted);
+  const have = new Set((S.lposAll || []).map(r => r.id)), extra = S.lposAll ? (S.lpos || []).filter(r => !have.has(r.id) && (!m || String(r.date || '').startsWith(m))) : [];
+  const src = (view === 'active' ? (S.lpos || []).filter(lpoOpen) : loads ? [...extra, ...(S.lposAll || [])] : (S.lpos || [])).map(r => live.get(r.id) || r).filter(r => !r.deleted);
   const L = lpoLists();
   const rows = src.filter(r => (!S.lpoSup || r.supplierId === S.lpoSup) && (!S.lpoType || r.vehicleTypeId === S.lpoType)
     && (!q || [r.lpoNumber, r.plate, lpoSupName(r), lpoTypeName(r), ...(r.bookingRefs || []), r.clientName].join(' ').toLowerCase().includes(q) || plateHit(r.plate, q)));
@@ -6463,7 +6487,7 @@ function viewLpos() {
     $('#lpo-sup').onchange = e => { S.lpoSup = e.target.value; render(); };
     $('#lpo-type').onchange = e => { S.lpoType = e.target.value; render(); };
     const ms = $('#lpo-m'); if (ms) { ms.onchange = e => { S.lpoMonth = e.target.value; S.lpoView = 'month'; S.lposAll = null; render(); }; ms.onclick = () => { if (S.lpoView === 'all') { S.lpoView = 'month'; S.lposAll = null; render(); } }; }
-    lpoNextNo(todayIso()).then(n => { const x = $('#lpo-next'); if (x) x.innerHTML = `Next LPO <b>${esc(n)}</b>`; });
+    lpoNextNoQuick().then(n => { const x = $('#lpo-next'); if (x) x.innerHTML = `Next LPO <b>${esc(n)}</b>`; });
     lpoFitTable(); setTimeout(lpoFitTable, 60);
   };
   return { title: 'LPO & Sub Lease', html, mount, wide: true, full: true };
