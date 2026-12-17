@@ -1760,7 +1760,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.38-2026';
+const APP_VERSION = '4.39-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -6995,6 +6995,7 @@ const PI_CSS = `.pi-doc{position:relative;width:733px;min-height:1085px;padding:
 .pi-doc>*:not(.pi-wm):not(.pi-cancel){position:relative;z-index:1}.pi-space{flex:1 1 auto;min-height:0}
 .pi-wm{position:absolute;left:50%;top:44.5%;transform:translate(-50%,-50%);width:440px;opacity:.07;pointer-events:none;z-index:0}
 .pi-cancel{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-15deg);z-index:3;border:3px solid #C62828;outline:1px solid #C62828;outline-offset:3px;color:#C62828;padding:5px 18px;border-radius:6px;text-align:center;font:900 26px 'Arial Black',Arial,sans-serif;letter-spacing:3px;opacity:.85;background:rgba(255,255,255,.4)}.pi-cancel small{display:block;font-size:10px;letter-spacing:.5px}
+.pi-pst{display:inline-flex;flex-direction:column;align-items:center;margin-left:14px;vertical-align:middle;transform:rotate(-6deg);border:2px solid currentColor;outline:1px solid currentColor;outline-offset:2px;border-radius:5px;padding:2px 10px 1px;font:900 13px/1.1 'Arial Black',Arial,sans-serif;letter-spacing:2px;opacity:.9;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pi-pst small{font:700 8.5px/1.2 Arial,sans-serif;letter-spacing:.3px}.pi-pst.ok{color:#1F7A4D}.pi-pst.no{color:#C62828}.pi-tl{display:flex;align-items:center}
 .pi-lh{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:2px solid #16324F}.pi-lh img{height:58px;max-width:260px;object-fit:contain}
 .pi-co{text-align:right;font-size:10px;line-height:1.55;color:#3B4756}.pi-co b{font-size:12px;color:#16324F;letter-spacing:.04em}
 .pi-gold{height:3px;background:linear-gradient(90deg,#A9812E,#E2C276,#A9812E);margin-top:2px}
@@ -7034,7 +7035,7 @@ function piDocHtml(inv) {
     ${cancelled ? `<div class="pi-cancel"><div>CANCELLED</div>${inv.cancelledAt ? `<small>${piDmy(inv.cancelledAt)}</small>` : ''}</div>` : ''}
     <div class="pi-lh"><img src="${LOGO_URL || 'logo.png'}" alt="logo"><div class="pi-co"><b>${esc(co.toUpperCase())}</b><br>P.O Box 81766, Deira, Dubai, United Arab Emirates<br>Tel +971 4 294 9677 · Accounts@thomsonrac.ae<br>www.thomsoncarrental.com</div></div>
     <div class="pi-gold"></div>
-    <div class="pi-titlebar"><div class="pi-title">PROFORMA INVOICE</div><div class="pi-trn">TRN: <b>${esc(st.trn)}</b></div></div>
+    <div class="pi-titlebar"><div class="pi-tl"><div class="pi-title">PROFORMA INVOICE</div>${cancelled ? '' : (() => { const last = (k.payments.slice(-1)[0] || {}).date || String(inv.paidAt || '').slice(0, 10); return piIsPaid(inv, k) ? `<span class="pi-pst ok">PAID${last ? `<small>${piDmy(last)}</small>` : ''}</span>` : `<span class="pi-pst no">UNPAID${k.advance > 0.005 ? `<small>Balance ${pi2(k.balance)}</small>` : ''}</span>`; })()}</div><div class="pi-trn">TRN: <b>${esc(st.trn)}</b></div></div>
     <div class="pi-meta">
       <div class="pi-bx"><h4>Bill To</h4><div class="pi-name">${esc(inv.customerName || '—')}</div>
         ${inv.hirerName && hk(inv.hirerName) !== hk(inv.customerName) ? `<div class="pi-hirer">Hirer: <b>${esc(inv.hirerName)}</b></div>` : ''}
