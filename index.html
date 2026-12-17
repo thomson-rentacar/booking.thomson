@@ -222,7 +222,69 @@ body{background:var(--paper)}
 .stat strong small{font-size:15px;color:var(--muted);font-weight:600}
 .stat span{font-size:13.5px;font-weight:600;margin-top:2px}
 .stat em{font-style:normal;font-size:12.5px;color:var(--muted)}
-.s-d{--c:var(--deliv)}.s-p{--c:#B86E06}.s-r{--c:#5B3FB0}.s-f{--c:var(--done)}
+/* ===== Proforma invoices (4.35) ===== */
+.pi-page{display:flex;flex-direction:column;gap:12px}
+.pi-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}.pi-head h2{margin:0}.pi-head p{margin:2px 0 0}
+.pi-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pi-tile{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-top:4px solid #16324F;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;transition:box-shadow .15s,transform .15s}
+.pi-tile:hover{box-shadow:0 6px 18px rgba(15,30,61,.12);transform:translateY(-1px)}.pi-tile.on{outline:2px solid #16324F;outline-offset:1px}
+.pi-tile .pi-tl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pi-tile b{font:700 22px/1.2 Inter,system-ui,sans-serif;color:#16324F}.pi-tile em{font-style:normal;font-size:12px;color:var(--muted)}
+.pi-tile.g{border-top-color:#1F7A4D}.pi-tile.g b{color:#1F7A4D}.pi-tile.r{border-top-color:#B42318}.pi-tile.r b{color:#B42318}
+.pi-tile.g.on{outline-color:#1F7A4D}.pi-tile.r.on{outline-color:#B42318}
+.pi-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pi-filters .seg{margin:0;justify-content:flex-start;flex-wrap:wrap}
+.pi-filters select,.pi-filters input{min-height:38px;border:1px solid var(--line-2);border-radius:10px;padding:6px 10px;font:inherit;font-size:14px;background:#fff}.pi-filters input{flex:1 1 220px}
+.pi-repbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#F2F6FB;border:1px solid #CFDAE8;border-radius:10px;padding:7px 12px;font-size:13px;flex:1 1 100%}.pi-repbar span{color:#33405A}
+.pi-tw{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;max-height:calc(100vh - 330px)}
+.pi-list{width:100%;font-size:13px}.pi-list th{position:sticky;top:0;z-index:2}.pi-list td,.pi-list th{padding:7px 9px;white-space:nowrap}.pi-list tbody tr{cursor:pointer}.pi-list tbody tr:hover td{background:#F6F8FB}
+.pi-list .r{text-align:right}.pi-list tfoot td{font-weight:700;border-top:2px solid #16324F;background:#F7F9FB;position:sticky;bottom:0}
+.pi-list tr.pi-off td{opacity:.55}.pi-num{color:#B42318}.pi-s2{font-size:11.5px;color:var(--muted)}
+.pi-badge{display:inline-block;border:1px solid;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700}
+.pi-rm{display:inline-block;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:800;letter-spacing:.02em}.pi-rm.ok{background:#E3F4EA;color:#1F7A4D;border:1px solid #9FD3B5}.pi-rm.no{background:#FDECEA;color:#B42318;border:1px solid #F1B0A9}.pi-rm.off{background:#F1F3F6;color:#7A8594;border:1px solid #D9DEE6}
+.pi-rm-s{display:block;font-size:10.5px;color:#9A5B00;margin-top:1px}
+.pi-paper{width:733px}
+.pi-mwarn{display:block;color:#B42318;font-weight:600;background:#FFF1F0;border:1px solid #F3B8B2;border-radius:7px;padding:6px 8px;margin-top:4px;font-size:12.5px}
+.pi-mseg{display:flex;margin-top:5px;border:1px solid #E59A93;border-radius:7px;overflow:hidden;width:max-content;max-width:100%}.pi-mseg button{border:0;background:#fff;color:#7A1E15;font:600 12px Inter,sans-serif;padding:5px 10px;cursor:pointer}.pi-mseg button+button{border-left:1px solid #E59A93}.pi-mseg button.on{background:#B42318;color:#fff}
+/* form */
+.overlay.pf-ov .sheet.fullwin{max-width:1120px;margin:0 auto;padding:0;gap:0;display:flex;flex-direction:column}
+.pf-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:3}.pf-head h2{margin:0;font-size:19px}
+.pf-body{padding:6px 18px 18px;overflow:auto;flex:1}
+.pf-foot{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 18px;border-top:1px solid var(--line);background:#fff;position:sticky;bottom:0}.pf-foot .err{margin:0 auto 0 0}
+.pf-sec{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#16324F;margin:14px 0 6px;padding-bottom:4px;border-bottom:2px solid #E6D3A3}
+.pf-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}.pf-g4 .f{margin:0}
+.pf-hint{display:block;font-size:11.5px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;margin-top:2px}.pf-hint.ok{color:#1F7A4D;font-weight:600}.pf-hint.warn{color:#9A5B00}
+.pf-days{display:flex;gap:4px}.pf-days input{flex:1;min-width:0}.pf-days .btn{padding:4px 7px;white-space:nowrap}
+.pl-h,.pl-row{display:grid;grid-template-columns:minmax(0,1fr) 70px 100px 70px 96px 100px 30px;gap:6px;align-items:start}
+.pl-h{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:0 2px 4px}.pl-h .r{text-align:right}
+.pl-row{padding:6px 0;border-bottom:1px solid #EEF1F5}
+.pl-row input,.pl-row select{width:100%;min-width:0;border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px;background:#fff;box-sizing:border-box}
+.pl-desc{display:flex;flex-direction:column;gap:3px}.pl-it{display:flex;gap:6px}.pl-it select{flex:0 0 170px}.pl-det{font-size:12px!important;color:#5B6676}
+.pl-c{display:flex;flex-direction:column}.pl-c i{display:none;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.pl-c.r{text-align:right;padding-top:7px}
+.pl-x{width:30px;height:32px;border:1px solid var(--line-2);border-radius:8px;background:#fff;color:#B42318;cursor:pointer}
+.pf-addrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-top:8px}
+.pi-add{position:relative}.pi-add-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid #D4DBE3;border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:2px;width:360px;max-width:calc(100vw - 40px)}
+.pi-add-menu button{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;border-radius:6px;padding:8px 10px;font-size:13px;cursor:pointer;text-align:left;font-family:inherit;color:#1E2A36}.pi-add-menu button:hover{background:#F1F5F9}.pi-add-menu small{color:#7A8594;font-size:10.5px}
+.pf-tot{display:flex;gap:16px;flex-wrap:wrap}.pf-tot div{display:flex;flex-direction:column;align-items:flex-end}.pf-tot span{font-size:10.5px;color:#7A8594;text-transform:uppercase}.pf-tot b{font-size:15px}.pf-tot .b b{color:#B42318}
+.pf-pay{display:grid;grid-template-columns:150px 120px 140px 1fr 30px;gap:6px;margin-bottom:6px}.pf-pay input,.pf-pay select{border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px;min-width:0}
+#pf-notes{width:100%;font:inherit;font-size:13px;padding:8px;border:1px solid var(--line-2);border-radius:8px;box-sizing:border-box}
+@media(max-width:820px){.pi-tiles{grid-template-columns:1fr 1fr 1fr;gap:6px}.pi-tile{padding:8px 9px}.pi-tile b{font-size:15px}.pi-tile em{font-size:10.5px}
+  .pf-g4{grid-template-columns:1fr 1fr}.pl-h{display:none}
+  .pl-row{grid-template-columns:repeat(3,minmax(0,1fr)) 30px;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
+  .pl-desc{grid-column:1/-1}.pl-c i{display:block}.pl-row .pl-x{grid-column:4;grid-row:2;align-self:end}.pl-c.r{grid-row:3;text-align:left}.pl-it{flex-direction:column}.pl-it select{flex:none}
+  .pf-pay{grid-template-columns:1fr 1fr 30px}.pf-pay>:nth-child(3),.pf-pay>:nth-child(4){grid-column:1/3}.pf-pay>:nth-child(5){grid-column:3;grid-row:1}
+  .pi-tw{max-height:none}.pf-tot{gap:10px}}
+.pi-mcards{display:none}
+.pf-g4>*{min-width:0}.pf-g4 input,.pf-g4 select{width:100%;box-sizing:border-box;min-width:0}
+@media(max-width:700px){.pi-tw{display:none}.pi-mcards{display:flex;flex-direction:column;gap:8px}
+  .pi-mc{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:13.5px}
+  .pi-mc.pi-off{opacity:.55}.pi-mc1{display:flex;gap:8px;align-items:center}.pi-mc1 span:not(.pi-rm){color:var(--muted);font-size:12.5px;margin-right:auto}
+  .pi-mc3{display:flex;justify-content:space-between;gap:8px;color:#33405A;font-size:12.5px;flex-wrap:wrap}.pi-due{color:#B42318}
+  .pi-mtot{font-size:12.5px;color:#33405A;text-align:center;padding:6px}
+  .pi-head .btn{width:100%}.pi-tiles{gap:6px}.pi-tile{padding:8px 8px;border-radius:10px}.pi-tile .pi-tl{font-size:10px}.pi-tile b{font-size:14.5px}.pi-tile em{font-size:10px;line-height:1.25}
+  .pf-head{padding:8px 12px;gap:4px 10px}.pf-head h2{font-size:17px}.pf-head #pf-sub{order:3;flex:1 1 100%;font-size:11.5px}.pf-body{padding:4px 12px 14px}.pf-foot{padding:8px 12px}
+  .pf-days{flex-wrap:wrap}.pf-days input{flex:1 1 100%}}
+@media(max-width:520px){.pf-g4{grid-template-columns:1fr}}
+.s-agr{background:linear-gradient(135deg,#f4f0ff,#fff 70%);border-color:#cfc2f2!important;cursor:pointer}.s-agr:hover{box-shadow:0 4px 14px rgba(91,63,176,.18)}.s-agr em b{color:#5B3FB0;font-style:normal}.s-d{--c:var(--deliv)}.s-p{--c:#B86E06}.s-r{--c:#5B3FB0}.s-f{--c:var(--done)}
 
 .sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
 .sec-head h2{font-size:18px}
@@ -672,12 +734,12 @@ input.missing,select.missing,textarea.missing{border-color:#E4A94A!important;bac
 .stamp.pickup{color:#C47A12}
 .task.done .t-actions{position:relative;z-index:3}
 .ch-ed{display:flex;flex-direction:column;gap:6px}
-.ch-row{display:grid;grid-template-columns:minmax(120px,1.1fr) 1.3fr 92px 36px;gap:6px;align-items:center}
+.ch-row{display:grid;grid-template-columns:minmax(120px,1.1fr) 1.3fr 92px 104px 36px;gap:6px;align-items:center}
 .ch-row select,.ch-row input{min-height:42px;font-size:15px;padding:6px 8px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font-family:inherit;color:var(--ink);width:100%;min-width:0}
 .ch-row .x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line-2);background:#fff;font-size:20px;line-height:1;color:var(--late);cursor:pointer}
 .ch-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ch-rm{min-height:28px!important;padding:0 9px!important;color:var(--late)!important;margin-left:4px}
-@media(max-width:520px){.ch-row{grid-template-columns:1fr 96px 36px}.ch-row input:not([type=number]){grid-column:1/-1;grid-row:2}}
+@media(max-width:520px){.ch-row{grid-template-columns:1fr 96px 36px}.ch-row input:not([type=number]){grid-column:1/2;grid-row:2}.ch-row .ch-vm{grid-column:2/4;grid-row:2}}
 .ag-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:4px 0 12px}
 .ag-stat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--c,#16324F);font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-height:58px}
 .ag-stat b{font-family:var(--head);font-size:21px;font-weight:800;color:var(--c,#16324F);line-height:1.1}
@@ -1471,7 +1533,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 .bf-ret{margin:10px 0 2px;padding:7px 11px;background:#e9f7f7;border:1px solid #bfe6e6;border-radius:8px;font-size:13px;color:#0b5960}.bf-ret:empty{display:none}
 .bf-wrap .hire{margin-top:10px}
 .bf-wrap .pl-chips{margin:6px 0 0}
-.bf-cc{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 11px;background:#fffaf0;border:1px solid #f3e3bf;border-radius:8px;font-size:12.5px;color:#7a5410;font-weight:600}.bf-cc .pill-choice{margin:0;max-width:320px;flex:1}
+.cc-vm{margin-left:4px}.bf-cc{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px;padding:8px 11px;background:#fffaf0;border:1px solid #f3e3bf;border-radius:8px;font-size:12.5px;color:#7a5410;font-weight:600}.bf-cc .pill-choice{margin:0;max-width:320px;flex:1}
 .bf-x{margin-top:12px;border-top:1px dashed #ecdcb8;padding-top:8px}.bf-xh{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a5a12}.bf-xh span{text-transform:none;letter-spacing:0;font-weight:400;color:#8a7a5c;margin-left:6px}
 .bf-wrap .docs-check{margin-top:10px;font-size:13.5px}
 .bf-card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(16,24,40,.12)}
@@ -1628,7 +1690,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.34-2026';
+const APP_VERSION = '4.35-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -1660,6 +1722,7 @@ const r2 = n => Math.round(((+n || 0) + Number.EPSILON) * 100) / 100;
 const durText = ms => { const m = Math.max(1, Math.round(Math.abs(ms) / 60000)); if (m < 60) return `${m} min`; const h = Math.floor(m / 60), mm = m % 60; if (h < 48) return mm ? `${h} h ${mm} min` : `${h} h`; return `${Math.round(h / 24)} days`; };
 const ICON = {
   bkcal: '<path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z M4 10h16 M8.5 3v4 M15.5 3v4 M9 15l2 2 4-4"/>',
+  invc: '<path d="M6 3h12v18l-2.2-1.5L13.6 21l-1.6-1.5L10.4 21l-2.2-1.5L6 21z M9 8h6 M9 11.5h6 M9 15h3.5"/>',
   lpoc: '<path d="M9 3.5h6V6H9z M9 4.8H6.5A1.5 1.5 0 0 0 5 6.3v13.2A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6.3a1.5 1.5 0 0 0-1.5-1.5H15 M8.5 10.5h7 M8.5 14h4"/><circle cx="15.3" cy="17" r="2.1"/>',
   agrsign: '<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z M14 3v5h5 M9 11.5h6 M8.5 17.5c1-1.6 1.8-1.6 2.3-.4.4 1 1 1 1.6-.2.5-.9 1-.9 1.4 0 M15.3 17.6h2.2"/>',
   sliders: '<path d="M4 7h9.5 M18.5 7H20 M4 17h3.5 M12.5 17H20 M4 12h5.5 M14.5 12H20"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/><circle cx="12" cy="12" r="2.2"/>',
@@ -1687,6 +1750,9 @@ const fuelOpts = carId => fuelList(carId).map(f => `<option ${f === 'Full' ? 'se
 
 /* ========================================================= VAT & totals */
 const vatRate = () => ((S.settings.vatRate ?? 5) / 100);
+/* card charges: "+ VAT" (4% + 5% VAT on it) or "Incl. VAT" (the 4% already holds the VAT) */
+const ccVatPills = (name, cur) => `<div class="pill-choice cc-vm" role="radiogroup" aria-label="VAT on card charges">${[['plus', '+ VAT'], ['incl', 'Incl. VAT']].map(([k, l]) => `<label><input type="radio" name="${name}" value="${k}" ${(cur || 'plus') === k ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
+function ccSplit(gross, mode, v = vatRate()) { gross = r2(gross); if (mode === 'incl') { const net = r2(gross / (1 + v)); return { cc: net, ccVat: r2(gross - net) }; } return { cc: gross, ccVat: r2(gross * v) }; }
 function lineCalc(amount, mode, v = vatRate()) {
   amount = +amount || 0;
   if (mode === 'plus') { const vat = r2(amount * v); return { net: r2(amount), vat, gross: r2(amount + vat) }; }
@@ -1704,8 +1770,7 @@ function calcSettlement(s, v = vatRate()) {
   const vat = r2(rows.reduce((a, r) => a + r.vat, 0));
   const nonTaxable = r2(rows.filter(r => r.mode === 'none').reduce((a, r) => a + r.gross, 0));
   const subtotal = r2(rows.reduce((a, r) => a + r.gross, 0));
-  const cc = s.method === 'card' ? r2(subtotal * (+s.ccPct || 0) / 100) : 0;
-  const ccVat = r2(cc * v);
+  const { cc, ccVat } = s.method === 'card' ? ccSplit(subtotal * (+s.ccPct || 0) / 100, s.ccMode, v) : { cc: 0, ccVat: 0 };
   const total = r2(subtotal + cc + ccVat);
   const advance = r2(s.advance);
   return { rows, taxable, vat, nonTaxable, subtotal, cc, ccVat, total, advance, balance: r2(total - advance) };
@@ -1746,7 +1811,7 @@ const paidSoFar = f => r2((+(f && f.advance) || 0) + ((f && f.payments) || []).r
 const CHARGE_TYPES = [['delivery', 'Delivery charge'], ['pickup', 'Pickup charge'], ['cleaning', 'Cleaning'], ['fuel', 'Fuel'], ['salik', 'Salik'], ['parking', 'Parking'], ['fine', 'Traffic fine'], ['damage', 'Damage'], ['card', 'Card charges'], ['other', 'Other']];
 const chargeType = t => (CHARGE_TYPES.find(x => x[0] === t) || [])[1] || 'Other';
 const chargeName = c => c.type === 'other' ? (c.label || 'Other') : chargeType(c.type) + (c.label ? `: ${c.label}` : '');
-const chargeMode = (c, f) => c.type === 'fine' ? 'none' : ((f && f.vatMode) || 'plus');
+const chargeMode = (c, f) => c.type === 'fine' ? 'none' : (c.mode || (f && f.vatMode) || 'plus');
 function legacyCharges(pc) {
   if (!pc) return [];
   return [['salik', pc.salik], ['parking', pc.parking], ['fine', pc.fines], ['other', pc.otherAmount, pc.otherLabel]].filter(x => +x[1]).map(([type, amount, label]) => ({ type, amount: +amount, label: label || '', stage: 'pickup', legacy: true }));
@@ -1759,7 +1824,7 @@ const bookingTotal = (b, f) => !f ? 0 : (f.settlement && f.settlement.totals ? f
 function chargeRowHtml(c = {}) {
   const meta = esc(JSON.stringify({ stage: c.stage || '', at: c.at || '', by: c.by || '' }));
   return `<div class="ch-row" data-meta="${meta}"><select aria-label="Charge type">${CHARGE_TYPES.map(([k, l]) => `<option value="${k}" ${(c.type || 'delivery') === k ? 'selected' : ''}>${l}${k === 'fine' ? ' (no VAT)' : ''}</option>`).join('')}</select>
-    <input aria-label="Details" value="${esc(c.label || '')}" placeholder="${c.type === 'other' ? 'Name of charge' : 'Details (optional)'}"><input aria-label="Amount AED" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(c.amount ?? '')}" placeholder="AED"><button type="button" class="x" aria-label="Remove charge">×</button></div>`;
+    <input aria-label="Details" value="${esc(c.label || '')}" placeholder="${c.type === 'other' ? 'Name of charge' : 'Details (optional)'}"><input aria-label="Amount AED" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(c.amount ?? '')}" placeholder="AED"><select class="ch-vm" aria-label="VAT on this charge" title="VAT on this charge">${[['', 'VAT as rent'], ['plus', '+ VAT'], ['incl', 'Incl. VAT']].map(([k, l]) => `<option value="${k}" ${(c.mode || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select><button type="button" class="x" aria-label="Remove charge">×</button></div>`;
 }
 function chargeEditor(pfx, list, quick) {
   return `<div class="ch-ed" id="${pfx}-ch">${(list || []).map(chargeRowHtml).join('')}</div>
@@ -1772,13 +1837,14 @@ function wireCharges(root, pfx, onChange) {
   root.querySelectorAll(`[data-chq][data-pfx="${pfx}"]`).forEach(bt => bt.onclick = () => add(bt.dataset.chq));
   box.addEventListener('click', e => { const x = e.target.closest('.x'); if (x) { x.closest('.ch-row').remove(); onChange && onChange(); } });
   box.addEventListener('input', () => onChange && onChange());
-  box.addEventListener('change', e => { const s = e.target.closest('select'); if (s) { const i = s.parentNode.querySelector('input'); i.placeholder = s.value === 'other' ? 'Name of charge' : 'Details (optional)'; } onChange && onChange(); });
+  box.addEventListener('change', e => { const s = e.target.closest('select'); if (s && !s.classList.contains('ch-vm')) { const i = s.parentNode.querySelector('input'); i.placeholder = s.value === 'other' ? 'Name of charge' : 'Details (optional)'; } onChange && onChange(); });
 }
 function readCharges(root, pfx, stage) {
   return [...root.querySelectorAll('#' + pfx + '-ch .ch-row')].map(r => {
     let m = {}; try { m = JSON.parse(r.dataset.meta || '{}'); } catch (e) { }
     const [sel, lab, am] = [r.querySelector('select'), r.querySelector('input'), r.querySelector('input[type=number]')];
-    return { type: sel.value, label: lab.value.trim(), amount: r2(parseFloat(am.value) || 0), stage: m.stage || stage, at: m.at || nowLocal(), by: m.by || S.me.name };
+    const vm = (r.querySelector('select.ch-vm') || {}).value || '';
+    return { type: sel.value, label: lab.value.trim(), amount: r2(parseFloat(am.value) || 0), ...(vm && sel.value !== 'fine' ? { mode: vm } : {}), stage: m.stage || stage, at: m.at || nowLocal(), by: m.by || S.me.name };
   }).filter(c => c.amount > 0);
 }
 
@@ -1791,7 +1857,7 @@ function openWhatsApp(text, phone) {
   window.open(url, '_blank', 'noopener');
 }
 /* after saving, go back to the list the person came from */
-const LIST_ROUTES = ['home', 'bookings', 'onrent', 'calendar', 'cars', 'sublease', 'client', 'car', 'categories', 'users', 'sales', 'more', 'garage', 'nrm', 'agreements', 'expiry'];
+const LIST_ROUTES = ['home', 'invoices', 'bookings', 'onrent', 'calendar', 'cars', 'sublease', 'client', 'car', 'categories', 'users', 'sales', 'more', 'garage', 'nrm', 'agreements', 'expiry'];
 function go(h) { if (location.hash === h) { S.formOpen = false; render(); } else location.hash = h; }
 function backToList(fallback) { go(S.listHash || fallback || '#/home'); }
 /* ========================================================= state */
@@ -1801,7 +1867,7 @@ const S = {
   viewDate: todayStr(), unsub: [], dayUnsub: [], detailId: null, detailUnsub: [],
   garage: new Map(), formOpen: false, route: 'home', availMode: 'own', calStart: null, calRows: null, filter: null, listRows: null, listFin: new Map(), settingUp: false
 };
-try { S.homeTab = localStorage.getItem('tb-tab') || 'all'; } catch (e) { S.homeTab = 'all'; }
+S.homeTab = 'all';  /* the dashboard always opens on All (deliveries and pickups); the tab chosen is kept only while the app is open */
 try { S.notified = new Set(JSON.parse(localStorage.getItem('tb-notified') || '[]')); } catch (e) { S.notified = new Set(); }
 const role = () => S.me && S.me.role;
 const isAdmin = () => role() === 'admin';
@@ -2153,7 +2219,7 @@ function stopAll() {
   S.unsub.forEach(f => f()); S.unsub = [];
   S.dayUnsub.forEach(f => f()); S.dayUnsub = [];
   S.detailUnsub.forEach(f => f()); S.detailUnsub = []; S.detailId = null;
-  S.active = new Map(); S.day = new Map(); S.cache = new Map(); S.fin = new Map();
+  S.active = new Map(); S.day = new Map(); S.cache = new Map(); S.fin = new Map(); S.piOn = false; S.pis = null;
 }
 function onErr(e) { console.error(e); toast(friendlyError(e)); }
 function startListeners() {
@@ -2356,7 +2422,7 @@ function render() {
   const views = {
     home: viewHome, bookings: viewBookings, new: () => viewForm(null), edit: () => viewForm(id), booking: () => viewDetail(id),
     settle: () => viewSettle(id), onrent: viewOnRent, more: viewMore, cars: viewCars, sales: viewSales, users: viewUsers,
-    settings: viewSettings, account: viewAccount, calendar: viewCalendar, sublease: viewSublease, lpos: viewLpos,
+    settings: viewSettings, account: viewAccount, invoices: viewInvoices, calendar: viewCalendar, sublease: viewSublease, lpos: viewLpos,
     client: () => viewClient(id), agreements: viewAgreements, expiry: viewExpiry, car: () => viewCarHistory(id), quotes: viewQuotes, quote: () => viewQuote(id), events: viewEvents, photos: viewPhotoCars, service: viewService, garages: viewGarages, job: () => viewJob(id), import: viewImport, categories: viewCategories, garage: viewGarage, nrm: viewNrm, reset: viewReset
   };
   if (r !== 'cars') S.carSel = null;
@@ -2371,9 +2437,9 @@ function render() {
   if (v.mount) v.mount();
 }
 function navBar(r) {
-  const items = [['home', 'Dashboard', 'home'], ['bookings', 'Bookings', 'bkcal'], ['agreements', 'Agreements', 'agrsign'], ['quick', 'New', 'plus'], ['lpos', 'LPO', 'lpoc'], ['more', 'Settings', 'sliders']];
+  const items = [['home', 'Dashboard', 'home'], ['bookings', 'Bookings', 'bkcal'], ['invoices', 'Invoices', 'invc'], ['quick', 'New', 'plus'], ['lpos', 'LPO', 'lpoc'], ['more', 'Settings', 'sliders']];
   const cb = S.detailId && getB(S.detailId);
-  const map = { calendar: 'more', expiry: 'more', booking: cb && kindOf(cb) === 'agreements' ? 'agreements' : 'bookings', edit: 'bookings', settle: 'bookings', client: 'bookings', new: 'quick', car: 'more', cars: 'more', sublease: 'more', import: 'more', categories: 'more', garage: 'more', nrm: 'more', reset: 'more', sales: 'more', users: 'more', settings: 'more', account: 'more', onrent: 'more', events: 'more', photos: 'more', service: 'more', garages: 'more', job: 'more', quotes: 'more', quote: 'more' };
+  const map = { calendar: 'more', expiry: 'more', booking: 'bookings', agreements: 'home', invoice: 'invoices', edit: 'bookings', settle: 'bookings', client: 'bookings', new: 'quick', car: 'more', cars: 'more', sublease: 'more', import: 'more', categories: 'more', garage: 'more', nrm: 'more', reset: 'more', sales: 'more', users: 'more', settings: 'more', account: 'more', onrent: 'more', events: 'more', photos: 'more', service: 'more', garages: 'more', job: 'more', quotes: 'more', quote: 'more' };
   const cur = map[r] || r;
   return `<nav class="nav" aria-label="Main">${items.map(([k, label, ic]) => k === 'quick'
     ? `<a href="#" role="button" data-act="quick" class="add ${cur === k ? 'on' : ''}" aria-label="New: quick actions"><span class="plus">${ico(ic)}</span>${label}</a>`
@@ -2383,7 +2449,7 @@ function navBar(r) {
 ACT.quick = () => {
   const acts = [
     ['newbk', 'New booking', 'Delivery and pickup tasks are created for you', 'plus'],
-    ...(canLpo() ? [['newlpo', 'New LPO', 'Hire a car from a supplier, then book it', 'list']] : []),
+    ...(canLpo() ? [['newlpo', 'New LPO', 'Hire a car from a supplier, then book it', 'list'], ['pi-new', 'New proforma invoice', 'Invoice a client, same as the Reporting System', 'list']] : []),
     ['findplate', 'Find plate', 'Where is this car right now', 'car'],
     ['shareavail', 'Share available cars', 'WhatsApp list for today or any date', 'list'],
     ['garagein', 'Send to garage', 'Repair, oil change, service', 'more'],
@@ -2490,6 +2556,7 @@ ACT.tmenu = ({ id, type }) => {
       ${type === 'delivery' && b.status === 'booked' ? it('rebook', '🔁', 'Replacement booking', 'Book another car; this one becomes available') : ''}
       ${isStaff() ? it('assign', '👤', drv ? 'Change driver' : 'Assign driver', drv ? 'Now: ' + esc(drv) : 'No driver yet') : ''}
       ${isStaff() && b.status === 'booked' ? it('cancelbk', '✕', 'Cancel booking', 'The car becomes available again') : ''}`}
+      ${canLpo() && b.oldRef && b.status !== 'booked' ? `<button class="tm-item" data-act="pi-new" data-bid="${b.id}"><span class="tm-ic">🧾</span><span><strong>Proforma invoice</strong><small>Client, car, dates and rent filled in</small></span></button>` : ''}
       ${it('ics', '📅', 'Add to phone calendar', 'Reminder in your calendar app')}
       ${it('bkmsg', '💬', 'Booking message', 'Share with the team on WhatsApp')}
     </div><div class="btnrow"><button class="btn" data-act="close">Close</button></div>`);
@@ -2646,7 +2713,7 @@ function viewHome() {
     <div class="hero-tools">${bellHtml(true)}<button class="btn sm" data-act="findplate">Find plate</button><a class="btn sm" href="#/calendar">Calendar</a><button class="btn sm" data-act="daysheet">Delivery sheet PDF</button>${isStaff() ? '<a class="btn sm amber" href="#/new">New booking</a>' : ''}</div></div></section>
   ${(() => { const minis = [
       `<button class="stat mini s-f" data-act="tab" data-t="a"><span class="st-i">${stIco('car')}</span><strong class="num">${ownCount}${subCount ? `<small>+${subCount}</small>` : ''}</strong><span>Cars available</span><em>${subCount ? `${ownCount} own, ${subCount} external` : 'Own cars'}</em></button>`,
-      `<a class="stat mini s-r" href="#/agreements"><span class="st-i">${stIco('key')}</span><strong class="num">${onrent}</strong><span>Open agreements</span><em>Cars with clients</em></a>`,
+      `<a class="stat mini s-r s-agr" href="#/agreements" title="Open the Agreements list"><span class="st-i">${stIco('key')}</span><strong class="num">${onrent}</strong><span>Open agreements</span><em>Cars with clients · <b>View all ›</b></em></a>`,
       dispOpenList().length ? `<a class="stat mini s-x" href="#/agreements" data-act="go-disp"><span class="st-i">⚠</span><strong class="num">${dispOpenList().length}</strong><span>Disputed</span><em>${dispOpenList().filter(dispPending).length ? dispOpenList().filter(dispPending).length + ' waiting for admin' : 'Rent not charged'}</em></a>` : '',
       svcDue().length ? `<a class="stat mini s-s alert" href="#/service"><span class="st-i">${stIco('wrench')}</span><strong class="num">${svcDue().length}</strong><span>Service due</span><em>Tap to see the cars</em></a>` : '',
       moveCount('garage') ? `<a class="stat mini s-g" href="#/garage"><span class="st-i">${stIco('build')}</span><strong class="num">${moveCount('garage')}</strong><span>In garage</span><em>${moveCount('nrm') ? moveCount('nrm') + ' on NRM' : 'Repairs and service'}</em></a>` : ''].filter(Boolean);
@@ -2681,7 +2748,7 @@ function viewHome() {
   </div>`;
   return { head, html: html + `<footer class="dash-foot"><span>Signed in as <strong>${esc(S.me.name)}</strong> (${esc(({ admin: 'Admin', sales: 'Sales', driver: 'Driver' })[role()] || role())})</span><span>Thomson Booking · Version ${APP_VERSION}</span><span>${APP_CREDIT}</span></footer>`, wide: true };
 }
-ACT.tab = ({ t }) => { S.homeTab = t; try { localStorage.setItem('tb-tab', t); } catch (e) { } render(); if (window.innerWidth < 1000) { const b = $('.sec-head'); b && b.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+ACT.tab = ({ t }) => { S.homeTab = t; render(); if (window.innerWidth < 1000) { const b = $('.sec-head'); b && b.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
 ACT.avmode = ({ m }) => { S.availMode = m; render(); };
 
 /* WhatsApp message style: Plain (safe everywhere, uses WhatsApp *bold*) or Emojis.
@@ -2803,7 +2870,7 @@ ACT.day = d => {
 function pickupRead() {
   const v = id => parseFloat(($('#' + id) || {}).value) || 0;
   const method = ($('#h-paym') || {}).value || 'cash';
-  return { extraDays: parseFloat(($('#h-xdays') || {}).value) || 0, extras: $('#h-ch') ? readCharges(document, 'h', 'pickup') : [], method, ccPct: method === 'card' ? +((($('input[name=h-cc]:checked') || {}).value) || 0) : 0 };
+  return { extraDays: parseFloat(($('#h-xdays') || {}).value) || 0, extras: $('#h-ch') ? readCharges(document, 'h', 'pickup') : [], method, ccPct: method === 'card' ? +((($('input[name=h-cc]:checked') || {}).value) || 0) : 0, ccMode: (($('input[name=h-ccv]:checked') || {}).value) || 'plus' };
 }
 function pickupCalc(b, f, pc) {
   const vm = f.vatMode || 'plus', v = vatRate(), rows = [];
@@ -2811,9 +2878,9 @@ function pickupCalc(b, f, pc) {
   rows.push({ label: `Rent ${chargeDays(b) + (f.rateType === 'month' ? 0 : pc.extraDays)} days${dispDays(b) ? ` (${dispDays(b)} disputed)` : ''}${pc.extraDays && f.rateType !== 'month' ? ` (incl. ${pc.extraDays} extra)` : ''}`, gross: rent.gross });
   chargeRows(f, [...(f.extras || []), ...(pc.extras || []), ...legacyCharges(pc)]).forEach(r => rows.push({ label: r.label, gross: r.gross }));
   const subtotal = r2(rows.reduce((s, r) => s + r.gross, 0));
-  const cc = pc.method === 'card' ? r2(subtotal * (pc.ccPct || 0) / 100) : 0, ccVat = r2(cc * v);
+  const { cc, ccVat } = pc.method === 'card' ? ccSplit(subtotal * (pc.ccPct || 0) / 100, pc.ccMode, v) : { cc: 0, ccVat: 0 };
   const total = r2(subtotal + cc + ccVat), paid = paidSoFar(f);
-  return { rows, subtotal, cc, ccVat, ccPct: pc.ccPct, total, paid, due: r2(total - paid), method: pc.method };
+  return { rows, subtotal, cc, ccVat, ccPct: pc.ccPct, ccMode: pc.ccMode || 'plus', total, paid, due: r2(total - paid), method: pc.method };
 }
 
 /* DELIVERED and RETURNED messages for the team group, same pattern as BOOKED */
@@ -2969,7 +3036,7 @@ ACT.done = ({ id, type }) => {
     <div id="h-due" class="calc small" style="margin-top:12px">Loading price…</div>
     <div class="grid2"><label class="f">Payment collected (AED)<input id="h-pay" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
     <label class="f">Paid by<select id="h-paym"><option value="cash">Cash</option><option value="card">Card</option><option value="bank">Bank transfer</option></select></label></div>
-    ${del ? '' : `<div id="h-ccbox" class="hidden"><div class="f" style="margin-top:10px;color:var(--muted);font-size:14px">CC charges</div><div class="pill-choice" role="radiogroup" aria-label="CC charges">${String(S.settings.ccOptions || '4,5').split(',').map(s => +s.trim()).filter(n => n > 0).map((p, i, arr) => `<label><input type="radio" name="h-cc" value="${p}" ${p === +(S.settings.defaultCc || arr[arr.length - 1]) ? 'checked' : ''}><span>${p}%</span></label>`).join('')}</div></div>`}
+    ${del ? '' : `<div id="h-ccbox" class="hidden"><div class="f" style="margin-top:10px;color:var(--muted);font-size:14px">CC charges</div><div class="pill-choice" role="radiogroup" aria-label="CC charges">${[0, ...String(S.settings.ccOptions || '4,5').split(',').map(s => +s.trim()).filter(n => n > 0)].map(p => `<label><input type="radio" name="h-cc" value="${p}" ${p === 0 ? 'checked' : ''}><span>${p ? p + '%' : 'None'}</span></label>`).join('')}</div>${ccVatPills('h-ccv', 'plus')}</div>`}
     ${del || dispOn(b) || dispPending(b) || (!isAdmin() && b.disputeReqUsed) ? '' : `<label class="check" style="margin-top:12px"><input type="checkbox" id="h-disp"> <span><strong>Disputed period (not charged)</strong><br><span class="small muted">${isAdmin() ? 'Those days count as 0.' : 'Sent to the admin for approval.'}</span></span></label>
     <div id="h-dbox" class="hidden disp-box">${dispFields('hd', b)}</div>`}
     <p class="err" id="h-err"></p>
@@ -2994,7 +3061,7 @@ ACT.done = ({ id, type }) => {
       o.querySelector('#h-ccbox').classList.toggle('hidden', s.method !== 'card');
       box.innerHTML = `${s.rows.map(r => `<div class="r"><span>${esc(r.label)}</span><span>${money(r.gross)}</span></div>`).join('')}
         <div class="r t"><span>Subtotal (VAT included)</span><span>${money(s.subtotal)}</span></div>
-        ${s.cc ? `<div class="r"><span>CC charges ${s.ccPct}% + VAT</span><span>${money(s.cc + s.ccVat)}</span></div>` : ''}
+        ${s.cc ? `<div class="r"><span>CC charges ${s.ccPct}% ${s.ccMode === 'incl' ? 'incl. VAT' : '+ VAT'}</span><span>${money(s.cc + s.ccVat)}</span></div>` : ''}
         <div class="r t"><span>Total</span><strong>AED ${money(s.total)}</strong></div>
         <div class="r"><span>Paid so far</span><span>- ${money(s.paid)}</span></div>
         <div class="r t g"><span>To collect now</span><span>AED ${money(s.due)}</span></div>
@@ -3949,7 +4016,7 @@ function viewForm(id) {
     agr: b ? b.oldRef || '' : '', clientName: b ? b.clientName : '', broker: b ? b.broker || '' : '', clientPhone: b ? b.clientPhone || '' : '', location: b ? b.location || '' : '', pickupLocation: b ? b.pickupLocation || '' : '',
     carId: b ? (b.carTba ? '__tba' : b.carId) : pre, tbaModel: b && b.carTba ? b.carName : '', date: b ? b.deliveryDate : todayStr(), time: b ? tOf(b.deliveryAt) : '10:00', days: b ? b.days : 1,
     rate: f ? f.rate : '', rateType: f ? f.rateType || 'day' : 'day', vatMode: f ? f.vatMode : (S.settings.defaultVatMode || 'plus'), sp: b ? b.salespersonId : (mySp ? mySp.id : ''),
-    drv: b ? b.deliveryDriverId || '' : '', ext: b ? !!b.extendable : false, docs: b ? !!b.collectDocs : false, advance: f ? f.advance || '' : '', advMethod: f ? f.advanceMethod || 'cash' : 'cash', advCc: f ? +f.advCc || 0 : 0, extras: f ? (f.extras || []).filter(c => !c.auto) : [], notes: b ? b.notes || '' : ''
+    drv: b ? b.deliveryDriverId || '' : '', ext: b ? !!b.extendable : false, docs: b ? !!b.collectDocs : false, advance: f ? f.advance || '' : '', advMethod: f ? f.advanceMethod || 'cash' : 'cash', advCc: f ? +f.advCc || 0 : 0, advCcMode: f ? f.advCcMode || 'plus' : 'plus', extras: f ? (f.extras || []).filter(c => !c.auto) : [], notes: b ? b.notes || '' : ''
   };
   if (pq) Object.assign(v, pq);
   const html = `
@@ -3981,7 +4048,7 @@ function viewForm(id) {
   </div><div class="bf-col">
   <section class="bsec bs3"><h3><i>💰</i> Price &amp; payment</h3><div class="bd">
     <div class="bf-r c5"><label class="f">Rate (AED) <b class="rq">*</b><input id="b-rate" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(v.rate)}" placeholder="120"></label><label class="f">Per<select id="b-rt"><option value="day" ${v.rateType !== 'month' ? 'selected' : ''}>Day</option><option value="month" ${v.rateType === 'month' ? 'selected' : ''}>Month</option></select></label><div class="f">VAT<div class="pill-choice" role="radiogroup" aria-label="VAT"><label><input type="radio" name="b-vat" value="plus" ${v.vatMode === 'plus' ? 'checked' : ''}><span>+VAT</span></label><label><input type="radio" name="b-vat" value="incl" ${v.vatMode === 'incl' ? 'checked' : ''}><span>Incl.</span></label></div></div><label class="f">Advance (AED)<input id="b-adv" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(v.advance)}" placeholder="0"></label><label class="f">Method<select id="b-advm">${[['cash', 'Cash'], ['card', 'Card'], ['bank', 'Bank transfer']].map(([k, l]) => `<option value="${k}" ${v.advMethod === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
-    <div class="bf-cc hidden" id="b-ccbox"><span>Card charges on the advance</span><div class="pill-choice" role="radiogroup" aria-label="Card charges">${[0, ...String(S.settings.ccOptions || '4,5').split(',').map(x => +x.trim()).filter(n => n > 0)].map(p0 => `<label><input type="radio" name="b-cc" value="${p0}" ${+(v.advCc || 0) === p0 ? 'checked' : ''}><span>${p0 ? p0 + '%' : 'None'}</span></label>`).join('')}</div></div>
+    <div class="bf-cc hidden" id="b-ccbox"><span>Card charges on the advance</span><div class="pill-choice" role="radiogroup" aria-label="Card charges">${[0, ...String(S.settings.ccOptions || '4,5').split(',').map(x => +x.trim()).filter(n => n > 0)].map(p0 => `<label><input type="radio" name="b-cc" value="${p0}" ${+(v.advCc || 0) === p0 ? 'checked' : ''}><span>${p0 ? p0 + '%' : 'None'}</span></label>`).join('')}</div>${ccVatPills('b-ccv', v.advCcMode)}</div>
     <div class="bf-x"><div class="bf-xh">Extra charges <span>delivery, pickup, cleaning, fuel… follow the VAT choice</span></div>
     ${chargeEditor('b', v.extras, ['delivery', 'pickup', 'cleaning', 'other'])}</div>
     <div class="calc num bf-calc" id="b-calc"></div>
@@ -4002,10 +4069,10 @@ function viewForm(id) {
       carId: $('#b-car').value, hire: { supplier: ($('#h-sup') || {}).value?.trim() || '', make: $('#h-make').value.trim(), model: $('#h-model').value.trim(), year: $('#h-year').value.trim(), color: $('#h-color').value.trim(), plate: $('#h-plate').value.trim().toUpperCase() }, date: $('#b-date').value, time: $('#b-time').value, days: parseInt($('#b-days').value, 10) || 0,
       rate: parseFloat($('#b-rate').value) || 0, rt: $('#b-rt').value, vat: ($('input[name=b-vat]:checked') || {}).value || 'plus',
       adv: parseFloat($('#b-adv').value) || 0, advm: $('#b-advm').value, sp: $('#b-sp').value, drv: $('#b-drv').value, docs: $('#b-docs').checked, ext: $('#b-ext').checked, notes: $('#b-notes').value.trim(), extras: readCharges(document, 'b', 'booking'),
-      cc: $('#b-advm').value === 'card' ? +((document.querySelector('input[name=b-cc]:checked') || {}).value || 0) : 0
+      cc: $('#b-advm').value === 'card' ? +((document.querySelector('input[name=b-cc]:checked') || {}).value || 0) : 0, ccm: ((document.querySelector('input[name=b-ccv]:checked') || {}).value) || 'plus'
     });
     /* card charges on the advance: kept as an automatic "Card charges" line, so every total and the settlement include it */
-    const withCc = x => { const amt = x.cc && x.adv ? r2(x.adv * x.cc / 100) : 0; return amt ? [...x.extras, { type: 'card', label: `${x.cc}% on the advance`, amount: amt, auto: true, stage: 'booking' }] : x.extras; };
+    const withCc = x => { const amt = x.cc && x.adv ? r2(x.adv * x.cc / 100) : 0; return amt ? [...x.extras, { type: 'card', label: `${x.cc}% on the advance`, amount: amt, mode: x.ccm, auto: true, stage: 'booking' }] : x.extras; };
     const upd = () => {
       const x = val();
       const e = estimate({ days: x.days }, { rate: x.rate, rateType: x.rt, vatMode: x.vat });
@@ -4111,7 +4178,7 @@ function viewForm(id) {
         salespersonId: x.sp, salespersonName: sp.name || (b && !x.sp && b.salespersonName ? b.salespersonName : S.me.name), salespersonUid: sp.uid || (b && !x.sp ? b.salespersonUid || '' : (x.sp ? '' : S.me.id)), deliveryDriverId: x.drv, deliveryDriverName: dr.name || '',
         notes: x.notes, broker: x.broker, collectDocs: x.docs, extendable: x.ext, updatedAt: FV.serverTimestamp(), updatedBy: S.me.name
       };
-      const fin = { rate: x.rate, rateType: x.rt, vatMode: x.vat, advance: x.adv, advanceMethod: x.advm, advCc: x.cc, extras: x.extras };
+      const fin = { rate: x.rate, rateType: x.rt, vatMode: x.vat, advance: x.adv, advanceMethod: x.advm, advCc: x.cc, advCcMode: x.ccm, extras: x.extras };
       try {
         const batch = batch0;
         if (!id) {
@@ -4147,7 +4214,7 @@ function viewSettle(id) {
   const init = {
     rentDays: st.rentDays ?? (chargeDays(b) + (pc0 && f.rateType !== 'month' ? (+pc0.extraDays || 0) : 0)), rentAmount: st.rentAmount ?? '', rentLines: st.rentLines || null,
     lines: st.lines || (allCharges(f).filter(c => c.type !== 'fine').length ? allCharges(f).filter(c => c.type !== 'fine').map(c => ({ label: chargeName(c), amount: c.amount, mode: vm })) : [{ label: 'Salik', amount: '', mode: vm }, { label: 'Parking', amount: '', mode: vm }]),
-    fines: st.fines ?? (r2(allCharges(f).filter(c => c.type === 'fine').reduce((s, c) => s + (+c.amount || 0), 0)) || ''), advance: st.advance ?? paidSoFar(f), method: st.method || (pc0 && pc0.method) || 'cash', ccPct: st.ccPct ?? ((pc0 && pc0.ccPct) || S.settings.defaultCc || ccOpts[ccOpts.length - 1] || 5), notes: st.notes || ''
+    fines: st.fines ?? (r2(allCharges(f).filter(c => c.type === 'fine').reduce((s, c) => s + (+c.amount || 0), 0)) || ''), advance: st.advance ?? paidSoFar(f), method: st.method || (pc0 && pc0.method) || 'cash', ccPct: st.ccPct ?? ((pc0 && pc0.ccPct) || 0), ccMode: st.ccMode || (pc0 && pc0.ccMode) || 'plus', notes: st.notes || ''
   };
   const elapsed = b.deliveredAt && b.pickedUpAt ? Math.max(1, Math.ceil((parseDT(b.pickedUpAt) - parseDT(b.deliveredAt)) / 864e5 - 0.0417)) : null;
   const modeSel = m => `<select aria-label="VAT">${['plus', 'incl'].map(k => `<option value="${k}" ${m === k ? 'selected' : ''}>${MODE_LABEL[k]}</option>`).join('')}</select>`;
@@ -4186,7 +4253,7 @@ function viewSettle(id) {
     <div class="f" style="margin-top:12px;color:var(--muted);font-size:14px">Payment method</div>
     <div class="pill-choice" role="radiogroup" aria-label="Payment method">${[['cash', 'Cash'], ['card', 'Card'], ['bank', 'Bank transfer']].map(([k, l]) => `<label><input type="radio" name="s-pay" value="${k}" ${init.method === k ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     <div id="s-ccbox"><div class="f" style="margin-top:12px;color:var(--muted);font-size:14px">CC charges</div>
-    <div class="pill-choice" role="radiogroup" aria-label="CC charges">${ccOpts.map(p => `<label><input type="radio" name="s-cc" value="${p}" ${+init.ccPct === p ? 'checked' : ''}><span>${p}%</span></label>`).join('')}</div></div>
+    <div class="pill-choice" role="radiogroup" aria-label="CC charges">${[0, ...ccOpts].map(p => `<label><input type="radio" name="s-cc" value="${p}" ${+init.ccPct === p ? 'checked' : ''}><span>${p ? p + '%' : 'None'}</span></label>`).join('')}</div>${ccVatPills('s-cc-vm', init.ccMode)}</div>
     <label class="f">Notes<input id="s-notes" value="${esc(init.notes)}" placeholder="Salik for 24 Sep still to post"></label>
     <div class="calc" id="s-sum"></div>
   </section>
@@ -4198,7 +4265,7 @@ function viewSettle(id) {
       const lines = $$('[data-line]').map(r => { const [l, a, m] = r.querySelectorAll('input,select'); return { label: l.value.trim(), amount: parseFloat(a.value) || 0, mode: m.value }; });
       const method = ($('input[name=s-pay]:checked') || {}).value || 'cash';
       const s = { rentDays: parseInt($('#s-days').value, 10) || 0, rate: parseFloat($('#s-rate').value) || 0, rateType: monthly ? 'month' : 'day', rentAmount: monthly ? (parseFloat($('#s-amt').value) || 0) : null, vatMode: vm, lines, fines: parseFloat($('#s-fines').value) || 0,
-        advance: parseFloat($('#s-adv').value) || 0, method, ccPct: +((($('input[name=s-cc]:checked') || {}).value) || 0), notes: $('#s-notes').value.trim() };
+        advance: parseFloat($('#s-adv').value) || 0, method, ccPct: +((($('input[name=s-cc]:checked') || {}).value) || 0), ccMode: (($('input[name=s-cc-vm]:checked') || {}).value) || 'plus', notes: $('#s-notes').value.trim() };
       if (method !== 'card') s.ccPct = 0;
       if (split) { s.rentLines = $$('.rl').map(r => ({ days: parseInt(r.querySelector('.rl-days').value, 10) || 0, rate: parseFloat(r.querySelector('.rl-rate').value) || 0 })); s.rentDays = s.rentLines.reduce((t, l) => t + l.days, 0); s.rate = s.rentLines[s.rentLines.length - 1].rate; } else s.rentLines = null;
       return s;
@@ -6729,6 +6796,510 @@ ACT['lpo-grant'] = async () => {
 /* WhatsApp always sends the LPO with the company stamp and signature */
 ACT['lpo-wa'] = async ({ id }) => { const r = lpoById(id); if (!r) return; const kit = await lpoKit(); if (!kit.stamp || !kit.signature) toast('⚠️ The stamp and signature have not come from the Reporting System yet. Open the Reporting System as Admin once, then try again.'); doPrint(lpoDocHtml(r, kit, true), false, lpoFileName(r), true, `Local Purchase Order ${r.lpoNumber} - ${lpoSupName(r)}\n${lpoTypeName(r)} ${r.plate ? formatPlateR(r.plate) : ''}`.trim()); };
 ACT['lpo-open'] = ({ q }) => { S.lpoQ = q || ''; S.lpoView = (S.lpos || []).some(x => x.lpoNumber === q) ? 'recent' : 'month'; S.lpoMonth = ''; S.lposAll = null; go('#/lpos'); };
+
+/* ========================================================= Proforma invoices
+   Same invoices as the Reporting System (Proforma Invoices). Both apps read and write the shared
+   "proformas" collection; the Reporting System sends its invoice settings (TRN, bank, notes) in meta/proformaKit. */
+const PI_DEF = {
+  startNumber: '3137', trn: '100384003800003', validityDays: '7',
+  bankTitle: 'THOMSON RENT A CAR (L.L.C)', bankName: 'Commercial Bank of Dubai (CBD)', accountNo: '1000760163', iban: 'AE48 0230 0000 0100 0760 163', swift: 'CBDUAEADAMS',
+  defaultNotes: 'This is a proforma invoice, not a tax invoice. The final tax invoice will be issued on closing of the agreement.\nSalik, traffic fines, cleaning and other dues will be charged in the final invoice.\nPlease quote the proforma number with your payment.'
+};
+const PI_ITEMS = [['Rent', 5, 'Rent'], ['Salik', 0, 'Salik charges'], ['Fuel', 5, 'Fuel charges'], ['Damages', 5, 'Damage charges'], ['Traffic Fine', 0, 'Traffic fine'],
+  ['Delivery', 5, 'Delivery charges'], ['Pick-up', 5, 'Pick-up charges'], ['Extra KM', 5, 'Extra kilometres'], ['Cleaning', 5, 'Cleaning charges'],
+  ['Additional Driver', 5, 'Additional driver'], ['Child Seat', 5, 'Child seat'], ['Late Return', 5, 'Late return charges'], ['Security Deposit', 0, 'Security deposit (refundable)'], ['Card charges', 5, 'Card charges'], ['Other', 5, '']];
+const PI_METHODS = ['Cash', 'Card', 'Bank transfer', 'Cheque', 'Online link'];
+const PI_ST = { issued: ['Issued', '#2F55B0'], draft: ['Issued', '#2F55B0'], sent: ['Sent', '#2D6E8E'], paid: ['Paid', '#1F7A4D'], cancelled: ['Cancelled', '#B42318'] };
+const PI_WM = 'data:image/png;base64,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';
+const piSt = i => (i.status === 'draft' || !i.status) ? 'issued' : i.status;
+const pnum = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return isFinite(n) ? n : 0; };
+const pi2 = v => (Math.abs(pnum(v)) < 0.005 ? 0 : Math.round(pnum(v) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const piDmy = v => { if (!v) return ''; const [y, m, d] = String(v).slice(0, 10).split('-'); return d ? `${d}/${m}/${y}` : v; };
+const piDate = v => v ? fmtDate(String(v).slice(0, 10)) : '—';
+const piUid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function piWords(amount) {
+  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  const h = n => { let o = ''; if (n >= 100) { o += ones[Math.floor(n / 100)] + ' Hundred'; n %= 100; if (n) o += ' '; } if (n >= 20) { o += tens[Math.floor(n / 10)]; if (n % 10) o += ' ' + ones[n % 10]; } else if (n) o += ones[n]; return o; };
+  const w = n => { if (!n) return 'Zero'; const parts = []; [[1e9, 'Billion'], [1e6, 'Million'], [1e3, 'Thousand']].forEach(([v, l]) => { if (n >= v) { parts.push(h(Math.floor(n / v)) + ' ' + l); n %= v; } }); if (n) parts.push(h(n)); return parts.join(' '); };
+  const v = Math.round(Math.abs(pnum(amount)) * 100); const d = Math.floor(v / 100), f = v % 100;
+  return `${w(d)} Dirham${d === 1 ? '' : 's'}${f ? ' and ' + w(f) + ' Fils' : ''} Only`;
+}
+function piSet() { return { ...PI_DEF, ...((S.piKit || {}).settings || {}) }; }
+function piCalc(inv) {
+  const incl = inv.vatMode === 'incl';
+  const lines = (inv.lines || []).map(l => {
+    const gross = pnum(l.qty) * pnum(l.rate), r = pnum(l.vat) / 100, rd = v => Math.round(v * 100) / 100;
+    const amt = rd(incl ? gross / (1 + r) : gross), vat = incl ? rd(gross - amt) : rd(amt * r);
+    return { ...l, amount: amt, vatAmount: vat, total: amt + vat };
+  });
+  const sub = lines.reduce((a, l) => a + l.amount, 0), vat = lines.reduce((a, l) => a + l.vatAmount, 0);
+  const payments = (inv.payments || []).filter(pm => pnum(pm.amount)).slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  const total = sub + vat, advance = pnum(inv.advance) + payments.reduce((a, pm) => a + pnum(pm.amount), 0);
+  return { lines, sub, vat, total, advance, payments, balance: total - advance };
+}
+/* fully paid: marked Paid, or the payments cover the total */
+const piIsPaid = (inv, k) => { k = k || piCalc(inv); return inv.status !== 'cancelled' && (inv.status === 'paid' || (k.total > 0 && k.balance <= 0.005)); };
+function piRemark(inv, k) {
+  k = k || piCalc(inv);
+  if (inv.status === 'cancelled') return '<span class="pi-rm off">Cancelled</span>';
+  if (piIsPaid(inv, k)) return '<span class="pi-rm ok">✓ Paid</span>';
+  return `<span class="pi-rm no">Unpaid</span>${k.advance > 0.005 ? `<small class="pi-rm-s">part paid ${pi2(k.advance)}</small>` : ''}`;
+}
+function piNextNumber(list, year) {
+  const y = String(year || new Date().getFullYear());
+  const seqs = (list || []).filter(i => String(i.year) === y).map(i => pnum(i.seq));
+  const used = pnum(((piSet().lastSeq) || {})[y]);
+  const top = Math.max(used, ...seqs, 0);
+  const seq = top ? top + 1 : Math.max(1, pnum(piSet().startNumber) || 1);
+  return { seq, year: +y, number: `PI-${seq}/${y}` };
+}
+function piDays(from, to) { if (!from || !to) return 0; return Math.max(1, Math.round((new Date(to) - new Date(from)) / 864e5)); }
+const piQty = v => { const n = Math.round(pnum(v) * 100) / 100; return String(n); };
+const piRateTxt = v => { const n = pnum(v); return Number.isInteger(n) ? n.toLocaleString('en-US') : pi2(n); };
+function piMonthInfo(days) {
+  const d = pnum(days); const full = Math.floor(d / 30), rem = d - full * 30;
+  const partial = d > 0 && rem > 0 && !(rem <= 1 && full >= 1);
+  return { d, partial, fullQty: rem <= 1 && full >= 1 ? full : (rem > 0 ? full + 1 : full), proQty: Math.round(d / 30 * 100) / 100 };
+}
+/* the rent line follows the rental dates and days (same rules as the Reporting System) */
+function piWithRent(e, patch) {
+  const n = { ...e, ...(patch || {}) };
+  if (patch && 'days' in patch && pnum(patch.days) !== pnum(e.days)) { n.monthChargeAsked = false; n.monthCharge = 'full'; }
+  const days = Math.max(0, pnum(n.days)), monthly = n.rentMode === 'monthly';
+  const months = d => { const m = piMonthInfo(d); return n.monthCharge === 'prorata' && m.partial ? m.proQty : m.fullQty; };
+  const qty = monthly ? months(days) : days;
+  const dates = n.periodFrom ? `${piDmy(n.periodFrom)} – ${n.periodTo ? piDmy(n.periodTo) : 'open'}` : '';
+  const detail = [n.vehicleName, n.plate ? formatPlateR(n.plate) : '', dates].filter(Boolean).join(' · ');
+  const lines = (n.lines || []).map(l => {
+    if (!l.rent) return l;
+    const pro = monthly && n.monthCharge === 'prorata' && piMonthInfo(days).partial;
+    const desc = pro ? `Rent for ${piQty(days)} days (monthly rate ${piRateTxt(l.rate)}, pro-rata)` : monthly ? `Rent ${piQty(qty)} Month${qty === 1 ? '' : 's'} (${piRateTxt(l.rate)} per month)` : `Rent ${piQty(days)} Day${days === 1 ? '' : 's'} (${piRateTxt(l.rate)} × ${piQty(days)})`;
+    return { ...l, qty, description: l.customDesc ? l.description : desc, detail: l.customDetail ? l.detail : detail };
+  });
+  return { ...n, lines, rentalType: n.rentalTypeCustom ? n.rentalType : (monthly ? (n.monthCharge === 'prorata' && piMonthInfo(days).partial ? `Monthly · ${piQty(days)} days (pro-rata)` : `Monthly · ${piQty(qty)} month${qty === 1 ? '' : 's'}`) : `Daily · ${piQty(days)} day${days === 1 ? '' : 's'}`) };
+}
+function piSetPeriod(e, patch) {
+  const n = { ...e, ...patch };
+  return piWithRent(n, { days: n.periodFrom && n.periodTo ? piDays(n.periodFrom, n.periodTo) : pnum(n.days) });
+}
+/* live list (only while someone uses Invoices, so the free daily reads are not spent for nothing) */
+function piListen() {
+  if (S.piOn || !S.me) return; S.piOn = true;
+  S.unsub.push(db.collection('proformas').onSnapshot(s => { S.pis = s.docs.map(d => ({ ...d.data(), id: d.id })).filter(x => !x.deleted); S.piErr = ''; refresh(); },
+    e => { S.pis = S.pis || []; S.piErr = friendlyError(e); refresh(); }));
+  S.unsub.push(db.doc('meta/proformaKit').onSnapshot(d => { S.piKit = d.exists ? d.data() : {}; refresh(); }, () => { S.piKit = S.piKit || {}; }));
+}
+const piById = id => (S.pis || []).find(x => x.id === id);
+const PI_KEEP = ['id', 'number', 'seq', 'year', 'date', 'validUntil', 'raNumber', 'hirerName', 'billToOther', 'customerName', 'customerAddress', 'customerPhone', 'customerTrn', 'vehicleName', 'plate', 'periodFrom', 'periodTo', 'days', 'rentMode', 'monthCharge', 'monthChargeAsked', 'rentalType', 'rentalTypeCustom', 'vatMode', 'lines', 'advance', 'payments', 'notes', 'status', 'createdBy', 'createdAt', 'editedBy', 'editedAt', 'sentAt', 'paidAt', 'issuedAt', 'cancelledAt', 'cancelledBy', 'bookingId'];
+const piClean = inv => { const o = {}; Object.keys(inv).forEach(k => { if (!k.startsWith('__') && k !== 'isNew' && inv[k] !== undefined) o[k] = inv[k]; }); return JSON.parse(JSON.stringify(o)); };
+async function piWrite(inv) {
+  const d = piClean(inv);
+  await db.doc('proformas/' + inv.id).set({ ...d, src: 'booking', rev: Date.now(), revBy: S.me.name || '', deleted: false });
+  const i = (S.pis || []).findIndex(x => x.id === inv.id); if (i >= 0) S.pis[i] = d; else S.pis = [d, ...(S.pis || [])];
+}
+const piFile = inv => [String(inv.number || 'Proforma').replace(/\//g, '-'), (inv.customerName || '').trim()].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim();
+const piWaText = inv => [`Proforma Invoice ${inv.number}`, inv.customerName || '', [inv.vehicleName || '', inv.plate ? '(' + formatPlateR(inv.plate) + ')' : ''].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+const PI_CSS = `.pi-doc{position:relative;width:733px;min-height:1085px;padding:26px 30px 60px;background:#fff;color:#1E2A36;font-family:Inter,Arial,sans-serif;font-size:11.5px;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;text-align:left}
+.pi-doc>*:not(.pi-wm):not(.pi-cancel){position:relative;z-index:1}.pi-space{flex:1 1 auto;min-height:0}
+.pi-wm{position:absolute;left:50%;top:44.5%;transform:translate(-50%,-50%);width:440px;opacity:.07;pointer-events:none;z-index:0}
+.pi-cancel{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-15deg);z-index:3;border:3px solid #C62828;outline:1px solid #C62828;outline-offset:3px;color:#C62828;padding:5px 18px;border-radius:6px;text-align:center;font:900 26px 'Arial Black',Arial,sans-serif;letter-spacing:3px;opacity:.85;background:rgba(255,255,255,.4)}.pi-cancel small{display:block;font-size:10px;letter-spacing:.5px}
+.pi-lh{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:2px solid #16324F}.pi-lh img{height:58px;max-width:260px;object-fit:contain}
+.pi-co{text-align:right;font-size:10px;line-height:1.55;color:#3B4756}.pi-co b{font-size:12px;color:#16324F;letter-spacing:.04em}
+.pi-gold{height:3px;background:linear-gradient(90deg,#A9812E,#E2C276,#A9812E);margin-top:2px}
+.pi-titlebar{display:flex;justify-content:space-between;align-items:flex-end;margin:18px 0 12px}.pi-title{font-size:22px;font-weight:700;letter-spacing:.12em;color:#16324F}.pi-trn{font-size:10.5px;color:#3B4756}.pi-trn b{color:#16324F}
+.pi-meta{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}.pi-bx{border:1px solid #D4DBE3;border-radius:4px;padding:9px 12px}
+.pi-bx h4{margin:0 0 6px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#7A8594;font-weight:600}
+.pi-kv{display:grid;grid-template-columns:105px 1fr;row-gap:4px}.pi-kv span{color:#5B6676}.pi-kv b{font-weight:600}.pi-kv b.pi-no{color:#B42318}
+.pi-name{font-size:13px;font-weight:700;color:#16324F;margin-bottom:3px}.pi-hirer{font-size:10.5px;color:#5B6676;margin:-1px 0 4px}.pi-hirer b{color:#1E2A36;font-weight:600}
+.pi-rent{margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #D4DBE3;border-radius:4px}.pi-rent div{padding:7px 10px;border-left:1px solid #E6EAEF}.pi-rent div:first-child{border-left:0}
+.pi-rent span{display:block;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#7A8594}.pi-rent b{font-size:12px;color:#16324F}
+.pi-doc table{border-collapse:collapse}table.pi-items{width:100%;margin-top:14px;font-variant-numeric:tabular-nums}
+table.pi-items th{background:#16324F!important;color:#fff!important;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;padding:7px 8px;text-align:left;font-weight:600;border:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.pi-items td{padding:7px 8px;border:0;border-bottom:1px solid #E6EAEF;vertical-align:top;font-size:11.5px}
+table.pi-items .n{text-align:right;white-space:nowrap}table.pi-items .c{text-align:center}.pi-sub{color:#7A8594;font-size:10px}
+.pi-totals{display:grid;grid-template-columns:1fr 260px;gap:16px;margin-top:12px;align-items:start}.pi-totals>div:first-child{padding-top:41px}
+.pi-words{border:1px solid #D4DBE3;border-radius:4px;padding:8px 12px;background:#F7F9FB}.pi-words span{display:block;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#7A8594}.pi-words b{font-size:11.5px;color:#16324F}
+table.pi-tot{width:100%;font-variant-numeric:tabular-nums}table.pi-tot td{padding:5px 8px;border:0;font-size:11.5px}table.pi-tot td:last-child{text-align:right;font-weight:600}
+table.pi-tot tr.g td{border-top:1.5px solid #16324F;font-weight:700;color:#16324F;font-size:12.5px}
+table.pi-tot tr.bal td{background:#16324F!important;color:#fff;font-weight:700;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.pi-pay{width:100%;margin-top:8px;font-size:10.5px}table.pi-pay th{text-align:left;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#7A8594;font-weight:600;border-bottom:1px solid #D4DBE3;padding:3px 6px}table.pi-pay .n{text-align:right}table.pi-pay td{border-bottom:1px solid #EEF1F5;padding:3px 6px}
+.pi-endblock{margin-bottom:4px}.pi-bottom{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:end}
+.pi-bankstrip{margin-top:14px;border:1px solid #C9D2DD;border-left:3px solid #16324F;border-radius:4px;background:#F7F9FB;padding:7px 12px 8px}
+.pi-bank-h{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#16324F;font-weight:700;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid #E1E6EC}
+.pi-bank-g{display:grid;grid-template-columns:auto 1fr auto 1fr auto 1fr;column-gap:10px;row-gap:2px;font-size:9.5px}.pi-bank-g span{color:#7A8594;white-space:nowrap}.pi-bank-g b{font-weight:600;color:#1E2A36;white-space:nowrap}
+.pi-sign{display:flex;flex-direction:column;align-items:center}.pi-sign-area{height:110px;width:100%;position:relative}
+.pi-sig{position:absolute;left:20px;bottom:-6px;height:96px;max-width:200px;object-fit:contain}.pi-stamp{position:absolute;right:30px;bottom:-10px;height:118px;transform:rotate(-8deg);opacity:.9}
+.pi-line{width:85%;border-top:1px solid #1E2A36;padding-top:4px;text-align:center;font-weight:600}
+.pi-terms{margin-top:10px;font-size:10px;color:#3B4756}.pi-terms h4{margin:0 0 4px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#7A8594}.pi-terms ol{margin:0;padding-left:16px;line-height:1.55}
+.pi-foot{position:absolute!important;left:30px;right:30px;bottom:18px;border-top:1px solid #D4DBE3;padding-top:5px;display:flex;justify-content:space-between;font-size:9px;color:#7A8594}`;
+function piDocHtml(inv) {
+  const st = piSet(), k = piCalc(inv), kit = S.lpoKitC || {}, co = kit.companyName || BR.company || 'Thomson Rent A Car L.L.C';
+  const cancelled = inv.status === 'cancelled', hk = x => String(x || '').trim().toUpperCase();
+  const notes = String(inv.notes ?? st.defaultNotes).split('\n').map(x => x.trim()).filter(Boolean);
+  const rentType = (inv.rentMode === 'monthly' ? String(inv.rentalType || '').replace(/\s*·\s*[\d.]+\s*days?$/i, '') : inv.rentalType) || '—';
+  return `<style>${PI_CSS}</style><div class="pi-doc">
+    ${st.watermark !== false ? `<img class="pi-wm" src="${PI_WM}" alt="">` : ''}
+    ${cancelled ? `<div class="pi-cancel"><div>CANCELLED</div>${inv.cancelledAt ? `<small>${piDmy(inv.cancelledAt)}</small>` : ''}</div>` : ''}
+    <div class="pi-lh"><img src="${LOGO_URL || 'logo.png'}" alt="logo"><div class="pi-co"><b>${esc(co.toUpperCase())}</b><br>P.O Box 81766, Deira, Dubai, United Arab Emirates<br>Tel +971 4 294 9677 · Accounts@thomsonrac.ae<br>www.thomsoncarrental.com</div></div>
+    <div class="pi-gold"></div>
+    <div class="pi-titlebar"><div class="pi-title">PROFORMA INVOICE</div><div class="pi-trn">TRN: <b>${esc(st.trn)}</b></div></div>
+    <div class="pi-meta">
+      <div class="pi-bx"><h4>Bill To</h4><div class="pi-name">${esc(inv.customerName || '—')}</div>
+        ${inv.hirerName && hk(inv.hirerName) !== hk(inv.customerName) ? `<div class="pi-hirer">Hirer: <b>${esc(inv.hirerName)}</b></div>` : ''}
+        <div class="pi-kv"><span>Address</span><b>${esc(inv.customerAddress || '—')}</b><span>Phone</span><b>${esc(inv.customerPhone || '—')}</b><span>Customer TRN</span><b>${esc(inv.customerTrn || '—')}</b></div></div>
+      <div class="pi-bx"><h4>Invoice Details</h4><div class="pi-kv"><span>Proforma No.</span><b class="pi-no">${esc(inv.number || 'Draft')}</b><span>Date</span><b>${piDate(inv.date)}</b><span>Valid until</span><b>${piDate(inv.validUntil)}</b><span>Agreement (RA#)</span><b>${esc(inv.raNumber || '—')}</b><span>Prepared by</span><b>${esc(inv.createdBy || S.me.name || '—')}</b></div></div>
+    </div>
+    <div class="pi-rent"><div><span>Vehicle</span><b>${esc(inv.vehicleName || '—')}</b></div><div><span>Plate No.</span><b>${inv.plate ? esc(formatPlateR(inv.plate)) : '—'}</b></div>
+      <div><span>Rental Period</span><b>${inv.periodFrom ? `${piDmy(inv.periodFrom)} – ${inv.periodTo ? piDmy(inv.periodTo) : 'open'}` : '—'}</b></div><div><span>Rental Type</span><b>${esc(rentType)}</b></div></div>
+    <table class="pi-items"><thead><tr><th style="width:26px">#</th><th>Description</th><th class="c" style="width:44px">Qty</th><th class="n" style="width:74px">Rate${inv.vatMode === 'incl' ? '<br><span style="font-weight:400;font-size:8.5px">incl. VAT</span>' : ''}</th><th class="n" style="width:82px">Amount<br><span style="font-weight:400;font-size:8.5px">excl. VAT</span></th><th class="n" style="width:62px">VAT</th><th class="n" style="width:84px">Total</th></tr></thead>
+      <tbody>${k.lines.map((l, i) => `<tr><td>${i + 1}</td><td>${esc((inv.rentMode === 'monthly' && l.rent ? String(l.description || '').replace(/\s*·\s*[\d.]+\s*days\)/i, ')') : l.description) || '—')}${l.detail ? `<div class="pi-sub">${esc(l.detail)}</div>` : ''}</td><td class="c">${pnum(l.qty) || ''}</td><td class="n">${pi2(l.rate)}</td><td class="n">${pi2(l.amount)}</td><td class="n">${pi2(l.vatAmount)}<div class="pi-sub">${pnum(l.vat)}%</div></td><td class="n"><b>${pi2(l.total)}</b></td></tr>`).join('')}</tbody></table>
+    <div class="pi-totals"><div><div class="pi-words"><span>Amount in words</span><b>${piWords(k.total)}</b></div>
+        ${k.payments.length ? `<table class="pi-pay"><thead><tr><th>Payment received</th><th>Method / Ref.</th><th class="n">Amount</th></tr></thead><tbody>${k.payments.map(pm => `<tr><td>${piDmy(pm.date)}</td><td>${esc([pm.method, pm.ref].filter(Boolean).join(' · ') || '—')}</td><td class="n">${pi2(pm.amount)}</td></tr>`).join('')}</tbody></table>` : ''}</div>
+      <table class="pi-tot"><tbody><tr><td>Subtotal (excl. VAT)</td><td>${pi2(k.sub)}</td></tr><tr><td>VAT 5%</td><td>${pi2(k.vat)}</td></tr><tr class="g"><td>Total (AED)</td><td>${pi2(k.total)}</td></tr>
+        <tr><td>Less: ${k.payments.length ? 'payments received' : 'advance received'}</td><td>(${pi2(k.advance)})</td></tr><tr class="bal"><td>Balance Due (AED)</td><td>${pi2(k.balance)}</td></tr></tbody></table></div>
+    <div class="pi-space"></div>
+    <div class="pi-endblock">
+      <div class="pi-bottom"><div></div><div class="pi-sign"><div class="pi-sign-area">${kit.signature ? `<img class="pi-sig" src="${kit.signature}" alt="">` : ''}${kit.stamp ? `<img class="pi-stamp" src="${kit.stamp}" alt="">` : ''}</div><div class="pi-line">For: ${esc(co)}</div></div></div>
+      <div class="pi-bankstrip"><div class="pi-bank-h">Bank details for payment</div><div class="pi-bank-g"><span>Account title</span><b>${esc(st.bankTitle)}</b><span>Bank</span><b>${esc(st.bankName)}</b><span>Account No.</span><b>${esc(st.accountNo)}</b><span>IBAN</span><b>${esc(st.iban)}</b><span>SWIFT</span><b>${esc(st.swift)}</b><span>Currency</span><b>AED</b></div></div>
+      ${notes.length ? `<div class="pi-terms"><h4>Notes &amp; Terms</h4><ol>${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
+    </div>
+    <div class="pi-foot"><span>${esc(co)} · TRN ${esc(st.trn)}${inv.createdBy ? ` · Created by ${esc(inv.createdBy)}${inv.createdAt ? ' ' + piDmy(inv.createdAt) : ''}` : ''}</span><span>${esc(inv.number || '')} · Page 1 of 1</span></div>
+  </div>`;
+}
+
+/* ---------- the Invoices page ---------- */
+function viewInvoices() {
+  piListen(); lpoKit();
+  const all = S.pis, F = S.piF || (S.piF = { st: 'all', q: '', m: '', rep: '' });
+  if (!all) return { title: 'Invoices', html: '<div class="empty"><h3>Loading invoices…</h3></div>', wide: true };
+  const mOk = i => !F.m || String(i.date || '').startsWith(F.m);
+  const live = all.filter(i => i.status !== 'cancelled' && mOk(i)).map(i => ({ i, k: piCalc(i) }));
+  const paidR = live.filter(r => piIsPaid(r.i, r.k)), unpaidR = live.filter(r => !piIsPaid(r.i, r.k));
+  const sum = (rs, f) => rs.reduce((a, r) => a + f(r), 0);
+  const K = { count: live.length, total: sum(live, r => r.k.total), recv: sum(live, r => Math.min(r.k.advance, r.k.total)), due: sum(unpaidR, r => Math.max(0, r.k.balance)), paid: paidR.length, unpaid: unpaidR.length };
+  const q = F.q.trim().toLowerCase();
+  let rows = all.filter(mOk).map(i => ({ i, k: piCalc(i) }));
+  if (F.rep === 'paid') rows = rows.filter(r => piIsPaid(r.i, r.k));
+  else if (F.rep === 'unpaid') rows = rows.filter(r => r.i.status !== 'cancelled' && !piIsPaid(r.i, r.k));
+  else if (F.rep === 'total') rows = rows.filter(r => r.i.status !== 'cancelled');
+  else if (F.st !== 'all') rows = rows.filter(r => piSt(r.i) === F.st);
+  if (q) rows = rows.filter(({ i }) => [i.number, i.customerName, i.hirerName, i.raNumber, i.plate, i.vehicleName].join(' ').toLowerCase().includes(q));
+  rows.sort((a, b) => String(b.i.date).localeCompare(String(a.i.date)) || pnum(b.i.seq) - pnum(a.i.seq));
+  S.piNav = rows.map(r => r.i.id);
+  const months = [...new Set(all.map(i => String(i.date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+  const repName = { total: 'All invoices (total value)', paid: 'Paid invoices', unpaid: 'Unpaid invoices (balance due)' }[F.rep];
+  const rl = rows.filter(r => r.i.status !== 'cancelled'), rs = { total: sum(rl, r => r.k.total), recv: sum(rl, r => Math.min(r.k.advance, r.k.total)), bal: sum(rl, r => piIsPaid(r.i, r.k) ? 0 : Math.max(0, r.k.balance)) };
+  const tile = (key, cls, l, v, s) => `<button class="pi-tile ${cls}${F.rep === key ? ' on' : ''}" data-act="pi-rep" data-r="${key}" title="Open the ${l.toLowerCase()} report"><span class="pi-tl">${l}</span><b>${v}</b><em>${s}</em></button>`;
+  const html = `<div class="pi-page">
+    <div class="pi-head"><div><h2>Proforma Invoices</h2><p class="muted small">Shared with the Reporting System: made or changed in either app, it shows in both.</p></div>
+      <div class="pi-hb">${canLpo() ? '<button class="btn primary" data-act="pi-new">+ New Proforma</button>' : ''}</div></div>
+    ${S.piErr ? `<p class="err">${esc(S.piErr)}</p>` : ''}
+    <div class="pi-tiles">
+      ${tile('total', 't', 'Total invoiced', 'AED ' + money0(K.total), `${K.count} invoice${K.count === 1 ? '' : 's'} · incl. VAT`)}
+      ${tile('paid', 'g', 'Paid', K.paid + ' paid', `AED ${money0(K.recv)} received`)}
+      ${tile('unpaid', 'r', 'Unpaid', 'AED ' + money0(K.due), `${K.unpaid} invoice${K.unpaid === 1 ? '' : 's'} with balance due`)}
+    </div>
+    <div class="pi-filters">
+      ${F.rep ? `<div class="pi-repbar"><b>📊 ${repName}</b><span>${rows.length} invoice${rows.length === 1 ? '' : 's'} · Total AED ${money(rs.total)} · Received AED ${money(rs.recv)} · Balance AED ${money(rs.bal)}</span><button class="btn sm" data-act="pi-repprint">🖨 Print / PDF</button><button class="btn sm" data-act="pi-rep" data-r="">✕ Close report</button></div>`
+        : `<div class="seg pi-seg">${[['all', 'All'], ['issued', 'Issued'], ['sent', 'Sent'], ['paid', 'Paid'], ['cancelled', 'Cancelled']].map(([k, l]) => `<button class="${F.st === k ? 'on' : ''}" data-act="pi-st" data-s="${k}">${l}</button>`).join('')}</div>`}
+      <select id="pi-m" aria-label="Month"><option value="">All months</option>${months.map(m => `<option value="${m}" ${F.m === m ? 'selected' : ''}>${fmtDate(m + '-01').replace(/^\d+\s/, '')}</option>`).join('')}</select>
+      <input id="pi-q" type="search" value="${esc(F.q)}" placeholder="Search number, customer, RA#, plate…">
+    </div>
+    <div class="pi-tw"><table class="lp-table pi-list"><thead><tr><th>Date</th><th>Proforma No.</th><th>Customer</th><th>RA#</th><th>Vehicle</th><th class="r">Total</th><th class="r">Paid</th><th class="r">Balance</th><th>Status</th><th>Remarks</th></tr></thead>
+      <tbody>${rows.map(({ i, k }) => { const c = PI_ST[piSt(i)]; return `<tr data-act="pi-view" data-id="${esc(i.id)}" class="${i.status === 'cancelled' ? 'pi-off' : ''}">
+        <td class="nw">${piDmy(i.date)}</td><td class="nw"><b class="pi-num">${esc(i.number)}</b></td><td>${esc(i.customerName || '')}${i.hirerName && i.hirerName.trim().toUpperCase() !== String(i.customerName || '').trim().toUpperCase() ? `<div class="pi-s2">Hirer: ${esc(i.hirerName)}</div>` : ''}</td>
+        <td class="nw">${esc(i.raNumber || '—')}</td><td>${esc(i.vehicleName || '—')}${i.plate ? `<div class="pi-s2">${esc(formatPlateR(i.plate))}</div>` : ''}</td>
+        <td class="r nw">${pi2(k.total)}</td><td class="r nw">${pi2(Math.min(k.advance, k.total))}</td><td class="r nw"><b>${i.status === 'cancelled' ? '—' : pi2(piIsPaid(i, k) ? 0 : Math.max(0, k.balance))}</b></td>
+        <td><span class="pi-badge" style="color:${c[1]};border-color:${c[1]}66;background:${c[1]}12">${c[0]}</span></td><td class="nw">${piRemark(i, k)}</td></tr>`; }).join('')
+        || `<tr><td colspan="10" class="muted" style="text-align:center;padding:18px">${all.length ? 'No invoices match.' : 'No proformas yet — tap + New Proforma.'}</td></tr>`}</tbody>
+      ${rows.length ? `<tfoot class="pi-tf"><tr><td colspan="5">${rows.length} invoice${rows.length === 1 ? '' : 's'}${rl.length !== rows.length ? ` (totals without ${rows.length - rl.length} cancelled)` : ''}</td><td class="r">${pi2(rs.total)}</td><td class="r">${pi2(rs.recv)}</td><td class="r">${pi2(rs.bal)}</td><td colspan="2"></td></tr></tfoot>` : ''}</table></div>
+    <div class="pi-mcards">${rows.map(({ i, k }) => `<button class="pi-mc${i.status === 'cancelled' ? ' pi-off' : ''}" data-act="pi-view" data-id="${esc(i.id)}"><div class="pi-mc1"><b class="pi-num">${esc(i.number)}</b><span>${piDmy(i.date)}</span>${piRemark(i, k)}</div>
+      <div class="pi-mc2"><b>${esc(i.customerName || '')}</b>${i.raNumber ? ` · RA# ${esc(i.raNumber)}` : ''}</div><div class="pi-mc3"><span>${esc(i.vehicleName || '')}${i.plate ? ' · ' + esc(formatPlateR(i.plate)) : ''}</span><span>Total <b>${pi2(k.total)}</b>${i.status !== 'cancelled' && !piIsPaid(i, k) ? ` · Bal <b class="pi-due">${pi2(Math.max(0, k.balance))}</b>` : ''}</span></div></button>`).join('')}
+      ${rows.length ? `<div class="pi-mtot">${rl.length} invoice${rl.length === 1 ? '' : 's'} · Total ${pi2(rs.total)} · Received ${pi2(rs.recv)} · Balance <b>${pi2(rs.bal)}</b></div>` : ''}</div>
+  </div>`;
+  return { title: 'Invoices', html, wide: true, mount() {
+    const qi = $('#pi-q'); if (qi) qi.oninput = () => { F.q = qi.value; const p = qi.selectionStart; render(); const n = $('#pi-q'); if (n) { n.focus(); n.setSelectionRange(p, p); } };
+    const ms = $('#pi-m'); if (ms) ms.onchange = () => { F.m = ms.value; render(); };
+  } };
+}
+ACT['pi-rep'] = ({ r }) => { const F = S.piF; F.rep = F.rep === r ? '' : (r || ''); render(); };
+ACT['pi-st'] = ({ s }) => { S.piF.st = s; S.piF.rep = ''; render(); };
+ACT['pi-repprint'] = () => {
+  const F = S.piF; const ids = S.piNav || [], rows = ids.map(piById).filter(Boolean).map(i => ({ i, k: piCalc(i) }));
+  const name = { total: 'All invoices', paid: 'Paid invoices', unpaid: 'Unpaid invoices' }[F.rep] || 'Invoices';
+  const t = f => rows.reduce((a, r) => a + f(r), 0);
+  doPrint(`${printHeader(name + ' report', F.m ? fmtDate(F.m + '-01').replace(/^\d+\s/, '') : 'All months')}
+    <table class="p-tbl"><thead><tr><th>#</th><th>Date</th><th>Proforma No.</th><th>Customer</th><th>RA#</th><th>Vehicle</th><th class="r">Total</th><th class="r">Paid</th><th class="r">Balance</th><th>Remarks</th></tr></thead>
+    <tbody>${rows.map(({ i, k }, n) => `<tr><td>${n + 1}</td><td>${piDmy(i.date)}</td><td>${esc(i.number)}</td><td>${esc(i.customerName || '')}</td><td>${esc(i.raNumber || '')}</td><td>${esc(i.vehicleName || '')} ${i.plate ? esc(formatPlateR(i.plate)) : ''}</td><td class="r">${pi2(k.total)}</td><td class="r">${pi2(Math.min(k.advance, k.total))}</td><td class="r">${pi2(Math.max(0, k.balance))}</td><td style="color:${piIsPaid(i, k) ? '#1F7A4D' : '#B42318'};font-weight:700">${i.status === 'cancelled' ? 'Cancelled' : piIsPaid(i, k) ? 'Paid' : 'Unpaid'}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="6">${rows.length} invoices</td><td class="r">${pi2(t(r => r.k.total))}</td><td class="r">${pi2(t(r => Math.min(r.k.advance, r.k.total)))}</td><td class="r">${pi2(t(r => Math.max(0, r.k.balance)))}</td><td></td></tr></tfoot></table>`, true, name + ' report');
+};
+
+/* ---------- one invoice: A4 page, ‹ › between invoices, and the actions ---------- */
+ACT['pi-view'] = async ({ id }) => {
+  let inv = piById(id); if (!inv) return;
+  closeSheet(); await lpoKit();
+  const o = openSheet(`<div class="lv-bar"><div class="lv-l"><div class="lv-nav"><button class="lv-arrow" id="pv-prev" aria-label="Previous">‹</button><span id="pv-pos"></span><button class="lv-arrow" id="pv-next" aria-label="Next">›</button></div><b class="lv-no" id="pv-no"></b></div>
+      <div class="lv-r" id="pv-acts"></div></div><div class="lv-stage"><div class="lpo-paper-wrap"><div class="lpo-paper pi-paper" id="pv-doc"></div></div></div>`, { full: true });
+  o.classList.add('lv-ov');
+  const nav = (S.piNav || []).filter(piById); if (!nav.includes(inv.id)) nav.unshift(inv.id);
+  const show = () => {
+    inv = piById(inv.id) || inv; const i = nav.indexOf(inv.id), c = PI_ST[piSt(inv)], k = piCalc(inv);
+    o.querySelector('#pv-pos').textContent = `${i + 1} of ${nav.length}`;
+    o.querySelector('#pv-prev').disabled = i <= 0; o.querySelector('#pv-next').disabled = i >= nav.length - 1;
+    o.querySelector('#pv-no').innerHTML = `${esc(inv.number)} <span class="pi-badge" style="color:${c[1]};border-color:${c[1]}66;background:${c[1]}12">${c[0]}</span> ${piRemark(inv, k)}`;
+    const live = inv.status !== 'cancelled', can = canLpo();
+    o.querySelector('#pv-acts').innerHTML = [
+      can && live ? `<button class="btn sm" data-act="pi-edit" data-id="${inv.id}">✎ Edit</button>` : '',
+      can && piSt(inv) === 'issued' ? `<button class="btn sm" data-act="pi-mark" data-id="${inv.id}" data-s="sent">📤 Mark Sent</button>` : '',
+      can && live && !piIsPaid(inv, k) ? `<button class="btn sm" data-act="pi-pay" data-id="${inv.id}">💵 Add Payment</button><button class="btn sm" data-act="pi-mark" data-id="${inv.id}" data-s="paid">✔ Mark Paid</button>` : '',
+      `<button class="btn sm primary" id="pv-print">🖨 Print</button><button class="btn sm" id="pv-pdf">⬇ Save PDF</button><button class="btn sm wa" id="pv-wa">🟢 WhatsApp</button>`,
+      can && live ? `<button class="btn sm" style="color:#B42318" data-act="pi-cancel" data-id="${inv.id}">Cancel</button>` : (isAdmin() && !live ? `<button class="btn sm" data-act="pi-restore" data-id="${inv.id}">Restore</button>` : ''),
+      isAdmin() ? `<button class="btn sm" style="color:#B42318" data-act="pi-del" data-id="${inv.id}" title="Delete (Admin only)">🗑</button>` : '',
+      '<button class="btn sm" data-act="close">✕ Close</button>'].join('');
+    o.querySelector('#pv-print').onclick = () => browserPrint(piDocHtml(inv), false, '8mm');
+    o.querySelector('#pv-pdf').onclick = () => doPrint(piDocHtml(inv), false, piFile(inv), true);
+    o.querySelector('#pv-wa').onclick = () => doPrint(piDocHtml(inv), false, piFile(inv), true, piWaText(inv));
+    o.querySelector('#pv-doc').innerHTML = piDocHtml(inv); lpoFitPaper(o);
+  };
+  const go = d => { const i = nav.indexOf(inv.id) + d; if (i < 0 || i >= nav.length) return; inv = piById(nav[i]) || inv; show(); };
+  o.querySelector('#pv-prev').onclick = () => go(-1); o.querySelector('#pv-next').onclick = () => go(1);
+  o.onkeydown = e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); }; o.tabIndex = -1; o.focus();
+  show();
+};
+const piLockDate = inv => { const d = new Date(String(inv.createdAt || inv.date).slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() + 7); return d.toISOString().slice(0, 10); };
+const piCanChange = inv => isAdmin() || todayIso() <= piLockDate(inv);
+ACT['pi-mark'] = async ({ id, s }) => {
+  const inv = piById(id); if (!inv) return;
+  try { await piWrite({ ...inv, status: s, [s + 'At']: new Date().toISOString() }); toast(`✓ ${inv.number} marked ${PI_ST[s][0]}`, 'ok'); ACT['pi-view']({ id }); } catch (e) { toast(friendlyError(e)); }
+};
+ACT['pi-pay'] = ({ id }) => {
+  const inv = piById(id); if (!inv) return; const k = piCalc(inv);
+  const o = openSheet(`<h2>💵 Add payment</h2><p class="muted small">${esc(inv.number)} · ${esc(inv.customerName || '')} · balance due <b>AED ${pi2(k.balance)}</b></p>
+    <div class="grid2"><label class="f">Date<input id="pp-d" type="date" value="${todayIso()}"></label><label class="f">Amount (AED)<input id="pp-a" type="number" inputmode="decimal" step="0.01" value="${k.balance > 0 ? Math.round(k.balance * 100) / 100 : ''}"></label></div>
+    <div class="grid2"><label class="f">Method<select id="pp-m"><option value="">—</option>${PI_METHODS.map(m => `<option>${m}</option>`).join('')}</select></label><label class="f">Reference / note<input id="pp-r" placeholder="optional"></label></div>
+    <p class="err" id="pp-err"></p><div class="btnrow"><button class="btn" data-act="pi-view" data-id="${esc(id)}">Back</button><button class="btn primary" id="pp-ok">Save payment</button></div>`);
+  o.querySelector('#pp-ok').onclick = async ev => {
+    const a = pnum(o.querySelector('#pp-a').value); if (!a) { o.querySelector('#pp-err').textContent = 'Enter the amount.'; return; }
+    ev.target.disabled = true;
+    const n = { ...inv, payments: [...(inv.payments || []), { id: piUid('pp'), date: o.querySelector('#pp-d').value || todayIso(), amount: a, method: o.querySelector('#pp-m').value, ref: o.querySelector('#pp-r').value.trim() }] };
+    if (piCalc(n).balance <= 0.005 && n.status !== 'paid') { n.status = 'paid'; n.paidAt = new Date().toISOString(); }
+    try { await piWrite(n); toast(n.status === 'paid' ? `✓ Payment saved: ${inv.number} is fully paid` : '✓ Payment saved', 'ok'); ACT['pi-view']({ id }); } catch (e) { ev.target.disabled = false; o.querySelector('#pp-err').textContent = friendlyError(e); }
+  };
+};
+ACT['pi-cancel'] = ({ id }) => {
+  const inv = piById(id); if (!inv) return;
+  if (!piCanChange(inv)) return toast('Only the admin can cancel proformas older than 7 days.');
+  const o = openSheet(`<h2>Cancel ${esc(inv.number)}?</h2><p class="muted">It stays on record with a red CANCELLED stamp and its number is not used again.</p>
+    <label class="f">Cancel PIN<input id="pc-pin" type="text" class="pinbox" data-lpignore="true" data-1p-ignore="true" data-form-type="other" inputmode="numeric" autocomplete="one-time-code" placeholder="••••"></label><p class="err" id="pc-err"></p>
+    <div class="btnrow"><button class="btn" data-act="pi-view" data-id="${esc(id)}">Go back</button><button class="btn danger" id="pc-ok">Cancel invoice</button></div>`);
+  o.querySelector('#pc-ok').onclick = async ev => {
+    ev.target.disabled = true; if (!await cancelPinOk(o, '#pc-pin', '#pc-err')) { ev.target.disabled = false; return; }
+    try { await piWrite({ ...inv, status: 'cancelled', cancelledAt: new Date().toISOString(), cancelledBy: S.me.name || '' }); toast(`${inv.number} cancelled`); ACT['pi-view']({ id }); } catch (e) { ev.target.disabled = false; o.querySelector('#pc-err').textContent = friendlyError(e); }
+  };
+};
+ACT['pi-restore'] = async ({ id }) => { const inv = piById(id); if (!inv || !isAdmin()) return; if (!await ask({ title: `Restore ${inv.number}?`, ok: 'Restore' })) return ACT['pi-view']({ id }); try { await piWrite({ ...inv, status: 'issued', cancelledAt: '' }); ACT['pi-view']({ id }); } catch (e) { toast(friendlyError(e)); } };
+ACT['pi-del'] = ({ id }) => {
+  const inv = piById(id); if (!inv || !isAdmin()) return;
+  const o = openSheet(`<h2>Delete ${esc(inv.number)}?</h2><p class="muted">It is removed from both apps. To keep it on record, use Cancel instead.</p>
+    <label class="f">Cancel PIN<input id="pd-pin" type="text" class="pinbox" data-lpignore="true" data-1p-ignore="true" data-form-type="other" inputmode="numeric" autocomplete="one-time-code" placeholder="••••"></label><p class="err" id="pd-err"></p>
+    <div class="btnrow"><button class="btn" data-act="pi-view" data-id="${esc(id)}">Go back</button><button class="btn danger" id="pd-ok">Delete</button></div>`);
+  o.querySelector('#pd-ok').onclick = async ev => {
+    ev.target.disabled = true; if (!await cancelPinOk(o, '#pd-pin', '#pd-err')) { ev.target.disabled = false; return; }
+    try { await db.doc('proformas/' + id).set({ deleted: true, src: 'booking', rev: Date.now(), revBy: S.me.name || '' }, { merge: true }); S.pis = (S.pis || []).filter(x => x.id !== id); closeSheet(); toast(`${inv.number} deleted`); render(); } catch (e) { ev.target.disabled = false; o.querySelector('#pd-err').textContent = friendlyError(e); }
+  };
+};
+
+/* ---------- New / edit proforma (the Reporting System's form) ---------- */
+ACT['pi-new'] = ({ bid } = {}) => {
+  if (!canLpo()) return toast('Only staff can make invoices.');
+  piListen();
+  const st = piSet(), today = todayIso(), vd = addD(today, pnum(st.validityDays) || 7);
+  const e = { id: piUid('pi'), isNew: true, number: '', date: today, validUntil: vd, raNumber: '', hirerName: '', billToOther: false, customerName: '', customerAddress: 'Dubai, UAE', customerPhone: '', customerTrn: '', vehicleName: '', plate: '', periodFrom: '', periodTo: '', rentalType: '', rentMode: 'daily', vatMode: 'excl', lines: [], advance: '', payments: [], notes: st.defaultNotes, status: 'issued' };
+  piForm(e, bid);
+};
+ACT['pi-edit'] = ({ id }) => {
+  const inv = piById(id); if (!inv) return;
+  if (inv.status === 'cancelled') return toast("A cancelled proforma can't be edited.");
+  if (!piCanChange(inv)) return toast(`Only the admin can change proformas older than 7 days (open for changes until ${fmtDate(piLockDate(inv))}).`);
+  piForm(JSON.parse(JSON.stringify(inv)));
+};
+/* agreements to pick by RA#: the ones on this device, or looked up once by number */
+function piAgrList() {
+  const m = new Map(); [...S.active.values(), ...S.day.values(), ...(S.listRows || []), ...((S.lpoBk && S.lpoBk.list) || [])].forEach(b => { if (b && b.oldRef && !['cancelled', 'booked'].includes(b.status)) m.set(b.id, b); });
+  return [...m.values()].sort((a, b) => String(b.deliveredAt || b.deliveryAt || '').localeCompare(String(a.deliveredAt || a.deliveryAt || '')));
+}
+async function piFromBooking(e, b) {
+  let f = S.fin.get(b.id); if (!f) { try { const d = await db.doc('finance/' + b.id).get(); f = d.exists ? d.data() : {}; } catch (x) { f = {}; } }
+  const car = S.cars.find(c => c.id === b.carId), vName = b.carName || (car ? carTitle(car) : '') || '';
+  const from = String(b.deliveredAt || b.deliveryAt || b.deliveryDate || '').slice(0, 10), to = String(b.pickedUpAt || b.pickupAt || b.pickupDate || '').slice(0, 10);
+  const rentLine = { id: piUid('pl'), rent: true, description: '', detail: '', qty: 1, rate: pnum(f.rate), vat: 5 };
+  const name = b.clientName || '';
+  return piSetPeriod({ ...e, bookingId: b.id, raNumber: String(b.oldRef || ''), hirerName: name, customerName: e.billToOther ? e.customerName : name, customerPhone: e.billToOther ? e.customerPhone : (b.clientPhone || e.customerPhone), vehicleName: vName, plate: b.plate || '',
+    rentMode: f.rateType === 'month' ? 'monthly' : 'daily', vatMode: f.vatMode === 'incl' ? 'incl' : 'excl', rentalTypeCustom: false, lines: [rentLine, ...(e.lines || []).filter(l => !l.rent)] }, { periodFrom: from, periodTo: to });
+}
+async function piForm(e0, bid) {
+  closeSheet();
+  let e = e0;
+  if (bid) { const b = getB(bid); if (b) e = await piFromBooking(e, b); }
+  const agrs = piAgrList();
+  const o = openSheet(`<div class="pf-head"><h2>🧾 ${e.isNew ? 'New Proforma Invoice' : 'Edit ' + esc(e.number)}</h2><span class="muted small" id="pf-sub"></span><button class="btn sm" data-act="close" style="margin-left:auto">✕</button></div>
+    <div class="pf-body">
+      <div class="pf-sec">Contract</div>
+      <div class="pf-g4">
+        <label class="f">Agreement RA#<input id="pf-ra" list="pf-ras" value="${esc(e.raNumber)}" placeholder="15556" autocomplete="off"><datalist id="pf-ras">${agrs.slice(0, 400).map(b => `<option value="${esc(b.oldRef)}">${esc(b.clientName || '')} · ${esc(b.plate || '')}</option>`).join('')}</datalist><small class="pf-hint" id="pf-rah">Fills customer, car, plate, period and the rent line</small></label>
+        <label class="f">Invoice date<input id="pf-date" type="date" value="${esc(e.date)}"></label>
+        <label class="f">Valid until<input id="pf-valid" type="date" value="${esc(e.validUntil || '')}"></label>
+        <label class="f">Proforma No.<input id="pf-no" disabled></label>
+      </div>
+      <div class="pf-sec">Hirer &amp; Bill To</div>
+      <div class="pf-g4">
+        <label class="f">Hirer (on the contract)<input id="pf-hirer" value="${esc(e.hirerName || '')}" placeholder="Customer who rented the car"></label>
+        <label class="f">Who pays?<select id="pf-who"><option value="same">Same as hirer</option><option value="other" ${e.billToOther ? 'selected' : ''}>Someone else (company / sponsor)</option></select></label>
+        <label class="f">Bill to <b class="rq">*</b><input id="pf-cust" value="${esc(e.customerName)}"></label>
+        <label class="f">Address<input id="pf-addr" value="${esc(e.customerAddress || '')}"></label>
+        <label class="f">Phone<input id="pf-phone" value="${esc(e.customerPhone || '')}" placeholder="+971 …"></label>
+        <label class="f">Customer TRN<input id="pf-trn" value="${esc(e.customerTrn || '')}"></label>
+      </div>
+      <div class="pf-sec">Car &amp; Rental</div>
+      <div class="pf-g4">
+        <label class="f">Vehicle<input id="pf-veh" value="${esc(e.vehicleName || '')}" placeholder="Mercedes C300"></label>
+        <label class="f">Plate No.<input id="pf-plate" value="${esc(e.plate || '')}"></label>
+        <label class="f">Rental from<input id="pf-from" type="date" value="${esc(e.periodFrom || '')}"></label>
+        <label class="f">Rental to<input id="pf-to" type="date" value="${esc(e.periodTo || '')}"><small class="pf-hint">Return date — or the date you bill up to</small></label>
+        <label class="f">Days charged<span class="pf-days"><input id="pf-days" type="number" step="0.5" min="0" value="${esc(e.days ?? '')}"><button type="button" class="btn sm" data-d="-0.5">−½</button><button type="button" class="btn sm" data-d="0.5">+½</button><button type="button" class="btn sm" data-d="up">Round up</button></span><small class="pf-hint" id="pf-dh"></small></label>
+        <label class="f">Prices entered<select id="pf-vm"><option value="excl">+ VAT (e.g. 300 + VAT)</option><option value="incl" ${e.vatMode === 'incl' ? 'selected' : ''}>Incl. VAT (e.g. 300 incl. VAT)</option></select></label>
+        <label class="f">Rent charged<select id="pf-rm"><option value="daily">Daily</option><option value="monthly" ${e.rentMode === 'monthly' ? 'selected' : ''}>Monthly (30 days = 1 month)</option></select><span id="pf-mw"></span></label>
+        <label class="f">Rental type<input id="pf-rt" value="${esc(e.rentalType || '')}" placeholder="Daily · 2 days"></label>
+      </div>
+      <div class="pf-sec">Lines</div>
+      <div class="pf-lines" id="pf-lines"></div>
+      <div class="pf-addrow"><div class="pi-add"><button type="button" class="btn sm primary" id="pf-add">+ Add item ▾</button><div class="pi-add-menu hidden" id="pf-menu">${PI_ITEMS.map(it => `<button type="button" data-it="${esc(it[0])}"><span>${esc(it[0])}</span><small>VAT ${it[1]}%</small></button>`).join('')}</div></div>
+        <div class="pf-tot" id="pf-tot"></div></div>
+      <div class="pf-sec">Payments received <span class="pf-hint">— each payment with its date</span></div>
+      <div id="pf-pays"></div><button type="button" class="btn sm" id="pf-addpay">+ Add payment</button>
+      <div class="pf-sec">Notes &amp; Terms <span class="pf-hint">— one per line; printed at the bottom</span></div>
+      <textarea id="pf-notes" rows="4">${esc(e.notes ?? '')}</textarea>
+    </div>
+    <div class="pf-foot"><p class="err" id="pf-err"></p><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="pf-save">${e.isNew ? 'Save Proforma' : 'Save Changes'}</button></div>`, { full: true });
+  o.classList.add('pf-ov');
+  const g = s => o.querySelector(s);
+  const piNo = () => e.isNew ? piNextNumber(S.pis || [], new Date(e.date || todayIso()).getFullYear()).number : e.number;
+  const head = () => { g('#pf-no').value = piNo(); g('#pf-sub').textContent = e.isNew ? `Draft — not saved yet. Number on save: ${piNo()}` : `${e.customerName || ''} · changes not saved yet`; };
+  const fields = () => {
+    g('#pf-days').value = e.days ?? ''; g('#pf-rt').value = e.rentalType || ''; g('#pf-cust').value = e.customerName || ''; g('#pf-hirer').value = e.hirerName || '';
+    g('#pf-veh').value = e.vehicleName || ''; g('#pf-plate').value = e.plate || ''; g('#pf-from').value = e.periodFrom || ''; g('#pf-to').value = e.periodTo || ''; g('#pf-phone').value = e.customerPhone || '';
+    g('#pf-vm').value = e.vatMode === 'incl' ? 'incl' : 'excl'; g('#pf-rm').value = e.rentMode === 'monthly' ? 'monthly' : 'daily';
+    g('#pf-cust').disabled = !e.billToOther && !!e.hirerName;
+    g('#pf-dh').textContent = e.periodFrom && e.periodTo ? `${piDays(e.periodFrom, e.periodTo)} days between the dates — change for half days` : 'Set the dates, or type the days';
+    const m = piMonthInfo(e.days);
+    g('#pf-mw').innerHTML = e.rentMode === 'monthly' && m.partial ? `<span class="pi-mwarn">⚠ ${piQty(m.d)} days — not a full month. Charge:<span class="pi-mseg"><button type="button" data-mc="full" class="${e.monthCharge !== 'prorata' ? 'on' : ''}">Full month (${piQty(m.fullQty)})</button><button type="button" data-mc="prorata" class="${e.monthCharge === 'prorata' ? 'on' : ''}">${piQty(m.d)} days (${piQty(m.proQty)})</button></span></span>` : '';
+  };
+  const totals = () => {
+    const k = piCalc(e);
+    k.lines.forEach(l => { const r = o.querySelector(`[data-l="${l.id}"]`); if (r) { r.querySelector('.pl-amt').textContent = pi2(l.amount); r.querySelector('.pl-tot').textContent = pi2(l.total); } });
+    g('#pf-tot').innerHTML = `<div><span>Subtotal</span><b>${pi2(k.sub)}</b></div><div><span>VAT</span><b>${pi2(k.vat)}</b></div><div><span>Total</span><b>${pi2(k.total)}</b></div><div><span>Payments</span><b>${pi2(k.advance)}</b></div><div class="b"><span>Balance due</span><b>${pi2(k.balance)}</b></div>`;
+    head();
+  };
+  const lines = () => {
+    const k = piCalc(e);
+    g('#pf-lines').innerHTML = k.lines.length ? `<div class="pl-h"><span>Item &amp; description</span><span>Qty</span><span>Rate ${e.vatMode === 'incl' ? 'incl. VAT' : '+ VAT'}</span><span>VAT</span><span class="r">Amount</span><span class="r">Total</span><span></span></div>` + k.lines.map(l => `<div class="pl-row" data-l="${l.id}">
+      <div class="pl-desc">${l.rent ? `<input data-k="description" value="${esc(l.description)}" placeholder="Rent"><small class="pf-hint">rent — follows the rental dates</small>`
+        : `<div class="pl-it"><select data-k="item">${PI_ITEMS.map(it => `<option ${(PI_ITEMS.some(x => x[0] === l.item) ? l.item : 'Other') === it[0] ? 'selected' : ''}>${esc(it[0])}</option>`).join('')}</select>${(!PI_ITEMS.some(x => x[0] === l.item) || l.item === 'Other') ? `<input data-k="description" value="${esc(l.description)}" placeholder="Item name">` : ''}</div>`}
+        <input class="pl-det" data-k="detail" value="${esc(l.detail || '')}" placeholder="Description / details (optional)"></div>
+      <label class="pl-c"><i>Qty</i><input data-k="qty" type="number" step="0.5" value="${esc(l.qty)}"></label>
+      <label class="pl-c"><i>Rate</i><input data-k="rate" type="number" inputmode="decimal" value="${esc(l.rate)}"></label>
+      <label class="pl-c"><i>VAT</i><select data-k="vat"><option value="5" ${pnum(l.vat) === 5 ? 'selected' : ''}>5%</option><option value="0" ${pnum(l.vat) === 0 ? 'selected' : ''}>0%</option></select></label>
+      <span class="pl-c r"><i>Amount</i><b class="pl-amt">${pi2(l.amount)}</b></span><span class="pl-c r"><i>Total</i><b class="pl-tot">${pi2(l.total)}</b></span>
+      <button type="button" class="pl-x" title="Remove line">✕</button></div>`).join('') : '<p class="muted small" style="text-align:center;margin:8px 0">Pick the RA# to add the rent line, or use + Add item.</p>';
+    totals();
+  };
+  const pays = () => {
+    g('#pf-pays').innerHTML = (pnum(e.advance) > 0 ? `<p class="small muted">Earlier advance entered: ${pi2(e.advance)}</p>` : '') + (e.payments || []).map(pm => `<div class="pf-pay" data-p="${pm.id}"><input type="date" data-k="date" value="${esc(pm.date || '')}"><input type="number" inputmode="decimal" data-k="amount" placeholder="Amount" value="${esc(pm.amount)}"><select data-k="method"><option value="">Method</option>${PI_METHODS.map(m => `<option ${pm.method === m ? 'selected' : ''}>${m}</option>`).join('')}</select><input data-k="ref" placeholder="Reference / note (optional)" value="${esc(pm.ref || '')}"><button type="button" class="pl-x">✕</button></div>`).join('');
+  };
+  const all = () => { fields(); lines(); pays(); };
+  /* header fields */
+  const bind = (sel, key, after) => g(sel).addEventListener('input', ev => { e[key] = ev.target.value; after && after(); head(); });
+  bind('#pf-date', 'date'); bind('#pf-valid', 'validUntil'); bind('#pf-addr', 'customerAddress'); bind('#pf-trn', 'customerTrn'); bind('#pf-phone', 'customerPhone');
+  bind('#pf-cust', 'customerName');
+  g('#pf-hirer').addEventListener('input', ev => { e.hirerName = ev.target.value; if (!e.billToOther) { e.customerName = e.hirerName; g('#pf-cust').value = e.customerName; } });
+  g('#pf-who').onchange = ev => { if (ev.target.value === 'same') { e.billToOther = false; e.customerName = e.hirerName || e.customerName; } else { Object.assign(e, { billToOther: true, customerName: '', customerAddress: '', customerPhone: '', customerTrn: '' }); g('#pf-addr').value = ''; g('#pf-trn').value = ''; } fields(); };
+  g('#pf-rt').addEventListener('input', ev => { e.rentalType = ev.target.value; e.rentalTypeCustom = true; });
+  g('#pf-notes').addEventListener('input', ev => { e.notes = ev.target.value; });
+  const rentCh = (sel, fn) => g(sel).addEventListener('change', ev => { e = fn(ev.target.value); fields(); lines(); });
+  rentCh('#pf-veh', v => piWithRent(e, { vehicleName: v })); rentCh('#pf-plate', v => piWithRent(e, { plate: v }));
+  rentCh('#pf-from', v => piSetPeriod(e, { periodFrom: v })); rentCh('#pf-to', v => piSetPeriod(e, { periodTo: v }));
+  rentCh('#pf-days', v => piWithRent(e, { days: v }));
+  rentCh('#pf-rm', v => { if (v === 'monthly') toast('Monthly invoice — choose the monthly period (Rental from → Rental to). 30 days = 1 month.'); return piWithRent(e, { rentMode: v }); });
+  rentCh('#pf-vm', to => { const cur = e.vatMode === 'incl' ? 'incl' : 'excl'; if (to === cur) return e; const f = to === 'incl' ? 1 : -1; return piWithRent({ ...e, vatMode: to, lines: e.lines.map(l => ({ ...l, rate: l.rate === '' ? '' : Math.round(pnum(l.rate) * Math.pow(1 + pnum(l.vat) / 100, f) * 100) / 100 })) }, {}); });
+  o.querySelectorAll('.pf-days [data-d]').forEach(b => b.onclick = () => { const d = b.dataset.d; e = piWithRent(e, { days: d === 'up' ? Math.ceil(pnum(e.days)) : Math.max(0, pnum(e.days) + pnum(d)) }); fields(); lines(); });
+  g('#pf-mw').addEventListener('click', ev => { const b = ev.target.closest('[data-mc]'); if (!b) return; e = piWithRent({ ...e, monthCharge: b.dataset.mc, monthChargeAsked: true }, {}); fields(); lines(); });
+  /* RA# → fill from the agreement */
+  const raFill = async () => {
+    const ra = g('#pf-ra').value.trim(); e.raNumber = ra; const h = g('#pf-rah');
+    if (ra.length < 3) { h.textContent = 'Fills customer, car, plate, period and the rent line'; h.className = 'pf-hint'; return; }
+    let b = agrs.find(x => String(x.oldRef).trim() === ra);
+    if (!b) { try { const s = await db.collection('bookings').where('oldRef', '==', ra).get(); const d = s.docs.map(x => ({ id: x.id, ...x.data() })).filter(x => x.status !== 'cancelled'); b = d.find(x => x.status === 'onrent') || d[0]; if (b) agrs.push(b); } catch (x) { } }
+    if (!b) { h.textContent = 'No agreement with this number here — fill the details by hand'; h.className = 'pf-hint warn'; return; }
+    e = await piFromBooking(e, b); h.textContent = `✓ ${b.clientName || ''} · ${b.plate || ''}`; h.className = 'pf-hint ok'; all();
+  };
+  g('#pf-ra').addEventListener('change', raFill);
+  /* lines */
+  const lineOf = el => { const r = el.closest('[data-l]'); return r && e.lines.find(l => l.id === r.dataset.l); };
+  g('#pf-lines').addEventListener('input', ev => {
+    const l = lineOf(ev.target), k = ev.target.dataset.k; if (!l || !k || ev.target.tagName === 'SELECT') return;
+    if (l.rent && (k === 'qty' || k === 'rate')) { l[k] = ev.target.value; totals(); return; }  /* rent: re-worded on leaving the box */
+    l[k] = ev.target.value; if (l.rent && k === 'description') l.customDesc = true; if (l.rent && k === 'detail') l.customDetail = true; totals();
+  });
+  g('#pf-lines').addEventListener('change', ev => {
+    const l = lineOf(ev.target), k = ev.target.dataset.k; if (!l || !k) return;
+    if (k === 'item') { const it = PI_ITEMS.find(y => y[0] === ev.target.value); Object.assign(l, { item: it[0], description: it[0] === 'Other' ? '' : it[2], vat: it[1] }); lines(); return; }
+    if (k === 'vat') { l.vat = pnum(ev.target.value); totals(); return; }
+    if (l.rent && k === 'qty') { e = piWithRent(e, { days: e.rentMode === 'monthly' ? pnum(ev.target.value) * 30 : ev.target.value }); fields(); lines(); return; }
+    if (l.rent && k === 'rate') { e = piWithRent(e, {}); lines(); }
+  });
+  g('#pf-lines').addEventListener('click', ev => { const x = ev.target.closest('.pl-x'); if (!x) return; const l = lineOf(x); e.lines = e.lines.filter(y => y !== l); lines(); });
+  g('#pf-add').onclick = () => g('#pf-menu').classList.toggle('hidden');
+  g('#pf-menu').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-it]'); if (!b) return; g('#pf-menu').classList.add('hidden');
+    const it = PI_ITEMS.find(y => y[0] === b.dataset.it);
+    if (it[0] === 'Rent' && !e.lines.some(l => l.rent)) e = piWithRent({ ...e, lines: [{ id: piUid('pl'), rent: true, description: '', detail: '', qty: 1, rate: '', vat: 5 }, ...e.lines] }, {});
+    else e.lines.push({ id: piUid('pl'), item: it[0], description: it[2], detail: '', qty: 1, rate: '', vat: it[1] });
+    lines(); const last = o.querySelector('.pl-row:last-child [data-k=rate]'); last && last.focus();
+  });
+  /* payments */
+  g('#pf-addpay').onclick = () => { e.payments = [...(e.payments || []), { id: piUid('pp'), date: todayIso(), amount: '', method: '', ref: '' }]; pays(); totals(); };
+  const payOf = el => { const r = el.closest('[data-p]'); return r && (e.payments || []).find(p => p.id === r.dataset.p); };
+  g('#pf-pays').addEventListener('input', ev => { const p = payOf(ev.target), k = ev.target.dataset.k; if (p && k) { p[k] = ev.target.value; totals(); } });
+  g('#pf-pays').addEventListener('change', ev => { const p = payOf(ev.target), k = ev.target.dataset.k; if (p && k) { p[k] = ev.target.value; totals(); } });
+  g('#pf-pays').addEventListener('click', ev => { const x = ev.target.closest('.pl-x'); if (!x) return; const p = payOf(x); e.payments = e.payments.filter(y => y !== p); pays(); totals(); });
+  /* save */
+  g('#pf-save').onclick = async ev => {
+    const err = g('#pf-err'); err.textContent = '';
+    e = { ...e, raNumber: g('#pf-ra').value.trim() };
+    if (!String(e.customerName || '').trim()) { err.textContent = 'Enter the customer (Bill to).'; return; }
+    if (!(e.lines || []).some(l => pnum(l.qty) * pnum(l.rate))) { err.textContent = 'Add at least one line with an amount.'; return; }
+    if (e.rentMode === 'monthly' && e.lines.some(l => l.rent) && !pnum(e.days)) { err.textContent = 'This is a monthly invoice but no rental period is set. Choose Rental from and Rental to.'; return; }
+    if (e.rentMode === 'monthly' && e.lines.some(l => l.rent) && !e.monthChargeAsked && piMonthInfo(e.days).partial) { err.innerHTML = `⚠ ${piQty(e.days)} days is not a full month. Choose <b>Full month</b> or <b>${piQty(e.days)} days</b> under Rent charged, then save.`; e.monthChargeAsked = true; fields(); return; }
+    ev.target.disabled = true;
+    try {
+      const now = new Date().toISOString(); let rec;
+      e.payments = (e.payments || []).filter(p => pnum(p.amount));
+      if (e.isNew) {
+        const nx = piNextNumber(S.pis || [], new Date(e.date || todayIso()).getFullYear());
+        try { const s = await db.collection('proformas').where('number', '==', nx.number).get(); if (s.docs.some(d => !d.data().deleted)) { nx.seq += 1; nx.number = `PI-${nx.seq}/${nx.year}`; } } catch (x) { }
+        rec = { ...e, ...nx, createdBy: S.me.name || '', createdAt: now }; delete rec.isNew;
+      } else rec = { ...e, editedBy: S.me.name || '', editedAt: now };
+      if (piCalc(rec).balance <= 0.005 && piCalc(rec).total > 0 && rec.status !== 'paid' && rec.status !== 'cancelled') { rec.status = 'paid'; rec.paidAt = now; }
+      await piWrite(rec);
+      toast(e.isNew ? `✓ Proforma ${rec.number} saved` : '✓ Proforma updated', 'ok');
+      S.piNav = [rec.id, ...(S.piNav || []).filter(x => x !== rec.id)];
+      if (S.route === 'invoices') render();
+      ACT['pi-view']({ id: rec.id });
+    } catch (x) { ev.target.disabled = false; err.textContent = friendlyError(x); }
+  };
+  all(); head();
+}
 
 /* ---------- New / edit LPO: the Reporting System's form, with a live preview ---------- */
 ACT['lpo-edit'] = async ({ id } = {}) => {
