@@ -1760,7 +1760,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.40-2026';
+const APP_VERSION = '4.41-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -7144,7 +7144,7 @@ ACT['pi-view'] = async ({ id }) => {
     o.querySelector('#pv-no').innerHTML = `${esc(inv.number)} <span class="pi-badge" style="color:${c[1]};border-color:${c[1]}66;background:${c[1]}12">${c[0]}</span> ${piRemark(inv, k)}`;
     const live = inv.status !== 'cancelled', can = canLpo();
     o.querySelector('#pv-acts').innerHTML = [
-      can && live ? `<button class="btn sm" data-act="pi-edit" data-id="${inv.id}">✎ Edit</button>` : '',
+      can && live ? `<button class="btn sm" data-act="pi-edit" data-id="${inv.id}" title="${esc(piCanChange(inv) ? 'Edit' : piLockMsg(inv))}">${piCanChange(inv) ? '✎ Edit' : '🔒 Edit'}</button>` : '',
       can && piSt(inv) === 'issued' ? `<button class="btn sm" data-act="pi-mark" data-id="${inv.id}" data-s="sent">📤 Mark Sent</button>` : '',
       can && live && !piIsPaid(inv, k) ? `<button class="btn sm" data-act="pi-pay" data-id="${inv.id}">💵 Add Payment</button><button class="btn sm" data-act="pi-mark" data-id="${inv.id}" data-s="paid">✔ Mark Paid</button>` : '',
       `<button class="btn sm primary" id="pv-print">🖨 Print</button><button class="btn sm" id="pv-pdf">⬇ Save PDF</button><button class="btn sm wa" id="pv-wa">🟢 WhatsApp</button>`,
@@ -7161,8 +7161,10 @@ ACT['pi-view'] = async ({ id }) => {
   o.onkeydown = e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); }; o.tabIndex = -1; o.focus();
   show();
 };
-const piLockDate = inv => { const d = new Date(String(inv.createdAt || inv.date).slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() + 7); return d.toISOString().slice(0, 10); };
-const piCanChange = inv => isAdmin() || todayIso() <= piLockDate(inv);
+/* staff may change an invoice for 3 days after it is issued; once paid only the admin (the admin: any time) */
+const piLockDate = inv => { const d = new Date(String(inv.createdAt || inv.date).slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() + 3); return d.toISOString().slice(0, 10); };
+const piCanChange = inv => isAdmin() || (!piIsPaid(inv) && todayIso() <= piLockDate(inv));
+const piLockMsg = inv => piIsPaid(inv) ? `🔒 ${inv.number} is paid — it can't be changed. Contact the system administrator.` : `🔒 Invoices can be changed for 3 days after they are issued (this one until ${fmtDate(piLockDate(inv))}). Contact the system administrator.`;
 ACT['pi-mark'] = async ({ id, s }) => {
   const inv = piById(id); if (!inv) return;
   try { await piWrite({ ...inv, status: s, [s + 'At']: new Date().toISOString() }); toast(`✓ ${inv.number} marked ${PI_ST[s][0]}`, 'ok'); ACT['pi-view']({ id }); } catch (e) { toast(friendlyError(e)); }
@@ -7183,7 +7185,7 @@ ACT['pi-pay'] = ({ id }) => {
 };
 ACT['pi-cancel'] = ({ id }) => {
   const inv = piById(id); if (!inv) return;
-  if (!piCanChange(inv)) return toast('Only the admin can cancel proformas older than 7 days.');
+  if (!piCanChange(inv)) return toast(piLockMsg(inv));
   const o = openSheet(`<h2>Cancel ${esc(inv.number)}?</h2><p class="muted">It stays on record with a red CANCELLED stamp and its number is not used again.</p>
     <label class="f">Cancel PIN<input id="pc-pin" type="text" class="pinbox" data-lpignore="true" data-1p-ignore="true" data-form-type="other" inputmode="numeric" autocomplete="one-time-code" placeholder="••••"></label><p class="err" id="pc-err"></p>
     <div class="btnrow"><button class="btn" data-act="pi-view" data-id="${esc(id)}">Go back</button><button class="btn danger" id="pc-ok">Cancel invoice</button></div>`);
@@ -7215,7 +7217,7 @@ ACT['pi-new'] = ({ bid } = {}) => {
 ACT['pi-edit'] = ({ id }) => {
   const inv = piById(id); if (!inv) return;
   if (inv.status === 'cancelled') return toast("A cancelled proforma can't be edited.");
-  if (!piCanChange(inv)) return toast(`Only the admin can change proformas older than 7 days (open for changes until ${fmtDate(piLockDate(inv))}).`);
+  if (!piCanChange(inv)) return toast(piLockMsg(inv));
   piForm(JSON.parse(JSON.stringify(inv)));
 };
 /* agreements to pick by RA#: the ones on this device, or looked up once by number */
