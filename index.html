@@ -316,6 +316,9 @@ body{background:var(--paper)}
 @media(max-width:820px){.overlay.pf-ov{align-items:stretch}.overlay.pf-ov .sheet{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
   .pf-ov .pl-h{display:none}.pf-ov .pl-row{grid-template-columns:repeat(3,minmax(0,1fr)) 30px;border:1px solid #E1E6EC;border-radius:10px;margin-bottom:8px}.pf-ov .pl-n{display:none}
   .pf-ov .pf-sp{display:none}.pf-ov .pf-tt #pf-sub{font-size:11px}.pf-ov .pf-head h2{font-size:16.5px}.pf-ic{width:28px;height:28px;font-size:15px}}
+.pl-cc{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.pl-cc button{border:1px solid #C9D1DC;background:#fff;border-radius:6px;padding:5px 10px;font:600 13px Inter,sans-serif;cursor:pointer}.pl-cc button.on,.pl-cc label.on{background:#16324F;color:#fff;border-color:#16324F}
+.pl-cc label{display:flex;align-items:center;gap:4px;border:1px solid #C9D1DC;border-radius:6px;padding:2px 8px;font-size:12.5px;background:#fff}.pl-cc label input{width:56px!important;padding:3px 6px!important;height:26px;color:#1E2A36}
+.pl-row input[readonly]{background:#EEF1F5;color:#33405A}
 /* ===== bookings / agreements: one compact filter bar (4.36) ===== */
 .flt2{padding:10px 12px!important;display:block!important;margin-bottom:10px}
 .flt-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -1757,7 +1760,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.37-2026';
+const APP_VERSION = '4.38-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -6917,6 +6920,15 @@ function piCalc(inv) {
   const total = sub + vat, advance = pnum(inv.advance) + payments.reduce((a, pm) => a + pnum(pm.amount), 0);
   return { lines, sub, vat, total, advance, payments, balance: total - advance };
 }
+/* card charges line: a % (4, 5 or any) of everything else on the invoice (incl. VAT); its own VAT is "+ VAT" or "incl." */
+function piCcSync(inv) {
+  const lines = inv.lines || []; if (!lines.some(l => l.cc)) return inv;
+  const base = piCalc({ ...inv, lines: lines.filter(l => !l.cc) }).total; let ch = false;
+  const nl = lines.map(l => { if (!l.cc) return l;
+    const rate = Math.round(base * pnum(l.cc) / 100 * 100) / 100, description = l.customDesc ? l.description : `Card charges ${piQty(l.cc)}%`;
+    if (pnum(l.rate) === rate && pnum(l.qty) === 1 && l.description === description) return l; ch = true; return { ...l, qty: 1, rate, description }; });
+  return ch ? { ...inv, lines: nl } : inv;
+}
 /* fully paid: marked Paid, or the payments cover the total */
 const piIsPaid = (inv, k) => { k = k || piCalc(inv); return inv.status !== 'cancelled' && (inv.status === 'paid' || (k.total > 0 && k.balance <= 0.005)); };
 function piRemark(inv, k) {
@@ -7277,19 +7289,24 @@ async function piForm(e0, bid) {
     g('#pf-mw').innerHTML = e.rentMode === 'monthly' && m.partial ? `<span class="pi-mwarn">⚠ ${piQty(m.d)} days — not a full month. Charge:<span class="pi-mseg"><button type="button" data-mc="full" class="${e.monthCharge !== 'prorata' ? 'on' : ''}">Full month (${piQty(m.fullQty)})</button><button type="button" data-mc="prorata" class="${e.monthCharge === 'prorata' ? 'on' : ''}">${piQty(m.d)} days (${piQty(m.proQty)})</button></span></span>` : '';
   };
   const totals = () => {
-    const k = piCalc(e);
+    e = piCcSync(e);
+    e.lines.forEach(l => { if (!l.cc) return; const r = o.querySelector(`[data-l="${l.id}"]`); if (!r) return; const ri = r.querySelector('[data-k=rate]'); if (ri && document.activeElement !== ri) ri.value = l.rate; const di = r.querySelector('[data-k=description]'); if (di && document.activeElement !== di) di.value = l.description; });
+    const k = piCalc(e), ccBase = pi2(piCalc({ ...e, lines: e.lines.filter(x => !x.cc) }).total);
+    o.querySelectorAll('.pl-ccb').forEach(x => { x.textContent = `of AED ${ccBase} (the rest of this invoice, incl. VAT)`; });
     k.lines.forEach(l => { const r = o.querySelector(`[data-l="${l.id}"]`); if (r) { r.querySelector('.pl-amt').textContent = pi2(l.amount); r.querySelector('.pl-tot').textContent = pi2(l.total); } });
     g('#pf-tot').innerHTML = `<div><span>Subtotal</span><b>${pi2(k.sub)}</b></div><div><span>VAT</span><b>${pi2(k.vat)}</b></div><div><span>Total</span><b>${pi2(k.total)}</b></div><div><span>Payments received</span><b>${pi2(k.advance)}</b></div><div class="b"><span>Balance due</span><b>${pi2(k.balance)}</b></div>`;
     head(); need();
   };
   const lines = () => {
+    e = piCcSync(e);
     const k = piCalc(e);
     g('#pf-lines').innerHTML = `<div class="pl-h"><span>#</span><span>Item &amp; description <i>(description optional)</i></span><span>Qty</span><span>Rate</span><span>VAT</span><span class="r">Amount <i>excl.</i></span><span class="r">Total</span><span></span></div>` + (k.lines.length ? k.lines.map((l, n) => `<div class="pl-row" data-l="${l.id}"><span class="pl-n">${n + 1}</span>
       <div class="pl-desc">${l.rent ? `<input data-k="description" value="${esc(l.description)}" placeholder="Rent"><small class="pf-hint">rent — follows the rental dates</small>`
+        : l.cc ? `<div class="pl-it"><select data-k="item">${PI_ITEMS.map(it => `<option ${it[0] === 'Card charges' ? 'selected' : ''}>${esc(it[0])}</option>`).join('')}</select><span class="pl-cc">${[4, 5].map(p => `<button type="button" data-cc="${p}" class="${pnum(l.cc) === p ? 'on' : ''}">${p}%</button>`).join('')}<label class="${[4, 5].includes(pnum(l.cc)) ? '' : 'on'}">Other <input data-k="ccp" type="number" step="0.1" min="0" value="${[4, 5].includes(pnum(l.cc)) ? '' : esc(l.cc)}" placeholder="%">%</label></span></div><small class="pf-hint pl-ccb">of AED ${pi2(piCalc({ ...e, lines: e.lines.filter(x => !x.cc) }).total)} (the rest of this invoice, incl. VAT)</small>`
         : `<div class="pl-it"><select data-k="item">${PI_ITEMS.map(it => `<option ${(PI_ITEMS.some(x => x[0] === l.item) ? l.item : 'Other') === it[0] ? 'selected' : ''}>${esc(it[0])}</option>`).join('')}</select>${(!PI_ITEMS.some(x => x[0] === l.item) || l.item === 'Other') ? `<input data-k="description" value="${esc(l.description)}" placeholder="Item name">` : ''}</div>`}
         <input class="pl-det" data-k="detail" value="${esc(l.detail || '')}" placeholder="Description / details (optional)"></div>
       <label class="pl-c"><i>Qty</i><input data-k="qty" type="number" step="0.5" value="${esc(l.qty)}"></label>
-      <label class="pl-c"><i>Rate</i><input data-k="rate" type="number" inputmode="decimal" value="${esc(l.rate)}"></label>
+      <label class="pl-c"><i>Rate</i><input data-k="rate" type="number" inputmode="decimal" value="${esc(l.rate)}" ${l.cc ? 'readonly title="Worked out from the %"' : ''}></label>
       <label class="pl-c"><i>VAT</i><select data-k="vat" title="VAT on this line">${[['5', '5% + VAT'], ['5i', '5% incl.'], ['0', '0%']].map(([v, t]) => `<option value="${v}" ${(pnum(l.vat) === 0 ? '0' : l.incl ? '5i' : '5') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <span class="pl-c r"><i>Amount</i><b class="pl-amt">${pi2(l.amount)}</b></span><span class="pl-c r"><i>Total</i><b class="pl-tot">${pi2(l.total)}</b></span>
       <button type="button" class="pl-x" title="Remove line">✕</button></div>`).join('') : '<p class="pl-empty">Pick the RA# to add the rent line, or use + Add item.</p>');
@@ -7335,22 +7352,26 @@ async function piForm(e0, bid) {
   const lineOf = el => { const r = el.closest('[data-l]'); return r && e.lines.find(l => l.id === r.dataset.l); };
   g('#pf-lines').addEventListener('input', ev => {
     const l = lineOf(ev.target), k = ev.target.dataset.k; if (!l || !k || ev.target.tagName === 'SELECT') return;
+    if (k === 'ccp') { l.cc = pnum(ev.target.value) || 0; totals(); return; }
+    if (l.cc && k === 'rate') return;
     if (l.rent && (k === 'qty' || k === 'rate')) { l[k] = ev.target.value; totals(); return; }  /* rent: re-worded on leaving the box */
     l[k] = ev.target.value; if (l.rent && k === 'description') l.customDesc = true; if (l.rent && k === 'detail') l.customDetail = true; totals();
   });
   g('#pf-lines').addEventListener('change', ev => {
     const l = lineOf(ev.target), k = ev.target.dataset.k; if (!l || !k) return;
-    if (k === 'item') { const it = PI_ITEMS.find(y => y[0] === ev.target.value); Object.assign(l, { item: it[0], description: it[0] === 'Other' ? '' : it[2], vat: it[1] }); lines(); return; }
+    if (k === 'item') { const it = PI_ITEMS.find(y => y[0] === ev.target.value); Object.assign(l, { item: it[0], description: it[0] === 'Other' ? '' : it[2], vat: it[1] }); if (it[0] === 'Card charges') Object.assign(l, { cc: l.cc || 4, vm: l.vm || 'excl' }); else { delete l.cc; } lines(); return; }
+    if (k === 'ccp') { lines(); return; }
     if (k === 'vat') { const v = ev.target.value; l.vat = v === '0' ? 0 : 5; if (v === '0') delete l.vm; else l.vm = v === '5i' ? 'incl' : 'excl'; if (l.rent) e = piWithRent(e, {}); lines(); return; }
     if (l.rent && k === 'qty') { e = piWithRent(e, { days: e.rentMode === 'monthly' ? pnum(ev.target.value) * 30 : ev.target.value }); fields(); lines(); return; }
     if (l.rent && k === 'rate') { e = piWithRent(e, {}); lines(); }
   });
-  g('#pf-lines').addEventListener('click', ev => { const x = ev.target.closest('.pl-x'); if (!x) return; const l = lineOf(x); e.lines = e.lines.filter(y => y !== l); lines(); });
+  g('#pf-lines').addEventListener('click', ev => { const c = ev.target.closest('[data-cc]'); if (c) { const l = lineOf(c); l.cc = +c.dataset.cc; lines(); return; } const x = ev.target.closest('.pl-x'); if (!x) return; const l = lineOf(x); e.lines = e.lines.filter(y => y !== l); lines(); });
   g('#pf-add').onclick = () => g('#pf-menu').classList.toggle('hidden');
   g('#pf-menu').addEventListener('click', ev => {
     const b = ev.target.closest('[data-it]'); if (!b) return; g('#pf-menu').classList.add('hidden');
     const it = PI_ITEMS.find(y => y[0] === b.dataset.it);
     if (it[0] === 'Rent' && !e.lines.some(l => l.rent)) e = piWithRent({ ...e, lines: [{ id: piUid('pl'), rent: true, description: '', detail: '', qty: 1, rate: '', vat: 5 }, ...e.lines] }, {});
+    else if (it[0] === 'Card charges') e.lines.push({ id: piUid('pl'), item: it[0], description: '', detail: '', qty: 1, rate: 0, vat: 5, vm: 'excl', cc: 4 });
     else e.lines.push({ id: piUid('pl'), item: it[0], description: it[2], detail: '', qty: 1, rate: '', vat: it[1] });
     lines(); const last = o.querySelector('.pl-row:last-child [data-k=rate]'); last && last.focus();
   });
@@ -7363,7 +7384,7 @@ async function piForm(e0, bid) {
   /* save */
   g('#pf-save').onclick = async ev => {
     const err = g('#pf-err'); err.textContent = '';
-    e = { ...e, raNumber: g('#pf-ra').value.trim() };
+    e = piCcSync({ ...e, raNumber: g('#pf-ra').value.trim() });
     if (!String(e.customerName || '').trim()) { err.textContent = 'Enter the customer (Bill to).'; return; }
     if (!(e.lines || []).some(l => pnum(l.qty) * pnum(l.rate))) { err.textContent = 'Add at least one line with an amount.'; return; }
     if (e.rentMode === 'monthly' && e.lines.some(l => l.rent) && !pnum(e.days)) { err.textContent = 'This is a monthly invoice but no rental period is set. Choose Rental from and Rental to.'; return; }
