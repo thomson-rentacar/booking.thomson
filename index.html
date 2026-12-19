@@ -1771,7 +1771,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.49-2026';
+const APP_VERSION = '4.50-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -6311,7 +6311,7 @@ function lpoViewNote(r, lh) {
   const xs = lpoExtList(r), parts = [];
   if (xs.length) parts.push(`<div style="font-weight:700;color:#1f5aa6">🔁 Extended${xs.length > 1 ? ` ${xs.length}×` : ''} → ends ${esc(dmyDash(lpoEndOf(r)))}${r.extendedTime ? ' ' + esc(fmtT12(r.extendedTime)) : ''}</div>`
     + xs.map(x => `<div><b>+${x.days}d</b> ${esc(dmyDash(x.from).slice(0, 5))} → ${esc(dmyDash(x.to).slice(0, 5))}${x.at ? ` · <span style="color:#5B6472">${esc(lpoStamp(x.at).slice(0, 5))} ${esc(lpoStamp(x.at).slice(11))}${x.by ? ' ' + esc(x.by.split(' ')[0]) : ''}</span>` : ''}</div>`).join(''));
-  if (r.returnedOn) { const st = lpoStartOf(r), used = st ? Math.max(1, Math.round((parseDT(r.returnedOn + 'T12:00') - parseDT(st + 'T12:00')) / 864e5)) : 0, x = r.supplierExtra;
+  if (r.returnedOn) { const st = lpoStartOf(r), au = lpoAgrUse(r), used = au && !au.open ? au.days : st ? Math.max(1, Math.round((parseDT(r.returnedOn + 'T12:00') - parseDT(st + 'T12:00')) / 864e5)) : 0, x = r.supplierExtra;
     parts.push(`<div style="font-weight:700;color:#166534;${xs.length ? 'margin-top:4px' : ''}">↩ Returned ${esc(dmyDash(r.returnedOn))}${r.returnedTime ? ', ' + esc(fmtT12(r.returnedTime)) : ''}</div><div>${used ? `Actual used <b>${used} day${used > 1 ? 's' : ''}</b>` : ''}${x && x.hours ? ` · ${esc(x.hours)} h extra, ${x.charge === 'none' ? 'no charge' : x.charge === 'half' ? 'half day' : x.charge === 'full' ? 'full day' : esc(x.days || '') + ' day(s)'}` : ''}</div>`); }
   if (!parts.length) return '';
   return `<div class="lpo-vnote" style="position:relative;flex:none;width:270px;margin-top:2px;border:1.5px solid #9fc0ea;border-left:4px solid #2F55B0;background:#F1F6FD;border-radius:7px;padding:10px 10px 6px;font-size:10.5px;line-height:1.45;color:#1D2330;z-index:2">
@@ -6427,7 +6427,16 @@ function lpoExtList(r) {
 /* The client side of an LPO, from its agreement(s): the DAYS ON THE AGREEMENT (what the client is charged — the
    pickup buffer of a few hours does not add a day), plus extra days only when the client was charged for late return.
    Compared with the LPO's own days (+ its extensions). While the car is still out: the agreement's booked days. */
-const agrDaysOf = b => { const x = b.extraTime || {}; return (+b.days || 0) + (x.client && x.client !== 'none' ? (+x.days || (x.client === 'half' ? 0.5 : 1)) : 0); };
+/* 4.50: the SAME count the Reporting System uses (bookingRowFrom.chargedDays): the agreement's days + the extra days
+   entered at return (or the settled rent days). The old "+1 day when the client paid for extra time" was counted twice
+   when the days had already been raised to include it — LPO 705 showed 4 days here and 2 in Reporting for a 3-day rent. */
+const agrDaysOf = b => {
+  if (b._trs) return +b._days || 0;
+  const f = S.fin && b.id ? S.fin.get(b.id) : null; if (f && f.rateType === 'month') return +b.days || 0;
+  const st = f && f.settlement; if (b.daysSrc !== 'reporting' && st && st.rentDays != null && st.rentDays !== '') return +st.rentDays || 0;
+  const x = f && f.pickupCharges ? +f.pickupCharges.extraDays || 0 : +((b.extraTime || {}).days) || 0;
+  return (+b.days || 0) + x;
+};
 function lpoAgrUse(r) {
   if (!r || r.status === 'Cancelled') return null;
   const bs = lpoAgr(r).filter(b => b.status === 'onrent' || b.pickedUpAt || b.closedAt || ['returned', 'pending', 'closed'].includes(b.status));
@@ -6529,7 +6538,7 @@ function lpoAgrRaw(r) {
   const have = new Set([...m.values()].map(b => String(b.oldRef || '').trim()).filter(Boolean));
   (r.trsAgr || []).forEach(a => { if (!a || !a.ra || have.has(String(a.ra))) return; have.add(String(a.ra));
     const bk = [...S.active.values(), ...((S.lpoBk && S.lpoBk.list) || [])].find(b => String(b.oldRef || '') === String(a.ra));
-    m.set('trs:' + a.ra, bk ? { ...bk, _auto: true } : { id: '', oldRef: String(a.ra), clientName: a.customer || '', deliveryAt: a.start || '', pickupAt: a.end || '', pickedUpAt: a.end || '', status: a.status === 'closed' ? 'closed' : 'onrent', plate: a.plate || '', _trs: true, _auto: true }); });
+    m.set('trs:' + a.ra, bk ? { ...bk, _auto: true } : { id: '', oldRef: String(a.ra), clientName: a.customer || '', deliveryAt: a.start || '', pickupAt: a.end || '', pickedUpAt: a.end || '', status: a.status === 'closed' ? 'closed' : 'onrent', plate: a.plate || '', _trs: true, _days: +a.days || 0, _auto: true }); });
   return [...m.values()].sort((a, c) => String(a.deliveryAt || '').localeCompare(String(c.deliveryAt || '')));
 }
 const raNo = b => b.oldRef || b.ref || '';
