@@ -1771,7 +1771,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.47-2026';
+const APP_VERSION = '4.49-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -1965,7 +1965,12 @@ if (configured) {
   auth = firebase.auth(); db = firebase.firestore(); FV = firebase.firestore.FieldValue;
   { /* saving an LPO also updates the copy already loaded on this device, so the list never has to be read again */
     const doc0 = db.doc.bind(db);
-    db.doc = path => { const ref = doc0(path); if (!/^lpos\//.test(path)) return ref; const set0 = ref.set.bind(ref), id = path.slice(5);
+    db.doc = path => { const ref = doc0(path);
+      if (/^bookings\//.test(path)) {  /* days changed here take over again from days set in the Reporting System (4.48) */
+        const u0 = ref.update.bind(ref), s0 = ref.set.bind(ref), mark = d => d && typeof d === 'object' && 'days' in d && !('daysSrc' in d) ? { ...d, daysSrc: '', daysBy: '', daysAt: '' } : d;
+        ref.update = (d, ...x) => u0(mark(d), ...x); ref.set = (d, ...x) => s0(mark(d), ...x); return ref;
+      }
+      if (!/^lpos\//.test(path)) return ref; const set0 = ref.set.bind(ref), id = path.slice(5);
       ref.set = (data, opt) => set0(data, opt).then(r => { lpoPatchLocal(id, data); return r; }); return ref; };
   }
 }
@@ -2873,7 +2878,19 @@ ACT.avpick = ({ id }) => {
       ${isStaff() ? it('avbook', '➕', 'Book this car', `New booking from ${esc(fmtDate(D))}, car already chosen`) : ''}
       ${it('avhist', '📋', 'Car history', 'Bookings, garage visits and service')}
       ${it('go-photos', '📷', 'Photos and brochure', 'Share the car PDF on WhatsApp')}
+      ${isSub(c) && canLpo() ? it('av-return', '↩', 'Return to supplier', `Handed back to ${esc(c.supplier || 'the supplier')}: closes its LPO and moves the car to Inactive`) : ''}
     </div><div class="btnrow"><button class="btn" data-act="close">Close</button></div>`);
+};
+/* external car handed back to its supplier (4.49): the LPO's "Car back to supplier" form, then the car goes Inactive at once
+   (no waiting for the automatic 24 h). With no open LPO, only the car is set Inactive. */
+ACT['av-return'] = async ({ id }) => {
+  const c = S.cars.find(x => x.id === id); if (!c || !canLpo()) return;
+  if (carBusy(c.id).some(b => b.status === 'onrent')) return toast(`${c.plate} is still with a client — return it from the agreement first.`);
+  const l = (S.lpos || []).filter(x => x.status !== 'Cancelled' && !x.returnedOn && plateKey(x.plate) === plateKey(c.plate)).sort((a, b) => String(lpoStartOf(b)).localeCompare(String(lpoStartOf(a))))[0];
+  if (l) { S.afterLpoClose = c.id; return ACT['lpo-close']({ id: l.id }); }
+  if (!await ask({ title: `Return ${esc(c.plate)} to the supplier?`, text: `No open LPO was found for this car. It moves to Inactive now and leaves the available list.`, ok: 'Return to supplier' })) return;
+  try { await db.doc('cars/' + id).update({ active: false, retired: false, autoInactive: false, inactiveAt: nowLocal(), inactiveBy: S.me.name, inactiveReason: 'Returned to supplier' }); toast(`${c.plate} returned to the supplier — now inactive.`, 'ok'); }
+  catch (e) { toast(friendlyError(e)); }
 };
 ACT.avbook = ({ id }) => {
   const D = S.viewDate, st = carDayStatus(id, D), now = nowLocal();
@@ -3897,7 +3914,7 @@ function viewDetail(id) {
     </div>
     <section class="dv-sec"><h3>Rental period</h3>
       <div class="dv-period"><div><div class="dv-lbl">${b.deliveredAt ? 'Delivered' : 'Delivery'}</div><div class="dv-dt">${esc(dmyLong(startAt))}</div></div>
-        <div class="dv-mid"><b class="num">${esc(b.days)}</b>${+b.days === 1 ? 'day' : 'days'}${dispDays(b) ? `<em class="dv-disp">${dispDays(b)} disputed · ${chargeDays(b)} charged</em>` : ''}</div>
+        <div class="dv-mid"><b class="num">${esc(b.days)}</b>${+b.days === 1 ? 'day' : 'days'}${dispDays(b) ? `<em class="dv-disp">${dispDays(b)} disputed · ${chargeDays(b)} charged</em>` : ''}${b.daysSrc === 'reporting' ? `<em class="dv-disp" style="color:#2F55B0" title="Changed in the Reporting System${b.daysAt ? ' on ' + esc(fmtDT(String(b.daysAt).slice(0, 16))) : ''}">set in Reporting${b.daysBy ? ' by ' + esc(b.daysBy) : ''}</em>` : ''}</div>
         <div class="dv-r"><div class="dv-lbl">${b.pickedUpAt ? 'Returned' : 'Return due'}</div><div class="dv-dt">${esc(dmyLong(endAt))}</div>${b.plannedPickupAt && b.plannedPickupAt !== b.pickupAt ? `<div class="muted small">Planned ${esc(fmtDT(b.plannedPickupAt))}${b.pickupAt < b.plannedPickupAt ? ', returned early' : ''}</div>` : ''}</div></div>
       ${pct ? `<div class="dv-bar ${mo ? 'mo' : ''}"><i style="width:${pct}%"></i></div>` : ''}
     </section>
@@ -6549,13 +6566,18 @@ function lpoShortSweep() {
   }, 6000);
 }
 /* one clear status per LPO: Active (running now) stands out; Upcoming, Ended (car not returned yet), Returned, Cancelled */
+/* LPO status — ONE rule, the same in both apps (4.49 / Reporting v3.9.53):
+   Cancelled · Upcoming (starts later) · Active (car with the client, or inside the LPO period) · Returned (back to the
+   supplier, OR the client returned it and no other agreement is open on it, OR the LPO period is over with no agreement).
+   No more "Ended" / "Shortened": an early or late return shows in Remarks (Early back / Actual used). */
 function lpoStatus(r) {
   if (r.status === 'Cancelled') return { k: 'cx', t: 'Cancelled' };
-  if (r.returnedOn) return r.autoShort || /^early (return|back)/i.test(r.returnReason || '') ? { k: 'early', t: 'Early back', sub: dmyDash(r.returnedOn) } : { k: 'ret', t: 'Returned', sub: dmyDash(r.returnedOn) };
-  { const sh = lpoShort(r); if (sh) return { k: 'short', t: 'Shortened', sub: `client returned ${dmyDash(sh.at.slice(0, 10))} · closes in 24 h` }; }
-  const now = Date.now(), st = parseDT(`${lpoStartOf(r)}T${r.deliveryTime || '00:00'}`).getTime(), en = parseDT(lpoEnd(r)).getTime();
+  if (r.returnedOn) return { k: 'ret', t: 'Returned', sub: (r.autoShort || /^early (return|back)/i.test(r.returnReason || '') ? 'early · ' : 'to supplier ') + dmyDash(r.returnedOn) };
+  const now = Date.now(), st = parseDT(`${lpoStartOf(r)}T${r.deliveryTime || '00:00'}`).getTime(), en = parseDT(lpoEnd(r)).getTime(), u = lpoAgrUse(r);
+  if (u && u.open) return { k: 'act', t: 'Active', sub: parseDT(u.en).getTime() > en + 6 * 3600e3 || now > en ? 'past the LPO end' : 'until ' + dmyDash(lpoEndOf(r)) };
+  if (u && !u.open) return { k: 'ret', t: 'Returned', sub: 'client returned ' + dmyDash(u.en.slice(0, 10)) };
   if (st > now) return { k: 'up', t: 'Upcoming', sub: 'from ' + dmyDash(lpoStartOf(r)) };
-  if (en < now) return { k: 'end', t: 'Ended', sub: 'not returned yet' };
+  if (en < now) return { k: 'ret', t: 'Returned', sub: 'period over · no agreement' };
   return { k: 'act', t: 'Active', sub: 'until ' + dmyDash(lpoEndOf(r)) };
 }
 function lpoStatusHtml(r) {
@@ -7862,7 +7884,10 @@ ACT['lpo-close'] = ({ id }) => {
     try {
       await db.doc('lpos/' + id).set({ returnedOn: nl.returnedOn, returnedTime: nl.returnedTime, returnReason: nl.returnReason || '', supplierExtra: sx, ...lpoStampWrite(nl),
         log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Car returned to supplier ${dmyDash(nl.returnedOn)} ${fmtT12(nl.returnedTime)}${sx ? `, ${sx.hours} h extra: ${c === 'none' ? 'no charge' : c === 'half' ? 'half day' : c === 'full' ? 'full day' : 'AED ' + money(amt)}` : ''}${note ? ' (' + note + ')' : ''}` }) }, { merge: true });
-      S.lpos = (S.lpos || []).map(y => y.id === id ? nl : y); S.lposAll = null; closeSheet(); toast(`LPO ${l.lpoNumber}: car returned to the supplier.`, 'ok'); render();
+      S.lpos = (S.lpos || []).map(y => y.id === id ? nl : y); S.lposAll = null; closeSheet(); toast(`LPO ${l.lpoNumber}: car returned to the supplier.`, 'ok');
+      { const cid = S.afterLpoClose || (S.cars.find(c => isSub(c) && plateKey(c.plate) === plateKey(l.plate) && c.active !== false && !carBusy(c.id).length) || {}).id; S.afterLpoClose = null;
+        if (cid) { try { await db.doc('cars/' + cid).update({ active: false, retired: false, autoInactive: false, inactiveAt: nowLocal(), inactiveBy: S.me.name, inactiveReason: `Returned to supplier (LPO ${l.lpoNumber})` }); } catch (x) { } } }
+      render();
     } catch (e) { ev.target.disabled = false; g('#lc-err').textContent = friendlyError(e); }
   };
 };
