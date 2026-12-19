@@ -1771,7 +1771,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.50-2026';
+const APP_VERSION = '4.51-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -3622,7 +3622,7 @@ ACT.reopen = async ({ id }) => {
     try {
       await db.doc('bookings/' + id).update({
         status: 'onrent', pickupAt: at, pickupDate: at.slice(0, 10), days,
-        plannedPickupAt: FV.delete(), pickedUpAt: FV.delete(), pickupHandover: FV.delete(), closedAt: FV.delete(), closedRecAt: FV.delete(), closedBy: FV.delete(), returnedEarly: FV.delete(),
+        plannedPickupAt: FV.delete(), pickedUpAt: FV.delete(), pickupHandover: FV.delete(), closedAt: FV.delete(), closedRecAt: FV.delete(), closedBy: FV.delete(), returnedEarly: FV.delete(), extraTime: FV.delete(),
         reopened: { at: nowLocal(), by: S.me.name, why, wasStatus: b.status, wasPickedUpAt: b.pickedUpAt || '' },
         updatedAt: FV.serverTimestamp(), updatedBy: S.me.name,
         log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Reopened (${why}). Was ${b.status === 'closed' ? 'closed' : 'picked up'} ${fmtDT(b.pickedUpAt || b.closedAt)}. Expected return now ${fmtDT(at)}, days ${b.days} → ${days}` })
@@ -6313,6 +6313,8 @@ function lpoViewNote(r, lh) {
     + xs.map(x => `<div><b>+${x.days}d</b> ${esc(dmyDash(x.from).slice(0, 5))} → ${esc(dmyDash(x.to).slice(0, 5))}${x.at ? ` · <span style="color:#5B6472">${esc(lpoStamp(x.at).slice(0, 5))} ${esc(lpoStamp(x.at).slice(11))}${x.by ? ' ' + esc(x.by.split(' ')[0]) : ''}</span>` : ''}</div>`).join(''));
   if (r.returnedOn) { const st = lpoStartOf(r), au = lpoAgrUse(r), used = au && !au.open ? au.days : st ? Math.max(1, Math.round((parseDT(r.returnedOn + 'T12:00') - parseDT(st + 'T12:00')) / 864e5)) : 0, x = r.supplierExtra;
     parts.push(`<div style="font-weight:700;color:#166534;${xs.length ? 'margin-top:4px' : ''}">↩ Returned ${esc(dmyDash(r.returnedOn))}${r.returnedTime ? ', ' + esc(fmtT12(r.returnedTime)) : ''}</div><div>${used ? `Actual used <b>${used} day${used > 1 ? 's' : ''}</b>` : ''}${x && x.hours ? ` · ${esc(x.hours)} h extra, ${x.charge === 'none' ? 'no charge' : x.charge === 'half' ? 'half day' : x.charge === 'full' ? 'full day' : esc(x.days || '') + ' day(s)'}` : ''}</div>`); }
+  { const au = lpoAgrUse(r); if (au && au.bs.length) parts.push(`<div style="margin-top:3px;color:#5B6472">${au.bs.map(b => { const f = S.fin && b.id ? S.fin.get(b.id) : null, x = b._trs ? 0 : agrExtraOf(b, f), d = agrDaysOf(b);
+    return `RA# ${esc(raNo(b) || b.ref || '—')}: <b>${d}d</b>${x ? ` (${d - x} + ${x} extra at return)` : ''}`; }).join('<br>')}</div>`); }
   if (!parts.length) return '';
   return `<div class="lpo-vnote" style="position:relative;flex:none;width:270px;margin-top:2px;border:1.5px solid #9fc0ea;border-left:4px solid #2F55B0;background:#F1F6FD;border-radius:7px;padding:10px 10px 6px;font-size:10.5px;line-height:1.45;color:#1D2330;z-index:2">
     <span style="position:absolute;top:-8px;right:8px;background:#2F55B0;color:#fff;font-size:8px;font-weight:700;letter-spacing:.06em;padding:1px 7px;border-radius:999px">VIEW ONLY · NOT PRINTED</span>${parts.join('')}</div>`;
@@ -6434,12 +6436,19 @@ const agrDaysOf = b => {
   if (b._trs) return +b._days || 0;
   const f = S.fin && b.id ? S.fin.get(b.id) : null; if (f && f.rateType === 'month') return +b.days || 0;
   const st = f && f.settlement; if (b.daysSrc !== 'reporting' && st && st.rentDays != null && st.rentDays !== '') return +st.rentDays || 0;
-  const x = f && f.pickupCharges ? +f.pickupCharges.extraDays || 0 : +((b.extraTime || {}).days) || 0;
-  return (+b.days || 0) + x;
+  return (+b.days || 0) + agrExtraOf(b, f);
 };
+/* extra days at return count ONLY when the car really came back after the planned return. An early return (or an
+   agreement reopened and returned again) can leave an old "extra time" note on the booking — it no longer counts (4.51). */
+function agrExtraOf(b, f) {
+  const back = String(b.pickedUpAt || b.closedAt || ''), plan = String(b.plannedPickupAt || b.pickupAt || '');
+  if (!back || b.returnedEarly != null || (plan && back.slice(0, 16) <= plan.slice(0, 16))) return 0;
+  return f && f.pickupCharges ? +f.pickupCharges.extraDays || 0 : +((b.extraTime || {}).days) || 0;
+}
 function lpoAgrUse(r) {
   if (!r || r.status === 'Cancelled') return null;
-  const bs = lpoAgr(r).filter(b => b.status === 'onrent' || b.pickedUpAt || b.closedAt || ['returned', 'pending', 'closed'].includes(b.status));
+  const seen = new Set(), bs = lpoAgr(r).filter(b => b.status === 'onrent' || b.pickedUpAt || b.closedAt || ['returned', 'pending', 'closed'].includes(b.status))
+    .filter(b => { const k = raNo(b) ? 'ra:' + raNo(b) : 'id:' + b.id; if (seen.has(k)) return false; seen.add(k); return true; });
   if (!bs.length) return null;
   const st = bs.map(b => String(b.deliveredAt || b.deliveryAt || '')).filter(Boolean).sort()[0];
   const open = bs.some(b => b.status === 'onrent');
