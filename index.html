@@ -1771,7 +1771,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.44-2026';
+const APP_VERSION = '4.45-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -6781,8 +6781,8 @@ function viewLpoBills() {
         <thead><tr><th>LPO</th>${sup ? '' : '<th>Supplier</th>'}<th>Car</th><th>From</th><th>RA# · Client</th><th class="c">Client days</th><th class="c">LPO days</th><th class="c">Supplier days</th><th class="r">Rate</th><th class="r">Amount <i>excl. VAT</i></th><th class="c"><label class="sb-tk" title="Tick all"><input type="checkbox" id="sb-all"> ✓</label></th></tr></thead>
         <tbody>${rows.map(row).join('')}</tbody>
         <tfoot><tr><td colspan="${sup ? 6 : 7}" id="sb-n"></td><td class="c" id="sb-days"></td><td></td><td class="r" id="sb-sum"></td><td></td></tr>
-          <tr class="sb-v"><td colspan="${sup ? 9 : 10}" class="r">VAT 5%</td><td class="r" id="sb-vat"></td><td></td></tr>
-          <tr class="sb-g"><td colspan="${sup ? 9 : 10}" class="r">Total incl. VAT — compare with the bill</td><td class="r" id="sb-tot"></td><td></td></tr></tfoot>
+          <tr class="sb-v"><td colspan="${sup ? 8 : 9}" class="r">VAT 5%</td><td class="r" id="sb-vat"></td><td></td></tr>
+          <tr class="sb-g"><td colspan="${sup ? 8 : 9}" class="r">Total incl. VAT — compare with the bill</td><td class="r" id="sb-tot"></td><td></td></tr></tfoot>
       </table></div>
       <div class="sb-act"><span class="muted small" id="sb-ch"></span><button class="btn" data-act="sb-reset">Undo changes</button><button class="btn primary" data-act="sb-save">💾 Save all</button></div>`}
     </section></div>`;
