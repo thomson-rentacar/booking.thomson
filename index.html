@@ -1771,7 +1771,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.51-2026';
+const APP_VERSION = '4.53-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -6235,7 +6235,7 @@ function lpoFleetSync() {
 /* live: the LPOs still running, plus the last 45 days */
 function lpoSubscribe(L) {
   const m1 = new Map(), m2 = new Map();
-  const put = () => { const all = new Map([...m2, ...m1]); S.lpos = [...all.values()].filter(x => !x.deleted).sort((a, b) => lpoSortKey(b) - lpoSortKey(a)); refresh(); lpoFleetSync(); lpoShortSweep(); };
+  const put = () => { const all = new Map([...m2, ...m1]); S.lpos = [...all.values()].filter(x => !x.deleted).sort((a, b) => lpoSortKey(b) - lpoSortKey(a)); refresh(); lpoFleetSync(); lpoShortSweep(); if (!S.lpoSwT) S.lpoSwT = setInterval(lpoShortSweep, 60e3); };
   L.push(db.collection('lpos').where('openFlag', '==', true).onSnapshot(s => { m1.clear(); s.docs.forEach(d => m1.set(d.id, lpoNorm(d.id, d.data()))); put(); }, e => console.warn('lpos', e)));
   L.push(db.collection('lpos').where('date', '>=', addD(todayIso(), -45)).onSnapshot(s => { m2.clear(); s.docs.forEach(d => m2.set(d.id, lpoNorm(d.id, d.data()))); put(); }, e => console.warn('lpos recent', e)));
   L.push(db.doc('meta/places').onSnapshot(d => { S.places = d.exists ? d.data().list || [] : null; }, () => { }));
@@ -6311,18 +6311,34 @@ function lpoViewNote(r, lh) {
   const xs = lpoExtList(r), parts = [];
   if (xs.length) parts.push(`<div style="font-weight:700;color:#1f5aa6">🔁 Extended${xs.length > 1 ? ` ${xs.length}×` : ''} → ends ${esc(dmyDash(lpoEndOf(r)))}${r.extendedTime ? ' ' + esc(fmtT12(r.extendedTime)) : ''}</div>`
     + xs.map(x => `<div><b>+${x.days}d</b> ${esc(dmyDash(x.from).slice(0, 5))} → ${esc(dmyDash(x.to).slice(0, 5))}${x.at ? ` · <span style="color:#5B6472">${esc(lpoStamp(x.at).slice(0, 5))} ${esc(lpoStamp(x.at).slice(11))}${x.by ? ' ' + esc(x.by.split(' ')[0]) : ''}</span>` : ''}</div>`).join(''));
-  if (r.returnedOn) { const st = lpoStartOf(r), au = lpoAgrUse(r), used = au && !au.open ? au.days : st ? Math.max(1, Math.round((parseDT(r.returnedOn + 'T12:00') - parseDT(st + 'T12:00')) / 864e5)) : 0, x = r.supplierExtra;
+  /* 4.53: one notice per LPO — when the green UTILIZED (or blue DELIVERY PENDING) stamp is shown, this box keeps only the extensions */
+  const stamped = r.status !== 'Cancelled' && (lpoAgrUse(r) || lpoPending(r).length);
+  if (r.returnedOn && !stamped) { const st = lpoStartOf(r), au = lpoAgrUse(r), used = au && !au.open ? au.days : st ? Math.max(1, Math.round((parseDT(r.returnedOn + 'T12:00') - parseDT(st + 'T12:00')) / 864e5)) : 0, x = r.supplierExtra;
     parts.push(`<div style="font-weight:700;color:#166534;${xs.length ? 'margin-top:4px' : ''}">↩ Returned ${esc(dmyDash(r.returnedOn))}${r.returnedTime ? ', ' + esc(fmtT12(r.returnedTime)) : ''}</div><div>${used ? `Actual used <b>${used} day${used > 1 ? 's' : ''}</b>` : ''}${x && x.hours ? ` · ${esc(x.hours)} h extra, ${x.charge === 'none' ? 'no charge' : x.charge === 'half' ? 'half day' : x.charge === 'full' ? 'full day' : esc(x.days || '') + ' day(s)'}` : ''}</div>`); }
-  { const au = lpoAgrUse(r); if (au && au.bs.length) parts.push(`<div style="margin-top:3px;color:#5B6472">${au.bs.map(b => { const f = S.fin && b.id ? S.fin.get(b.id) : null, x = b._trs ? 0 : agrExtraOf(b, f), d = agrDaysOf(b);
+  { const au = stamped ? null : lpoAgrUse(r); if (au && au.bs.length) parts.push(`<div style="margin-top:3px;color:#5B6472">${au.bs.map(b => { const f = S.fin && b.id ? S.fin.get(b.id) : null, x = b._trs ? 0 : agrExtraOf(b, f), d = agrDaysOf(b);
     return `RA# ${esc(raNo(b) || b.ref || '—')}: <b>${d}d</b>${x ? ` (${d - x} + ${x} extra at return)` : ''}`; }).join('<br>')}</div>`); }
   if (!parts.length) return '';
   return `<div class="lpo-vnote" style="position:relative;flex:none;width:270px;margin-top:2px;border:1.5px solid #9fc0ea;border-left:4px solid #2F55B0;background:#F1F6FD;border-radius:7px;padding:10px 10px 6px;font-size:10.5px;line-height:1.45;color:#1D2330;z-index:2">
     <span style="position:absolute;top:-8px;right:8px;background:#2F55B0;color:#fff;font-size:8px;font-weight:700;letter-spacing:.06em;padding:1px 7px;border-radius:999px">VIEW ONLY · NOT PRINTED</span>${parts.join('')}</div>`;
 }
 /* view only: green UTILIZED stamp with the agreement number(s) and client(s) — never printed, saved or sent */
+/* a client booking is made for the LPO car but the car is not delivered yet (4.52) — shared with the Reporting System
+   through the LPO's pendingBk field, so both apps show the same blue DELIVERY PENDING stamp and status */
+function lpoPending(r) {
+  if (!r || r.status === 'Cancelled' || r.returnedOn || lpoAgrUse(r)) return [];
+  return lpoAgr(r).filter(b => b.id && !b._trs && b.status === 'booked' && !b.deliveredAt)
+    .map(b => ({ ref: b.ref || '', client: (b.clientName || '').trim(), at: String(b.deliveryAt || '').slice(0, 16) })).sort((a, c) => a.at.localeCompare(c.at));
+}
+function lpoPendStamp(r) {
+  const p = lpoPending(r); if (!p.length) return '';
+  const cl = [...new Set(p.map(x => x.client).filter(Boolean))].map(esc).join(' / ');
+  return `<div style="position:relative;height:0"><div class="lpo-util" style="position:absolute;right:6px;top:22px;transform:rotate(-7deg);border:3px double #1F4FB0;color:#1F4FB0;border-radius:8px;padding:6px 12px;text-align:center;background:rgba(255,255,255,.88);max-width:260px;line-height:1.25;z-index:3">
+    <div style="font-size:16px;font-weight:800;letter-spacing:.12em">DELIVERY PENDING</div><div style="font-size:12.5px;font-weight:700">Booking ${p.map(x => esc(x.ref)).join(' / ')}</div>${cl ? `<div style="font-size:11px;font-weight:600">${cl}</div>` : ''}<div style="font-size:11px;font-weight:700;margin-top:1px">Delivery ${esc(p[0].at ? fmtDT(p[0].at) : '—')}</div></div></div>`;
+}
 function lpoUtilStamp(r) {
   if (!r || r.status === 'Cancelled') return '';
-  const bs = lpoAgr(r).filter(b => raNo(b)); if (!bs.length) return '';
+  const u0 = lpoAgrUse(r); if (!u0) return lpoPendStamp(r);
+  const bs = u0.bs.filter(b => raNo(b)); if (!bs.length) return '';
   const ras = bs.map(b => esc(raNo(b))).join(' / '), cl = [...new Set(bs.map(b => (b.clientName || '').trim()).filter(Boolean))].map(esc).join(' / ');
   return `<div style="position:relative;height:0"><div class="lpo-util" style="position:absolute;right:6px;top:22px;transform:rotate(-7deg);border:3px double #1F8A4C;color:#1F8A4C;border-radius:8px;padding:6px 12px;text-align:center;background:rgba(255,255,255,.88);max-width:260px;line-height:1.25;z-index:3">
     <div style="font-size:17px;font-weight:800;letter-spacing:.14em">UTILIZED</div><div style="font-size:12.5px;font-weight:700">RA# ${ras}</div>${cl ? `<div style="font-size:11px;font-weight:600">${cl}</div>` : ''}${(() => { const u = lpoAgrUse(r); return (u ? `<div style="font-size:11px;font-weight:700;margin-top:1px">${u.open ? `In use · ${u.days} day${u.days > 1 ? 's' : ''} booked` : `Days used: ${u.days}`}</div>` : '') + (lnum(r.supplierDays) ? `<div style="font-size:10.5px;font-weight:700">Supplier: ${lnum(r.supplierDays)} day${lnum(r.supplierDays) === 1 ? '' : 's'}${r.supplierBilled ? ' ✓' : ''}</div>` : ''); })()}</div></div>`;
@@ -6576,6 +6592,13 @@ function lpoShortSweep() {
   lpoShortT = setTimeout(async () => {
     if (!canLpo() || !S.lpos) return;
     for (const r of S.lpos) {
+      if (r.status === 'Cancelled' && !(r.pendingBk || []).length) continue;
+      const p = r.status === 'Cancelled' ? [] : lpoPending(r);
+      if (JSON.stringify(p) === JSON.stringify(r.pendingBk || [])) continue;
+      try { await db.doc('lpos/' + r.id).set({ pendingBk: p }, { merge: true }); r.pendingBk = p; }
+      catch (e) { console.warn('lpo pending', e); break; }
+    }
+    for (const r of S.lpos) {
       const x = lpoShort(r); if (!x || Date.now() - parseDT(x.at).getTime() < 24 * 3600e3) continue;
       const u = lpoAgrUse(r), n = { ...r, returnedOn: x.at.slice(0, 10), returnedTime: tOf(x.at), returnReason: `Early back: agreement ${x.ra} returned ${fmtDT(x.at)}${u ? ` · used ${u.days} day${u.days > 1 ? 's' : ''} of ${lpoPlanDays(r)}` : ''}`, autoShort: true, usedDays: u ? u.days : null, editedBy: 'system', editedAt: nowLocal() };
       try { await db.doc('lpos/' + r.id).set({ returnedOn: n.returnedOn, returnedTime: n.returnedTime, returnReason: n.returnReason, autoShort: true, usedDays: n.usedDays, editedBy: n.editedBy, editedAt: n.editedAt, openFlag: false, ...lpoStampWrite(n) }, { merge: true }); console.info('LPO shortened (early return):', r.lpoNumber); }
@@ -6594,6 +6617,7 @@ function lpoStatus(r) {
   const now = Date.now(), st = parseDT(`${lpoStartOf(r)}T${r.deliveryTime || '00:00'}`).getTime(), en = parseDT(lpoEnd(r)).getTime(), u = lpoAgrUse(r);
   if (u && u.open) return { k: 'act', t: 'Active', sub: parseDT(u.en).getTime() > en + 6 * 3600e3 || now > en ? 'past the LPO end' : 'until ' + dmyDash(lpoEndOf(r)) };
   if (u && !u.open) return { k: 'ret', t: 'Returned', sub: 'client returned ' + dmyDash(u.en.slice(0, 10)) };
+  if (lpoPending(r).length) return { k: 'up', t: 'Upcoming', sub: 'delivery pending · ' + dmyDash(lpoPending(r)[0].at.slice(0, 10)) };
   if (st > now) return { k: 'up', t: 'Upcoming', sub: 'from ' + dmyDash(lpoStartOf(r)) };
   if (en < now) return { k: 'ret', t: 'Returned', sub: 'period over · no agreement' };
   return { k: 'act', t: 'Active', sub: 'until ' + dmyDash(lpoEndOf(r)) };
@@ -6651,7 +6675,7 @@ function viewLpos() {
   /* one line per LPO, so 15-20 fit on the screen; details show when you point at a cell */
   const dm = d => d ? dmyDash(d).slice(0, 6) + String(d).slice(2, 4) : '';
   const tr = r => { const sub = subRow(r), st = lpoStatus(r), bs = lpoAgr(r), refs = r.bookingRefs || [];
-    const ra = st.k === 'cx' ? '<span class="ls">—</span>' : bs.length ? bs.map(b => `<a class="ra-l${b.status === 'onrent' ? ' on' : ''}${b._auto ? ' auto' : ''}" ${b.id ? `data-act="gobk" data-id="${esc(b.id)}"` : ''} title="${esc((b._trs ? 'From the Reporting System agreements\n' : b._auto ? 'Found by same car and dates (not linked with Book for client)\n' : 'Linked with Book for client\n') + (b.clientName || '') + ' · ' + fmtDate(String(b.deliveryAt || '').slice(0, 10)) + ' → ' + fmtDate(String(b.pickupAt || '').slice(0, 10)) + (b._plateDiff ? `\n⚠ Plate on the agreement is ${b._plateDiff}, the LPO says ${formatPlateR(r.plate)}: check which is right` : b._tbc ? '\nCar plate is still TBC on the agreement (matched by supplier, car and dates)' : ''))}">${esc(raNo(b))}${b._plateDiff ? '<span class="ra-w">⚠</span>' : b._tbc ? '<span class="ra-t">TBC</span>' : ''}</a>`).join('<span class="ra-s"> / </span>')
+    const ra = st.k === 'cx' ? '<span class="ls">—</span>' : bs.length ? bs.map(b => `<a class="ra-l${b.status === 'onrent' ? ' on' : ''}${b._auto ? ' auto' : ''}" ${b.id ? `data-act="gobk" data-id="${esc(b.id)}"` : ''} title="${esc((b._trs ? 'From the Reporting System agreements\n' : b._auto ? 'Found by same car and dates (not linked with Book for client)\n' : 'Linked with Book for client\n') + (b.clientName || '') + ' · ' + fmtDate(String(b.deliveryAt || '').slice(0, 10)) + ' → ' + fmtDate(String(b.pickupAt || '').slice(0, 10)) + (b._plateDiff ? `\n⚠ Plate on the agreement is ${b._plateDiff}, the LPO says ${formatPlateR(r.plate)}: check which is right` : b._tbc ? '\nCar plate is still TBC on the agreement (matched by supplier, car and dates)' : ''))}">${b.status === 'booked' && !b.deliveredAt ? '<span style="color:#1F4FB0" title="Booked — delivery pending">⏳ </span>' : ''}${esc(raNo(b))}${b._plateDiff ? '<span class="ra-w">⚠</span>' : b._tbc ? '<span class="ra-t">TBC</span>' : ''}</a>`).join('<span class="ra-s"> / </span>')
       : refs.length ? `<span class="ra-l">${refs.map(esc).join(' / ')}</span>` : st.k === 'ret' ? '<span class="ls">—</span>' : S.lpoBk && S.lpoBk.loading ? '<span class="ls">…</span>' : '<span class="ls-ag no" title="No agreement found with this plate in the LPO dates">No agr.</span>';
     const cust = st.k === 'cx' ? '<span class="ls">—</span>' : bs.length ? [...new Set(bs.map(b => (b.clientName || '').trim()).filter(Boolean))].map(n => esc(n)).join('<span class="ra-s"> / </span>') || '<span class="ls">—</span>' : '<span class="ls">—</span>';
     const custT = bs.map(b => b.clientName).filter(Boolean).join(' / ');
