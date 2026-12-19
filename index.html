@@ -1771,7 +1771,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.53-2026';
+const APP_VERSION = '4.54-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -3081,6 +3081,47 @@ ACT.needadmin = ({ id }) => {
 ACT['needadmin-wa'] = ({ id }) => { const b = getB(id); if (!b) return; closeSheet();
   window.open('https://wa.me/?text=' + encodeURIComponent(`Correction needed — ${b.oldRef ? 'Agreement ' + b.oldRef : b.ref} (${b.clientName}), ${b.plate || 'car TBC'}: `), '_blank'); };
 /* before delivery the real plate is needed (a car booked as TBC, or added with plate TBC), so the LPO and the agreement match */
+/* 4.54: a sub-lease (external) car can't be delivered — the agreement can't be opened — without an LPO for that car
+   covering the delivery. "Issue LPO first, then proceed". The admin may override with the Cancel PIN and a reason (logged). */
+function bkLpoCover(b) {
+  const pk = plateKey(b.plate), at = String(b.deliveryAt || nowLocal()).slice(0, 16), atMs = parseDT(at).getTime();
+  return (S.lpos || []).find(l => l.status !== 'Cancelled' && !l.returnedOn && ((pk && plateKey(l.plate) === pk) || (b.carId && l.carId === b.carId) || (b.lpoId && l.id === b.lpoId))
+    && parseDT(lpoFrom(l)).getTime() <= atMs + 12 * 3600e3 && parseDT(lpoEnd(l)).getTime() > atMs) || null;
+}
+function bkNeedsLpo(b) {
+  if (!b || b.status !== 'booked') return false;
+  const c = S.cars.find(x => x.id === b.carId);
+  if (!(b.carType === 'sublease' || isSub(c))) return false;
+  if (b.lpoOverride) return false;
+  return !bkLpoCover(b);
+}
+function lpoFirstSheet(b) {
+  const o = openSheet(`<div style="text-align:center"><div style="font-size:42px;line-height:1">📄</div><h2 style="margin:6px 0 4px;color:#a12828">Issue LPO first, then proceed</h2>
+    <p class="muted" style="margin:0 0 10px">${carLabel(b)} is a sub-lease car${b.supplier ? ` from <b>${esc(b.supplier)}</b>` : ''}. It can't be delivered (agreement opened) until an LPO for this car covers ${esc(fmtDT(b.deliveryAt))}.</p></div>
+    ${canLpo() ? `<div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="lf1-make">✍️ Make LPO now</button></div>` : `<p class="small" style="text-align:center">Ask the staff who issue LPOs to make it, then try again.</p><div class="btnrow"><button class="btn" data-act="close">Go back</button></div>`}
+    ${isAdmin() ? `<details style="margin-top:12px"><summary class="small muted" style="cursor:pointer">Admin: deliver without an LPO (emergency)</summary>
+      <label class="f">Reason <input id="lf1-why" placeholder="e.g. supplier will send LPO details tomorrow"></label>
+      <label class="f">Cancel PIN<input id="lf1-pin" type="text" class="pinbox" data-lpignore="true" data-1p-ignore="true" data-form-type="other" inputmode="numeric" autocomplete="one-time-code" placeholder="••••"></label>
+      <p class="err" id="lf1-err"></p><div class="btnrow"><button class="btn danger" id="lf1-ovr">Deliver without LPO</button></div></details>` : ''}`);
+  const mk = o.querySelector('#lf1-make');
+  if (mk) mk.onclick = () => {
+    const c = S.cars.find(x => x.id === b.carId) || {};
+    S.lpoPre = { bookingId: b.id, plate: formatPlateR(b.plate), supplier: b.supplier || c.supplier || '', typeName: [c.make, c.model].filter(Boolean).join(' ') || b.carName || '', model: c.year || '', color: c.color || '',
+      deliveryDate: String(b.deliveryAt || '').slice(0, 10), deliveryTime: tOf(b.deliveryAt || ''), days: String(b.days || ''), deliveryLocation: b.deliveryLocation || b.location || '' };
+    ACT['lpo-edit']({});
+  };
+  const ov = o.querySelector('#lf1-ovr');
+  if (ov) ov.onclick = async ev => {
+    const why = o.querySelector('#lf1-why').value.trim(); if (!why) { o.querySelector('#lf1-err').textContent = 'Write the reason.'; return; }
+    ev.target.disabled = true; if (!await cancelPinOk(o, '#lf1-pin', '#lf1-err')) { ev.target.disabled = false; return; }
+    try {
+      const ovr = { by: S.me.name, at: nowLocal(), why };
+      await db.doc('bookings/' + b.id).update({ lpoOverride: ovr, updatedAt: FV.serverTimestamp(), updatedBy: S.me.name, log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Delivered without an LPO (admin): ${why}` }) });
+      const cur = getB(b.id); if (cur) cur.lpoOverride = ovr; b.lpoOverride = ovr;
+      closeSheet(); ACT.done({ id: b.id, type: 'delivery' });
+    } catch (e) { ev.target.disabled = false; o.querySelector('#lf1-err').textContent = friendlyError(e); }
+  };
+}
 function platePick(b, then) {
   const car = S.cars.find(c => c.id === b.carId) || {}, sup = b.supplier || car.supplier || '', model = norm(b.carName || carTitle(car));
   const lpoCars = (S.lpos || []).filter(l => l.status !== 'Cancelled' && !l.returnedOn && l.plate && !/^tbc$/i.test(l.plate) && (lpoEndOf(l) || '0') >= todayIso() && lpoStartOf(l) <= addD(todayIso(), 2)
@@ -3116,6 +3157,7 @@ ACT.done = ({ id, type }) => {
   if (b.carTba && type === 'delivery') return platePick(b, () => ACT.done({ id, type }));
   const del = type === 'delivery';
   if (del && (!b.plate || /^tbc$/i.test(String(b.plate).trim()))) return platePick(b, () => ACT.done({ id, type }));
+  if (del && bkNeedsLpo(b)) return lpoFirstSheet(b);
   const o = openSheet(`<h2>${del ? 'Mark delivered' : 'Mark picked up'}</h2>
     <p class="muted">${carLabel(b)}, ${esc(b.clientName)}</p>
     ${del ? `<label class="f">Agreement No <span class="req-mark">(required)</span><input id="h-agr" inputmode="numeric" autocomplete="off" required value="${esc(b.oldRef || '')}" placeholder="15797"><span class="small muted">Needed for the agreement records and the rental reporting system.</span></label>` : ''}
@@ -3907,7 +3949,7 @@ function viewDetail(id) {
       <section class="dv-sec"><h3>Vehicle</h3><dl class="dv-kv">
         <dt>Car</dt><dd class="dv-big"><a href="#/car/${esc(b.carId)}" style="color:inherit">${carLabel(b)}</a></dd>
         ${kv('Details', car ? esc([car.color, car.category, OWN_LABEL[ownershipOf(car)] + (isSub(car) && car.supplier ? ': ' + car.supplier : '')].filter(Boolean).join(' · ')) : '')}
-        ${(() => { const ls = bkLpos(b); return ls.length ? kv('LPO', ls.map(l => `<button type="button" class="ed-link" data-act="lpo-view" data-id="${esc(l.id)}">${esc(l.lpoNumber)}</button>`).join(' / ') + (ls.some(l => plateKey(l.plate) !== plateKey(b.plate) && b.plate && !b.carTba) ? ` <span class="small" style="color:#b45309">⚠ plate on the LPO is ${esc(formatPlateR(ls[0].plate))}</span>` : '')) : ''; })()}
+        ${(() => { const ls = bkLpos(b); return !ls.length && !b.lpoId && b.lpoOverride ? kv('LPO', `<span style="color:#a12828;font-weight:700" title="${esc(b.lpoOverride.why + ' · ' + b.lpoOverride.by + ', ' + fmtDT(b.lpoOverride.at))}">⚠ No LPO — delivered without one (admin)</span>`) : ls.length ? kv('LPO', ls.map(l => `<button type="button" class="ed-link" data-act="lpo-view" data-id="${esc(l.id)}">${esc(l.lpoNumber)}</button>`).join(' / ') + (ls.some(l => plateKey(l.plate) !== plateKey(b.plate) && b.plate && !b.carTba) ? ` <span class="small" style="color:#b45309">⚠ plate on the LPO is ${esc(formatPlateR(ls[0].plate))}</span>` : '')) : ''; })()}
         ${kv('Out', dho.km || dho.fuel ? `KM ${esc(dho.km || '-')} · Fuel ${esc(dho.fuel || '-')}` : '')}
         <dt>Team</dt><dd>Sales: ${esc(b.salespersonName || '-')}<br>Delivery: ${b.deliveryDriverName ? esc(b.deliveryDriverName) : '<span class="dv-miss">not assigned</span>'} · Pickup: ${b.pickupDriverName ? esc(b.pickupDriverName) : '<span class="dv-miss">not assigned</span>'}</dd>
       </dl></section>
@@ -7647,7 +7689,12 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
   const l0 = id ? lpoById(id) : null; if (id && !l0) return;
   if (l0 && l0.status === 'Cancelled') return toast('A cancelled LPO can\'t be edited. The admin can restore it first.');
   const d = l0 ? { ...l0 } : { id: lpoUid('lpo'), lpoNumber: '', date: todayIso(), supplierId: '', vehicleTypeId: '', plate: '', model: '', color: '', rate: '', taxType: 'included', days: '', basis: 'daily', extendable: false, deliveryDate: '', deliveryTime: '', deliveryLocation: '', notes: '', isNew: true };
-  const L = lpoLists(), kit = await lpoKit(); let willBe = d.lpoNumber || await lpoNextNo(d.date);
+  const L = lpoLists(), kit = await lpoKit();
+  const pre = !l0 && S.lpoPre ? S.lpoPre : null; S.lpoPre = null;
+  if (pre) { const sk = lpoSupKey(pre.supplier), sp = L.suppliers.find(x => sk && lpoSupKey(x.name) === sk), tk = norm(pre.typeName), tp = L.types.find(t => tk && (norm(t.name) === tk || tk.includes(norm(t.name)) && norm(t.name).length > 3));
+    Object.assign(d, { plate: pre.plate, model: pre.model, color: pre.color, deliveryDate: pre.deliveryDate, deliveryTime: pre.deliveryTime, days: pre.days, deliveryLocation: pre.deliveryLocation, supplierId: sp ? sp.id : '', supplierName: sp ? sp.name : pre.supplier, vehicleTypeId: tp ? tp.id : '', vehicleTypeName: tp ? tp.name : pre.typeName });
+    S.lpoThenDeliver = pre.bookingId; }
+  let willBe = d.lpoNumber || await lpoNextNo(d.date);
   const supName = x => (L.suppliers.find(s => s.id === x) || {}).name || (d.supplierId === x ? d.supplierName || '' : '');
   const typeName = x => (L.types.find(t => t.id === x) || {}).name || (d.vehicleTypeId === x ? d.vehicleTypeName || '' : '');
   const seg = (name, opts, cur) => `<div class="pill-choice lpo-seg" role="radiogroup">${opts.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}" ${cur === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
@@ -7816,6 +7863,7 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
       }
       // link any open booking already made on this car for these dates
       const linked = carId ? [...S.active.values()].filter(b => b.carId === carId && b.deliveryAt < lpoEnd(rec) && b.pickupAt > lpoFrom(rec) && !(l0 && (l0.bookingIds || []).includes(b.id))) : [];
+      { const tb = d.isNew && S.lpoThenDeliver ? getB(S.lpoThenDeliver) : null; if (tb && !linked.some(x => x.id === tb.id)) linked.push(tb); }  /* made from "Issue LPO first" */
       const ref = db.doc('lpos/' + d.id), full = { ...rec, carId };
       batch.set(ref, { ...out, supplierName: (supplier && supplier.name) || rec.supplierName || '', supplier: supplier || null, vehicleTypeName: rec.vehicleTypeName || '', carId, ...lpoStampWrite(rec),
         ...(d.isNew ? { inTrs: false, bookingIds: linked.map(b => b.id), bookingRefs: linked.map(b => b.ref), log: [{ at: nowLocal(), by: S.me.name, text: 'LPO made in the booking app' }] }
@@ -7835,7 +7883,9 @@ function lpoCreatedSheet(l, linked) {
     <p class="ld-dates">🚚 ${esc(ddmmyyyy(l.deliveryDate))}, ${esc(fmtT12(l.deliveryTime))} · ${esc(lpoPeriodText(l))}<br><span class="muted">${esc(lpoRateWithUnit(l))}</span></p>
     ${linked.length ? `<p class="ld-msg">🔗 Linked to booking <strong>${esc(linked.map(b => b.ref).join(', '))}</strong> for ${esc(linked[0].clientName)}.</p>` : `<p class="ld-msg">The car is ready in External cars. <strong>Update the client booking from ${esc(dmyS(lpoFrom(l)))} to ${esc(dmyS(lpoEnd(l)))} as per this LPO?</strong></p>`}</div>
     <div class="btnrow">${!linked.length && isStaff() ? `<button class="btn primary" data-act="lpo-book" data-id="${l.id}">📅 Create booking for client</button>` : ''}<button class="btn" data-act="lpo-view" data-id="${l.id}">🖨 Print / PDF</button><button class="btn wa" data-act="lpo-wa" data-id="${l.id}">🟢 WhatsApp</button></div>
+    ${S.lpoThenDeliver && getB(S.lpoThenDeliver) ? `<div class="btnrow"><button class="btn good" data-act="done" data-id="${esc(S.lpoThenDeliver)}" data-type="delivery">🚚 Continue to delivery</button></div>` : ''}
     <div class="btnrow"><button class="btn" data-act="close">Later</button></div>`);
+  S.lpoThenDeliver = null;
 }
 /* a booking made from an LPO: the car, dates and days come from the LPO */
 ACT['lpo-book'] = async ({ id }) => {
