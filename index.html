@@ -1525,7 +1525,7 @@ input.bad{border-color:var(--late)!important;box-shadow:0 0 0 3px rgba(198,40,40
 .lpo-card.is-active{border-color:#86d19c;box-shadow:inset 4px 0 0 #16a34a}.lc-st{margin:4px 0 2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lc-st .lst-sub{display:inline;margin:0}
 .lpo-kpis .k-act{background:#16a34a!important;border-color:#15803d!important;color:#fff!important}.lpo-kpis .k-act b{color:#fff!important}.lpo-kpis .k-act i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:5px;animation:lstp 1.6s ease-in-out infinite}
 .l-rm{white-space:nowrap}.lrm{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;border:1px solid}
-.lrm-org{background:#f5f7fa;border-color:#dfe4ec;color:#5b6472}.lrm-ext{background:#eaf2fc;border-color:#9fc0ea;color:#1f5aa6}.lrm-used{background:#eefaf2;border-color:#a8dcb8;color:#166534}.lrm-cx{background:#fdecea;border-color:#f2b8b1;color:#a1281d}
+.lrm-early{background:#fff6e5;border-color:#f0c97a;color:#8a5300}.lrm-need{background:#fdecea;border-color:#e8877c;color:#a1281d;font-weight:800;cursor:pointer;font-family:inherit;font-size:inherit;animation:lrmPulse 1.6s ease-in-out infinite}@keyframes lrmPulse{50%{box-shadow:0 0 0 3px rgba(225,72,60,.18)}}.lrm-org{background:#f5f7fa;border-color:#dfe4ec;color:#5b6472}.lrm-ext{background:#eaf2fc;border-color:#9fc0ea;color:#1f5aa6}.lrm-used{background:#eefaf2;border-color:#a8dcb8;color:#166534}.lrm-cx{background:#fdecea;border-color:#f2b8b1;color:#a1281d}
 /* one-line LPO rows (15-20 on screen) */
 .lp-table tr.l1 td{padding:3px 8px!important;white-space:nowrap;vertical-align:middle;height:30px;line-height:1.15}
 .lp-table tr.l1 .ls{font-size:11px}
@@ -1760,7 +1760,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.41-2026';
+const APP_VERSION = '4.42-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2729,6 +2729,7 @@ function attentionItems() {
   const dr = isAdmin() ? (S.dispReq || []) : []; if (dr.length) out.push({ k: 'late', n: dr.length, t: `dispute request${dr.length === 1 ? '' : 's'}`, list: dr.map(b => ({ href: '#/booking/' + b.id, a: `${b.oldRef ? 'Agreement ' + b.oldRef : b.ref}, ${b.clientName}`, b: `${dispReasonTxt(b.dispute)}, by ${b.dispute.reqBy}` })) });
   const lw = isWorker() ? (S.lpos || []).filter(l => !lpoEnded(l) && lpoStartOf(l) >= addD(todayIso(), -2) && !lpoAgr(l).length) : []; if (lw.length) out.push({ k: 'info', n: lw.length, t: `LPO${lw.length === 1 ? '' : 's'} without a booking`, href: '#/lpos', list: lw.map(l => ({ href: '#/lpos', a: `LPO ${l.lpoNumber}: ${lpoCarName(l)} ${formatPlateR(l.plate)}`, b: `${dmyS(lpoFrom(l))} → ${dmyS(lpoEnd(l))} · tap Book for client` })) });
   const lg = isStaff() ? (S.lpos || []).filter(l => lpoGapB(l)) : []; if (lg.length) out.push({ k: 'info', n: lg.length, t: `LPO${lg.length === 1 ? '' : 's'} extended past the booking`, href: '#/lpos', list: lg.map(l => { const b = lpoGapB(l); return { href: '#/lpos', a: `LPO ${l.lpoNumber}: ${formatPlateR(l.plate)} until ${dmyS(lpoEnd(l))}`, b: `${b.clientName} returns ${dmyS(b.pickupAt)} · extend or add a new booking` }; }) });
+  const lx = isStaff() ? (S.lpos || []).filter(lpoNeedsExt) : []; if (lx.length) out.push({ k: 'late', n: lx.length, t: `LPO${lx.length === 1 ? '' : 's'} to extend first`, href: '#/lpos', list: lx.map(l => { const u = lpoNeedsExt(l); return { act: 'lpo-extend', id: l.id, to: u.en, a: `Extend LPO ${l.lpoNumber} first: ${formatPlateR(l.plate)}, ${lpoSupName(l)}`, b: `RA# ${u.bs.map(raNo).join(' / ')} runs to ${fmtDT(u.en)} · LPO ends ${fmtDT(lpoEnd(l))} — tap to extend` }; }) });
   const sd = svcDue(); if (sd.length) out.push({ k: 'warn', n: sd.length, t: `service due`, href: '#/service', list: sd.map(({ c, st }) => ({ href: '#/car/' + c.id, a: `${c.plate}, ${carTitle(c)}`, b: svcText(st) })) });
   const gl = [...S.garage.values()].filter(g => !isNrm(g) && g.expectedOut && g.expectedOut < t); if (gl.length) out.push({ k: 'warn', n: gl.length, t: `late from garage`, href: '#/garage', list: gl.map(g => ({ href: '#/job/' + g.id, a: `${g.plate}, ${g.garage}`, b: `expected ${fmtDate(g.expectedOut)}` })) });
   const ex = expWhoOk() ? expiryItems() : []; if (ex.length) out.push({ k: 'info', n: ex.length, t: `registration / insurance`, href: '#/expiry', list: [] });
@@ -2742,7 +2743,7 @@ function attentionPanel() {
 ACT.attn = ({ i }) => {
   const x = attentionItems()[+i]; if (!x) return;
   if (!x.list.length && x.href) return go(x.href);
-  openSheet(`<h2>${x.n} ${esc(x.t)}</h2><div class="tm-list">${x.list.map(r => `<a class="tm-item" href="${r.href}" data-act="close"><span><strong>${esc(r.a)}</strong><small>${esc(r.b)}</small></span><span class="st-chev">›</span></a>`).join('')}</div>
+  openSheet(`<h2>${x.n} ${esc(x.t)}</h2><div class="tm-list">${x.list.map(r => r.act ? `<button class="tm-item" data-act="${r.act}" data-id="${esc(r.id)}" data-to="${esc(r.to || '')}"><span><strong>${esc(r.a)}</strong><small>${esc(r.b)}</small></span><span class="st-chev">›</span></button>` : `<a class="tm-item" href="${r.href}" data-act="close"><span><strong>${esc(r.a)}</strong><small>${esc(r.b)}</small></span><span class="st-chev">›</span></a>`).join('')}</div>
     <div class="btnrow">${x.href ? `<a class="btn" href="${x.href}" data-act="close">Open the full list</a>` : ''}<button class="btn primary" data-act="close">Close</button></div>`);
 };
 
@@ -3370,6 +3371,7 @@ ACT.extend = async ({ id }) => {
         log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Extended by ${r.add} day${r.add === 1 ? '' : 's'}: return moved from ${fmtDT(cur)} to ${fmtDT(r.at)}${r.cf.length ? ` (clashes with ${r.cf.map(c => c.ref).join(', ')})` : ''}` }) });
       closeSheet(); toast(`${b.plate} extended to ${fmtDT(r.at)}.`);
       const h = S.listHash || ''; go(/^#\/(car|calendar)/.test(h) ? h : '#/home'); window.scrollTo(0, 0);
+      setTimeout(() => lpoAfterAgrExtend({ ...b, pickupAt: r.at }), 400);
       setTimeout(() => bookingExtendedLpo(b, r.at), 600);
     } catch (e) { ev.target.disabled = false; $('#x-err').textContent = friendlyError(e); }
   };
@@ -6292,7 +6294,7 @@ function lpoUtilStamp(r) {
   const bs = lpoAgr(r).filter(b => raNo(b)); if (!bs.length) return '';
   const ras = bs.map(b => esc(raNo(b))).join(' / '), cl = [...new Set(bs.map(b => (b.clientName || '').trim()).filter(Boolean))].map(esc).join(' / ');
   return `<div style="position:relative;height:0"><div class="lpo-util" style="position:absolute;right:6px;top:22px;transform:rotate(-7deg);border:3px double #1F8A4C;color:#1F8A4C;border-radius:8px;padding:6px 12px;text-align:center;background:rgba(255,255,255,.88);max-width:260px;line-height:1.25;z-index:3">
-    <div style="font-size:17px;font-weight:800;letter-spacing:.14em">UTILIZED</div><div style="font-size:12.5px;font-weight:700">RA# ${ras}</div>${cl ? `<div style="font-size:11px;font-weight:600">${cl}</div>` : ''}</div></div>`;
+    <div style="font-size:17px;font-weight:800;letter-spacing:.14em">UTILIZED</div><div style="font-size:12.5px;font-weight:700">RA# ${ras}</div>${cl ? `<div style="font-size:11px;font-weight:600">${cl}</div>` : ''}${(() => { const u = lpoAgrUse(r); return u ? `<div style="font-size:11px;font-weight:700;margin-top:1px">${u.open ? `In use · ${u.days} day${u.days > 1 ? 's' : ''} so far` : `Days used: ${u.days}`}</div>` : ''; })()}</div></div>`;
 }
 const lpoFileName = r => `LPO ${String(r.lpoNumber || 'LPO').replace('/', '-')} - ${(lpoSupName(r) || 'Supplier').replace(/[\\/:*?"<>|]+/g, ' ')} - ${(lpoTypeName(r) || 'Car').replace(/[\\/:*?"<>|]+/g, ' ')}`;
 /* LPO viewer, as in the Reporting System: full screen, the A4 page in the middle, ‹ 1 of N › between LPOs,
@@ -6393,9 +6395,37 @@ function lpoExtList(r) {
   return ex.map(x => { const f = String(x.from || base).slice(0, 10), t = String(x.to).slice(0, 10);
     return { from: f, to: t, toTime: x.toTime || '', days: Math.max(1, Math.round((parseDT(t + 'T12:00') - parseDT(f + 'T12:00')) / 864e5)), at: x.at || '', by: x.by || '' }; });
 }
-/* Remarks: Original (as sent), Extended (to the new date), or Actual used (days, once the car went back to the supplier) */
+/* The client side of an LPO, from its agreement(s): first delivery → last return (or the planned return while the car is
+   still out). Days are counted like the client's: every started 24 h counts, after 1 hour of tolerance
+   (1 day + 2 hours = 2 days). The LPO's own days use the same count, so the two can be compared. */
+function lpoAgrUse(r) {
+  if (!r || r.status === 'Cancelled') return null;
+  const bs = lpoAgr(r).filter(b => b.status === 'onrent' || b.pickedUpAt || b.closedAt || ['returned', 'pending', 'closed'].includes(b.status));
+  if (!bs.length) return null;
+  const st = bs.map(b => String(b.deliveredAt || b.deliveryAt || '')).filter(Boolean).sort()[0];
+  const open = bs.some(b => b.status === 'onrent');
+  const en = bs.map(b => String(b.status === 'onrent' ? b.pickupAt : (b.pickedUpAt || b.closedAt || b.pickupAt))).filter(Boolean).sort().pop();
+  if (!st || !en) return null;
+  return { st, en, open, bs, days: Math.max(1, Math.ceil((parseDT(en) - parseDT(st)) / 864e5 - 1 / 24)) };
+}
+const lpoPlanDays = r => Math.max(1, Math.ceil((parseDT(lpoEnd(r)) - parseDT(`${lpoStartOf(r)}T${r.deliveryTime || '00:00'}`)) / 864e5 - 1 / 24));
+/* agreement (still out) planned past the LPO end by more than 1 hour: the LPO must be extended first */
+const lpoNeedsExt = r => { if (!r || r.status === 'Cancelled' || r.returnedOn) return null; const u = lpoAgrUse(r); return u && u.open && parseDT(u.en) - parseDT(lpoEnd(r)) > 3600e3 ? u : null; };
+/* agreement extended: if its car is on an LPO that now ends too early, say so right away (tap → extend that LPO) */
+async function lpoAfterAgrExtend(b) {
+  const l = (S.lpos || []).find(x => x.status !== 'Cancelled' && !x.returnedOn && lpoAgr(x).some(y => y.id === b.id));
+  if (!l || !(parseDT(b.pickupAt) - parseDT(lpoEnd(l)) > 3600e3)) return;
+  if (await ask({ title: `⚠ Extend LPO ${l.lpoNumber} first`, text: esc(`${formatPlateR(l.plate)} is a sub-lease car from ${lpoSupName(l)}. The agreement now runs to ${fmtDT(b.pickupAt)}, but LPO ${l.lpoNumber} ends ${fmtDT(lpoEnd(l))}. Extend the LPO with the supplier first.`), ok: 'Extend the LPO now' }))
+    ACT['lpo-extend']({ id: l.id, to: b.pickupAt });
+}
+/* Remarks: Original (as sent) · Extended (LPO extended to the new date) · Actual used (the client kept the car longer than
+   the LPO, even by a couple of hours) · Early back (the client returned it before the LPO end) · ⚠ Extend LPO (still out, past the LPO) */
 function lpoRemarkHtml(r) {
   if (r.status === 'Cancelled') return '<span class="lrm lrm-cx">Cancelled</span>';
+  { const nx = lpoNeedsExt(r); if (nx) return `<button class="lrm lrm-need" data-act="lpo-extend" data-id="${esc(r.id)}" data-to="${esc(nx.en)}" title="The agreement runs past this LPO — tap to extend the LPO">⚠ Extend LPO</button><div class="ls">RA# runs to ${esc(dmyDash(nx.en.slice(0, 10)))}, ${esc(fmtT12(tOf(nx.en)))}</div>`; }
+  { const u = lpoAgrUse(r), pd = lpoPlanDays(r);
+    if (u && !u.open && u.days > pd) return `<span class="lrm lrm-used">Actual used ${u.days}d</span><div class="ls">LPO ${pd}d · +${u.days - pd}d over · back ${esc(dmyDash(u.en.slice(0, 10)))}</div>`;
+    if (u && !u.open && u.days < pd) return `<span class="lrm lrm-early">Early back ${u.days}d</span><div class="ls">LPO ${pd}d · back ${esc(dmyDash(u.en.slice(0, 10)))}</div>`; }
   const base = lpoBaseEndOf(r), end = lpoEndOf(r), ext = end && base && end > base;
   const upd = r.extendedAt ? lpoStamp(r.extendedAt) : '';
   if (r.returnedOn) {
@@ -6498,8 +6528,8 @@ function lpoShortSweep() {
     if (!canLpo() || !S.lpos) return;
     for (const r of S.lpos) {
       const x = lpoShort(r); if (!x || Date.now() - parseDT(x.at).getTime() < 24 * 3600e3) continue;
-      const n = { ...r, returnedOn: x.at.slice(0, 10), returnedTime: tOf(x.at), returnReason: `Early return: agreement ${x.ra} returned ${fmtDT(x.at)}`, autoShort: true, editedBy: 'system', editedAt: nowLocal() };
-      try { await db.doc('lpos/' + r.id).set({ returnedOn: n.returnedOn, returnedTime: n.returnedTime, returnReason: n.returnReason, autoShort: true, editedBy: n.editedBy, editedAt: n.editedAt, openFlag: false, ...lpoStampWrite(n) }, { merge: true }); console.info('LPO shortened (early return):', r.lpoNumber); }
+      const u = lpoAgrUse(r), n = { ...r, returnedOn: x.at.slice(0, 10), returnedTime: tOf(x.at), returnReason: `Early back: agreement ${x.ra} returned ${fmtDT(x.at)}${u ? ` · used ${u.days} day${u.days > 1 ? 's' : ''} of ${lpoPlanDays(r)}` : ''}`, autoShort: true, usedDays: u ? u.days : null, editedBy: 'system', editedAt: nowLocal() };
+      try { await db.doc('lpos/' + r.id).set({ returnedOn: n.returnedOn, returnedTime: n.returnedTime, returnReason: n.returnReason, autoShort: true, usedDays: n.usedDays, editedBy: n.editedBy, editedAt: n.editedAt, openFlag: false, ...lpoStampWrite(n) }, { merge: true }); console.info('LPO shortened (early return):', r.lpoNumber); }
       catch (e) { console.warn('lpo short', e); break; }
     }
   }, 6000);
@@ -6507,7 +6537,7 @@ function lpoShortSweep() {
 /* one clear status per LPO: Active (running now) stands out; Upcoming, Ended (car not returned yet), Returned, Cancelled */
 function lpoStatus(r) {
   if (r.status === 'Cancelled') return { k: 'cx', t: 'Cancelled' };
-  if (r.returnedOn) return r.autoShort || /^early return/i.test(r.returnReason || '') ? { k: 'early', t: 'Early return', sub: dmyDash(r.returnedOn) } : { k: 'ret', t: 'Returned', sub: dmyDash(r.returnedOn) };
+  if (r.returnedOn) return r.autoShort || /^early (return|back)/i.test(r.returnReason || '') ? { k: 'early', t: 'Early back', sub: dmyDash(r.returnedOn) } : { k: 'ret', t: 'Returned', sub: dmyDash(r.returnedOn) };
   { const sh = lpoShort(r); if (sh) return { k: 'short', t: 'Shortened', sub: `client returned ${dmyDash(sh.at.slice(0, 10))} · closes in 24 h` }; }
   const now = Date.now(), st = parseDT(`${lpoStartOf(r)}T${r.deliveryTime || '00:00'}`).getTime(), en = parseDT(lpoEnd(r)).getTime();
   if (st > now) return { k: 'up', t: 'Upcoming', sub: 'from ' + dmyDash(lpoStartOf(r)) };
@@ -6573,9 +6603,12 @@ function viewLpos() {
     const custT = bs.map(b => b.clientName).filter(Boolean).join(' / ');
     const warn = sub ? `<span class="l-warn" title="${esc(sub.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())}">⚠️</span>` : '';
     const xs = lpoExtList(r), tot = xs.reduce((q, x) => q + x.days, 0), last = xs[xs.length - 1] || {};
+    const nx = st.k === 'cx' ? null : lpoNeedsExt(r), uu = st.k === 'cx' ? null : lpoAgrUse(r), pd = lpoPlanDays(r);
     const rm = st.k === 'cx' ? '<span class="lrm lrm-cx">Cancelled</span>'
-      : lpoShort(r) ? (() => { const sh = lpoShort(r), u = Math.max(1, Math.round((parseDT(sh.at) - parseDT(`${lpoStartOf(r)}T${r.deliveryTime || '00:00'}`)) / 864e5)); return `<span class="lrm lrm-short">Shortened −${sh.saved}d</span> <span class="ls">used ${u}d</span>`; })()
-      : r.returnedOn ? (() => { const s0 = lpoStartOf(r), u = s0 ? Math.max(1, Math.round((parseDT(r.returnedOn + 'T12:00') - parseDT(s0 + 'T12:00')) / 864e5)) : 0; return `<span class="lrm lrm-used">Actual used</span> <span class="ls">${u ? u + 'd · ' : ''}back ${esc(dm(r.returnedOn))}</span>`; })()
+      : nx ? `<button class="lrm lrm-need" data-act="lpo-extend" data-id="${esc(r.id)}" data-to="${esc(nx.en)}" title="The client's agreement runs past this LPO — tap to extend the LPO first">⚠ Extend LPO</button> <span class="ls">RA# to ${esc(dm(nx.en.slice(0, 10)))}</span>`
+      : uu && !uu.open && uu.days > pd ? `<span class="lrm lrm-used" title="The client kept the car ${uu.days} day(s); the LPO was for ${pd}">Actual used ${uu.days}d</span> <span class="ls">+${uu.days - pd}d · back ${esc(dm(uu.en.slice(0, 10)))}</span>`
+      : uu && !uu.open && uu.days < pd ? `<span class="lrm lrm-early" title="Back before the LPO end: used ${uu.days} of ${pd} day(s)${lpoShort(r) ? ' — the LPO closes 24 h after the return' : ''}">Early back ${uu.days}d</span> <span class="ls">of ${pd}d · back ${esc(dm(uu.en.slice(0, 10)))}</span>`
+      : r.returnedOn && !uu ? (() => { const s0 = lpoStartOf(r), u = s0 ? Math.max(1, Math.round((parseDT(r.returnedOn + 'T12:00') - parseDT(s0 + 'T12:00')) / 864e5)) : 0; return `<span class="lrm lrm-used">Actual used</span> <span class="ls">${u ? u + 'd · ' : ''}back ${esc(dm(r.returnedOn))}</span>`; })()
       : xs.length ? `<span class="lrm lrm-ext">Extended +${tot}d${xs.length > 1 ? ' (' + xs.length + '×)' : ''}</span> <span class="ls">→ <b>${esc(dm(lpoEndOf(r)))}</b></span>`
       : '<span class="lrm lrm-org">Original</span>';
     const rmTitle = xs.map(x => `+${x.days} day(s): ${dmyDash(x.from)} → ${dmyDash(x.to)}${x.at ? ', extended on ' + lpoStamp(x.at) : ''}${x.by ? ' by ' + x.by : ''}`).join('\n');
@@ -7637,14 +7670,15 @@ async function lpoAddExt(l, toAt, note) {
   S.lpos = (S.lpos || []).map(y => y.id === l.id ? nl : y); S.lposAll = null; S.lpoJust = nl;
   return nl;
 }
-ACT['lpo-extend'] = ({ id }) => {
-  const l = lpoById(id); if (!l || !canLpo()) return;
+ACT['lpo-extend'] = ({ id, to }) => {
+  const l = lpoById(id); if (!l) return;
+  if (!canLpo()) return toast('🔒 Only staff who can make LPOs can extend one. Contact the system administrator.');
   closeSheet();
-  const end = lpoEnd(l), sug = localStr(new Date(parseDT(end).getTime() + 864e5));
+  const end = lpoEnd(l), sug = to && to > end ? to : localStr(new Date(parseDT(end).getTime() + 864e5));
   const o = openSheet(`<h2>➕ Extend LPO ${esc(l.lpoNumber)}</h2>
     <p class="muted" style="margin:4px 0 0">${esc(lpoCarName(l))} <span class="plate">${esc(formatPlateR(l.plate))}</span> · ${esc(lpoSupName(l))}<br>Original LPO: ${esc(dmyDash(lpoStartOf(l)))} · ${esc(lpoPeriodText(l))}${l.extendedUntil ? ` · now until <strong>${esc(dmyDash(lpoEndOf(l)))}</strong>` : ''}</p>
     <p class="small muted" style="margin:6px 0 0">The original LPO stays as sent. The extension is added to it as a note, in both apps.</p>
-    <div class="grid2"><label class="f">Extend until<input type="date" id="le-d" value="${sug.slice(0, 10)}"></label><label class="f">Time<input type="time" id="le-t" value="${tOf(end)}"></label></div>
+    <div class="grid2"><label class="f">Extend until<input type="date" id="le-d" value="${sug.slice(0, 10)}"></label><label class="f">Time<input type="time" id="le-t" value="${to && to > end ? tOf(to) : tOf(end)}"></label></div>${to && to > end ? `<p class="small" style="margin:4px 0 0;color:#a1281d">⚠ The client's agreement now runs to <b>${esc(fmtDT(to))}</b> — extend the LPO at least to then.</p>` : ''}
     <label class="f">Note (optional)<input id="le-n" placeholder="Client extended, supplier agreed on phone"></label>
     <p class="err" id="le-err"></p><div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="le-save">Extend</button></div>`);
   o.querySelector('#le-save').onclick = async ev => {
