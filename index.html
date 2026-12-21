@@ -1787,7 +1787,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.57-2026';
+const APP_VERSION = '4.60-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -7304,7 +7304,7 @@ function piListen() {
   S.unsub.push(db.doc('meta/proformaKit').onSnapshot(d => { S.piKit = d.exists ? d.data() : {}; refresh(); }, () => { S.piKit = S.piKit || {}; }));
 }
 const piById = id => (S.pis || []).find(x => x.id === id);
-const PI_KEEP = ['id', 'number', 'seq', 'year', 'date', 'validUntil', 'raNumber', 'hirerName', 'billToOther', 'customerName', 'customerAddress', 'customerPhone', 'customerTrn', 'vehicleName', 'plate', 'periodFrom', 'periodTo', 'days', 'rentMode', 'monthCharge', 'monthChargeAsked', 'rentalType', 'rentalTypeCustom', 'vatMode', 'lines', 'advance', 'payments', 'notes', 'status', 'createdBy', 'createdAt', 'editedBy', 'editedAt', 'sentAt', 'paidAt', 'issuedAt', 'cancelledAt', 'cancelledBy', 'bookingId'];
+const PI_KEEP = ['id', 'number', 'seq', 'year', 'date', 'validUntil', 'raNumber', 'hirerName', 'billToOther', 'customerName', 'customerAddress', 'customerPhone', 'customerTrn', 'vehicleName', 'plate', 'periodFrom', 'periodTo', 'days', 'rentMode', 'monthCharge', 'monthChargeAsked', 'rentalType', 'rentalTypeCustom', 'vatMode', 'lines', 'advance', 'payments', 'notes', 'status', 'createdBy', 'createdAt', 'editedBy', 'editedAt', 'sentAt', 'paidAt', 'paidOn', 'paidBy', 'issuedAt', 'cancelledAt', 'cancelledBy', 'bookingId'];
 const piClean = inv => { const o = {}; Object.keys(inv).forEach(k => { if (!k.startsWith('__') && k !== 'isNew' && inv[k] !== undefined) o[k] = inv[k]; }); return JSON.parse(JSON.stringify(o)); };
 async function piWrite(inv) {
   const d = piClean(inv);
@@ -7357,7 +7357,7 @@ function piDocHtml(inv) {
   return `<style>${PI_CSS}</style><div class="pi-doc">
     ${st.watermark !== false ? `<img class="pi-wm" src="${PI_WM}" alt="">` : ''}
     ${cancelled ? `<div class="pi-cancel"><div>CANCELLED</div>${inv.cancelledAt ? `<small>${piDmy(inv.cancelledAt)}</small>` : ''}</div>` : ''}
-    <div class="pi-lh"><img src="${LOGO_URL || 'logo.png'}" alt="logo">${cancelled ? '' : (() => { const last = (k.payments.slice(-1)[0] || {}).date || String(inv.paidAt || '').slice(0, 10); return piIsPaid(inv, k) ? `<span class="pi-pst ok">PAID${last ? `<small>${piDmy(last)}</small>` : ''}</span>` : `<span class="pi-pst no">UNPAID${k.advance > 0.005 ? `<small>Balance ${pi2(k.balance)}</small>` : ''}</span>`; })()}<div class="pi-co"><b>${esc(co.toUpperCase())}</b><br>P.O Box 81766, Deira, Dubai, United Arab Emirates<br>Tel +971 4 294 9677 · Accounts@thomsonrac.ae<br>www.thomsoncarrental.com</div></div>
+    <div class="pi-lh"><img src="${LOGO_URL || 'logo.png'}" alt="logo">${cancelled ? '' : (() => { const last = inv.paidOn || (k.payments.slice(-1)[0] || {}).date || String(inv.paidAt || '').slice(0, 10); return piIsPaid(inv, k) ? `<span class="pi-pst ok">PAID${last ? `<small>${piDmy(last)}</small>` : ''}</span>` : `<span class="pi-pst no">UNPAID${k.advance > 0.005 ? `<small>Balance ${pi2(k.balance)}</small>` : ''}</span>`; })()}<div class="pi-co"><b>${esc(co.toUpperCase())}</b><br>P.O Box 81766, Deira, Dubai, United Arab Emirates<br>Tel +971 4 294 9677 · Accounts@thomsonrac.ae<br>www.thomsoncarrental.com</div></div>
     <div class="pi-gold"></div>
     <div class="pi-titlebar"><div class="pi-tl"><div class="pi-title">PROFORMA INVOICE</div></div><div class="pi-trn">TRN: <b>${esc(st.trn)}</b></div></div>
     <div class="pi-meta">
@@ -7489,6 +7489,20 @@ const piCanChange = inv => isAdmin() || (!piIsPaid(inv) && todayIso() <= piLockD
 const piLockMsg = inv => piIsPaid(inv) ? `🔒 ${inv.number} is paid — it can't be changed. Contact the system administrator.` : `🔒 Invoices can be changed for 3 days after they are issued (this one until ${fmtDate(piLockDate(inv))}). Contact the system administrator.`;
 ACT['pi-mark'] = async ({ id, s }) => {
   const inv = piById(id); if (!inv) return;
+  if (s === 'paid') {  /* 4.60: ask the payment date — it goes on the PAID stamp */
+    const k = piCalc(inv), lastPay = (k.payments.slice(-1)[0] || {}).date;
+    const o = openSheet(`<h2>✔ Mark ${esc(inv.number)} paid</h2><p class="muted small">${esc(inv.customerName || '')} · total AED ${pi2(k.total)}${k.balance > 0.005 ? ` · balance AED ${pi2(k.balance)}` : ''}</p>
+      <label class="f">Date of payment<input id="pm-d" type="date" value="${esc(lastPay || todayIso())}" max="${todayIso()}"></label>
+      <p class="small muted">This date is shown on the green PAID stamp.</p>
+      <p class="err" id="pm-err"></p><div class="btnrow"><button class="btn" data-act="pi-view" data-id="${esc(id)}">Back</button><button class="btn primary" id="pm-ok">Mark paid</button></div>`);
+    o.querySelector('#pm-ok').onclick = async ev => {
+      const d = o.querySelector('#pm-d').value; if (!d) { o.querySelector('#pm-err').textContent = 'Choose the date of payment.'; return; }
+      ev.target.disabled = true;
+      try { await piWrite({ ...inv, status: 'paid', paidAt: new Date().toISOString(), paidOn: d, paidBy: S.me.name || '' }); toast(`✓ ${inv.number} marked Paid · ${piDmy(d)}`, 'ok'); ACT['pi-view']({ id }); }
+      catch (e) { ev.target.disabled = false; o.querySelector('#pm-err').textContent = friendlyError(e); }
+    };
+    return;
+  }
   try { await piWrite({ ...inv, status: s, [s + 'At']: new Date().toISOString() }); toast(`✓ ${inv.number} marked ${PI_ST[s][0]}`, 'ok'); ACT['pi-view']({ id }); } catch (e) { toast(friendlyError(e)); }
 };
 ACT['pi-pay'] = ({ id }) => {
@@ -7501,7 +7515,7 @@ ACT['pi-pay'] = ({ id }) => {
     const a = pnum(o.querySelector('#pp-a').value); if (!a) { o.querySelector('#pp-err').textContent = 'Enter the amount.'; return; }
     ev.target.disabled = true;
     const n = { ...inv, payments: [...(inv.payments || []), { id: piUid('pp'), date: o.querySelector('#pp-d').value || todayIso(), amount: a, method: o.querySelector('#pp-m').value, ref: o.querySelector('#pp-r').value.trim() }] };
-    if (piCalc(n).balance <= 0.005 && n.status !== 'paid') { n.status = 'paid'; n.paidAt = new Date().toISOString(); }
+    if (piCalc(n).balance <= 0.005 && n.status !== 'paid') { n.status = 'paid'; n.paidAt = new Date().toISOString(); n.paidOn = o.querySelector('#pp-d').value || todayIso(); }
     try { await piWrite(n); toast(n.status === 'paid' ? `✓ Payment saved: ${inv.number} is fully paid` : '✓ Payment saved', 'ok'); ACT['pi-view']({ id }); } catch (e) { ev.target.disabled = false; o.querySelector('#pp-err').textContent = friendlyError(e); }
   };
 };
@@ -7725,7 +7739,7 @@ async function piForm(e0, bid) {
         try { const s = await db.collection('proformas').where('number', '==', nx.number).get(); if (s.docs.some(d => !d.data().deleted)) { nx.seq += 1; nx.number = `PI-${nx.seq}/${nx.year}`; } } catch (x) { }
         rec = { ...e, ...nx, createdBy: S.me.name || '', createdAt: now }; delete rec.isNew;
       } else rec = { ...e, editedBy: S.me.name || '', editedAt: now };
-      if (piCalc(rec).balance <= 0.005 && piCalc(rec).total > 0 && rec.status !== 'paid' && rec.status !== 'cancelled') { rec.status = 'paid'; rec.paidAt = now; }
+      if (piCalc(rec).balance <= 0.005 && piCalc(rec).total > 0 && rec.status !== 'paid' && rec.status !== 'cancelled') { rec.status = 'paid'; rec.paidAt = now; rec.paidOn = (rec.payments.slice(-1)[0] || {}).date || todayIso(); }
       await piWrite(rec);
       toast(e.isNew ? `✓ Proforma ${rec.number} saved` : '✓ Proforma updated', 'ok');
       S.piNav = [rec.id, ...(S.piNav || []).filter(x => x !== rec.id)];
@@ -8414,7 +8428,7 @@ ACT.garageout = ({ car }) => {
       await db.doc('garage/' + g.id).update({ status: 'closed', outAt, outDate, outKm: km, invoiceNo: $('#go-inv').value.trim(), lines: bill.lines, net: bill.net, vatAmt: bill.vat, actualCost: bill.total,
         ...(tyres ? { tyres } : {}), serviceDone: !!svcDone, daysOff: Math.max(0, dayDiff(g.inAt.slice(0, 10), outDate)), outNotes: $('#go-notes').value.trim(), closedBy: S.me.name });
       const upd = {};
-      if (svcDone) Object.assign(upd, { lastServiceKm: +km, lastServiceDate: outDate, lastServiceJob: g.no });
+      if (svcDone) Object.assign(upd, { lastServiceKm: +km, lastServiceDate: outDate, lastServiceJob: g.no, nextServiceKm: FV.delete(), lastServiceNote: [g.purpose, g.garage, ...(bill.lines || []).map(l => l.desc)].filter(Boolean).join(', ').slice(0, 160) });
       if (tyres) Object.assign(upd, { lastTyreKm: +km, lastTyreDate: outDate, lastTyreJob: g.no, lastTyres: tyres });
       if (Object.keys(upd).length) await db.doc('carSvc/' + g.carId).set({ plate: g.plate, ...upd }, { merge: true });
       if (km) await bumpKm(g.carId, km, 'garage out');
@@ -8439,12 +8453,16 @@ async function bumpKm(carId, km, src) {
 function svcState(c) {
   const v = S.svc.get(c.id) || {}, d = svcDef(), every = +(v.intervalKm || d.km), months = +(v.intervalMonths ?? d.months);
   if (v.svcOff) return { k: 'off', v };
-  if (!v.lastServiceKm && !v.lastServiceDate) return { k: 'unset', v, every };
-  const nextKm = v.lastServiceKm ? +v.lastServiceKm + every : null, left = nextKm && v.km ? nextKm - v.km : null;
+  /* 4.58 — next service KM (same rule as the Reporting System): 1) the KM set by hand ("Next service at", e.g. 55,000),
+     2) last service KM + interval, 3) no record yet → the next round figure of the interval above the current KM (38,173 → 40,000) */
+  const set = +v.nextServiceKm || 0;
+  if (!set && !v.lastServiceKm && !v.lastServiceDate && !v.km) return { k: 'unset', v, every };
+  const nextKm = set || (v.lastServiceKm ? +v.lastServiceKm + every : v.km ? Math.ceil(+v.km / every) * every : null), left = nextKm && v.km ? nextKm - v.km : null;
+  const src = set ? 'set' : v.lastServiceKm ? 'last' : 'round';
   const nextDate = v.lastServiceDate && months ? addDays(v.lastServiceDate, Math.round(months * 30.4)) : null;
   const dateDue = nextDate && nextDate <= todayStr();
   const k = (left != null && left <= 0) || dateDue ? 'due' : left != null && left <= d.warn ? 'soon' : 'ok';
-  return { k, v, every, nextKm, left, nextDate, dateDue };
+  return { k, v, every, nextKm, left, nextDate, dateDue, src };
 }
 const svcCars = () => S.cars.filter(c => !isSub(c) && !c.sold && c.active !== false);
 const svcDue = () => svcCars().map(c => ({ c, st: svcState(c) })).filter(x => x.st.k === 'due');
@@ -8478,8 +8496,8 @@ function viewService() {
     <div class="seg left" role="group" aria-label="Show">${[['all', `All ${all.length}`], ['due', `Due ${n('due')}`], ['soon', `Soon ${n('soon')}`], ['unset', `Not set ${n('unset')}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="svctab" data-t="${k}">${l}</button>`).join('')}</div>
     <label class="f">Search by plate or car<input id="svc-q" type="search" value="${esc(S.svcQ || '')}" placeholder="9185"></label>
     ${rows.length ? rows.map(({ c, st }) => `<div class="list-row svc-row ${st.k === 'due' ? 'late-row' : ''}"><div class="lr-top"><span><span class="plate">${esc(c.plate)}</span> <strong>${esc(carTitle(c))}</strong></span>${chip(st)}</div>
-      <div class="svc-grid"><div><span>Current KM</span><strong>${st.v.km ? money0(st.v.km) : '—'}</strong></div><div><span>Last service</span><strong>${st.v.lastServiceKm ? money0(st.v.lastServiceKm) + ' km' : '—'}</strong><em>${st.v.lastServiceDate ? esc(fmtDate(st.v.lastServiceDate)) : ''}</em></div>
-        <div><span>Next service</span><strong>${st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '—'}</strong><em>${st.k === 'due' || st.k === 'soon' ? esc(svcText(st)) : st.every ? 'every ' + money0(st.every) + ' km' : ''}</em></div>
+      <div class="svc-grid"><div><span>Current KM</span><strong>${st.v.km ? money0(st.v.km) : '—'}</strong></div><div><span>Last service</span><strong>${st.v.lastServiceKm ? money0(st.v.lastServiceKm) + ' km' : '—'}</strong><em>${st.v.lastServiceDate ? esc(fmtDate(st.v.lastServiceDate)) : ''}${st.v.lastServiceNote ? ` · ${esc(st.v.lastServiceNote)}` : ''}</em></div>
+        <div><span>Next service</span><strong>${st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '—'}</strong><em>${st.k === 'due' || st.k === 'soon' ? esc(svcText(st)) : st.src === 'set' ? 'set by hand' : st.src === 'round' ? 'round figure · no service record' : st.every ? 'every ' + money0(st.every) + ' km' : ''}</em></div>
         <div><span>Last tyres</span><strong>${st.v.lastTyreDate ? esc(fmtDate(st.v.lastTyreDate)) : '—'}</strong><em>${st.v.lastTyreKm ? money0(st.v.lastTyreKm) + ' km' : ''}</em></div></div>
       <div class="t-actions"><button class="btn sm" data-act="svc-edit" data-car="${c.id}">Update KM / set up</button>${inGarage(c.id) ? '<span class="chip pickup">In garage</span>' : `<button class="btn sm ${st.k === 'due' ? 'primary' : ''}" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<a class="btn sm" href="#/car/${c.id}">History</a></div></div>`).join('') : `<div class="empty"><h3>${tab === 'due' ? 'No car is due for service' : 'No cars here'}</h3></div>`}`;
   const mount = () => { let t; $('#svc-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.svcQ = e.target.value; render(); const i = $('#svc-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); }); };
@@ -8491,6 +8509,8 @@ ACT['svc-edit'] = ({ car }) => {
   openSheet(`<h2><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}</h2>
     <div class="grid2"><label class="f">Current KM<input id="se-km" inputmode="numeric" value="${esc(v.km || '')}" placeholder="45310"></label><label class="f">Service every (KM)<select id="se-int">${[5000, 7500, 10000, 15000, 20000].map(n => `<option value="${n}" ${+(v.intervalKm || d.km) === n ? 'selected' : ''}>${money0(n)} km</option>`).join('')}</select></label></div>
     <div class="grid2"><label class="f">Last service KM<input id="se-lkm" inputmode="numeric" value="${esc(v.lastServiceKm || '')}" placeholder="40000"></label><label class="f">Last service date<input type="date" id="se-ld" value="${esc(v.lastServiceDate || '')}"></label></div>
+    <label class="f">Last service notes — what was done, where<input id="se-note" value="${esc(v.lastServiceNote || '')}" placeholder="Oil + filter, AL HABTOOR, invoice 1234"></label>
+    <label class="f">Next service at (KM) — optional<input id="se-next" inputmode="numeric" value="${esc(v.nextServiceKm || '')}" placeholder="${esc(String(v.lastServiceKm ? +v.lastServiceKm + +(v.intervalKm || d.km) : v.km ? Math.ceil(+v.km / +(v.intervalKm || d.km)) * +(v.intervalKm || d.km) : 55000))}"><span class="small muted">Leave empty to use last service + interval, or the next round figure (40,000, 50,000…). Cleared when a service is done.</span></label>
     <div class="grid2"><label class="f">Or every (months)<select id="se-mon">${[0, 3, 6, 12].map(n => `<option value="${n}" ${+(v.intervalMonths ?? d.months) === n ? 'selected' : ''}>${n ? n + ' months' : 'KM only'}</option>`).join('')}</select></label><label class="f">Reminders<select id="se-off"><option value="">On</option><option value="1" ${v.svcOff ? 'selected' : ''}>Off for this car</option></select></label></div>
     <p class="err" id="se-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="se-save">Save</button></div>`);
   $('#se-save').onclick = async ev => {
@@ -8498,7 +8518,7 @@ ACT['svc-edit'] = ({ car }) => {
     if (lkm && km && lkm > km) { $('#se-err').textContent = 'Last service KM can\'t be more than the current KM.'; return; }
     ev.target.disabled = true;
     try {
-      await db.doc('carSvc/' + car).set({ plate: c.plate, ...(km ? { km, kmAt: nowLocal(), kmSrc: 'manual' } : {}), intervalKm: +$('#se-int').value, intervalMonths: +$('#se-mon').value, lastServiceKm: lkm || FV.delete(), lastServiceDate: $('#se-ld').value || FV.delete(), svcOff: !!$('#se-off').value }, { merge: true });
+      await db.doc('carSvc/' + car).set({ plate: c.plate, ...(km ? { km, kmAt: nowLocal(), kmSrc: 'manual' } : {}), intervalKm: +$('#se-int').value, intervalMonths: +$('#se-mon').value, lastServiceKm: lkm || FV.delete(), lastServiceDate: $('#se-ld').value || FV.delete(), nextServiceKm: num('se-next') || FV.delete(), lastServiceNote: $('#se-note').value.trim() || FV.delete(), svcOff: !!$('#se-off').value }, { merge: true });
       closeSheet(); toast('Saved.');
     } catch (e) { ev.target.disabled = false; $('#se-err').textContent = friendlyError(e); }
   };
