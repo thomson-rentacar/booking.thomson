@@ -1788,7 +1788,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.63-2026';
+const APP_VERSION = '4.64-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -6548,6 +6548,8 @@ function lpoExtList(r) {
    when the days had already been raised to include it — LPO 705 showed 4 days here and 2 in Reporting for a 3-day rent. */
 const agrDaysOf = b => {
   if (b._trs) return +b._days || 0;
+  /* 4.64: still with the client → the days used so far (24 h days, 3 h grace), not the booked days */
+  if (b.status === 'onrent') { const st = parseDT(b.deliveredAt || b.deliveryAt).getTime(); return st ? Math.max(1, Math.ceil((Date.now() - st - 3 * 3600e3) / 864e5)) : +b.days || 0; }
   const f = S.fin && b.id ? S.fin.get(b.id) : null; if (f && f.rateType === 'month') return +b.days || 0;
   const st = f && f.settlement; if (b.daysSrc !== 'reporting' && st && st.rentDays != null && st.rentDays !== '') return +st.rentDays || 0;
   return (+b.days || 0) + agrExtraOf(b, f);
@@ -6896,7 +6898,7 @@ ACT['lpo-bulkcancel'] = () => {
 const canSupBill = () => role() !== 'driver' && canLpo();
 const lpoNetDay = r => { const v = lnum(r.rate) / (r.taxType === 'vat' ? 1 : 1.05); return isMonthlyLpo(r) ? v / 30 : v; };
 /* 4.62: a rental still OPEN counts the days used so far (the planned days are not billed yet) */
-function lpoSoFar(r) { const u = lpoAgrUse(r); if (!u) return 0; return u.bs.reduce((a, b) => { if (b.status !== 'onrent') return a + agrDaysOf(b); const st = parseDT(b.deliveredAt || b.deliveryAt).getTime(); return a + (st ? Math.max(1, Math.ceil((Date.now() - st - 3 * 3600e3) / 864e5)) : 0); }, 0); }
+function lpoSoFar(r) { const u = lpoAgrUse(r); return u ? u.days : 0; }
 function lpoSupDefault(r) { const u = lpoAgrUse(r); return u ? (u.open ? lpoSoFar(r) : u.days) : lpoPlanDays(r); }
 function viewLpoBills() {
   const m = S.lpoBillM || todayIso().slice(0, 7);
