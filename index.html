@@ -326,6 +326,7 @@ body{background:var(--paper)}
 table.sb-t{width:100%;font-size:13px}table.sb-t th{position:sticky;top:0;z-index:2}table.sb-t th i{font-style:normal;font-weight:400;opacity:.75}table.sb-t td,table.sb-t th{padding:6px 9px;white-space:nowrap}table.sb-t .c{text-align:center}table.sb-t .r{text-align:right}
 table.sb-t td.sb-cl{white-space:normal;min-width:180px}table.sb-t .sb-no{font-weight:800;color:#2F55B0;cursor:pointer}
 .sb-d{width:74px;text-align:center;font:700 14px Inter,sans-serif;border:1px solid #C9D1DC;border-radius:7px;padding:5px 4px;background:#FFFBEA}.sb-d:focus{outline:2px solid #2F55B0;background:#fff}
+.sb-open{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;color:#fff;background:#2563EB;border-radius:4px;padding:1px 5px;vertical-align:middle}tr[data-open] td{background:#F5F8FF}
 tr.sb-on td{background:#F1FAF4}tr.sb-saved .sb-d{background:#EEF7F1}.sb-tk{display:inline-flex;gap:5px;align-items:center;cursor:pointer}.sb-tk input{width:18px;height:18px}.sb-ok{font-size:11px;font-weight:800;color:#1F7A4D}
 table.sb-t tfoot td{font-weight:700;background:#F7F9FB;border-top:2px solid #16324F}table.sb-t tfoot tr.sb-v td{border-top:0;font-weight:600;color:#5B6676}table.sb-t tfoot tr.sb-g td{border-top:0;font-size:14px;color:#16324F}
 .sb-act{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:10px}.sb-act #sb-ch{margin-right:auto}
@@ -1787,7 +1788,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.61-2026';
+const APP_VERSION = '4.63-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -6894,7 +6895,9 @@ ACT['lpo-bulkcancel'] = () => {
    Change only the ones that differ on the bill, tick ✓ and Save all. Admin and staff only (not drivers). */
 const canSupBill = () => role() !== 'driver' && canLpo();
 const lpoNetDay = r => { const v = lnum(r.rate) / (r.taxType === 'vat' ? 1 : 1.05); return isMonthlyLpo(r) ? v / 30 : v; };
-function lpoSupDefault(r) { const u = lpoAgrUse(r); return u && !u.open ? u.days : lpoPlanDays(r); }
+/* 4.62: a rental still OPEN counts the days used so far (the planned days are not billed yet) */
+function lpoSoFar(r) { const u = lpoAgrUse(r); if (!u) return 0; return u.bs.reduce((a, b) => { if (b.status !== 'onrent') return a + agrDaysOf(b); const st = parseDT(b.deliveredAt || b.deliveryAt).getTime(); return a + (st ? Math.max(1, Math.ceil((Date.now() - st - 3 * 3600e3) / 864e5)) : 0); }, 0); }
+function lpoSupDefault(r) { const u = lpoAgrUse(r); return u ? (u.open ? lpoSoFar(r) : u.days) : lpoPlanDays(r); }
 function viewLpoBills() {
   const m = S.lpoBillM || todayIso().slice(0, 7);
   if (S.lposAll == null || S.lposAllFor !== m) loadLposMonth(m);
@@ -6909,7 +6912,12 @@ function viewLpoBills() {
   const F = S.lpoBillF || 'all';
   let rows = all.filter(r => !sup || lpoSupName(r) === sup);
   if (F === 'open') rows = rows.filter(r => !r.supplierBilled); else if (F === 'done') rows = rows.filter(r => r.supplierBilled);
-  rows.sort((a, b) => lpoSupName(a).localeCompare(lpoSupName(b)) || String(lpoStartOf(a)).localeCompare(String(lpoStartOf(b))));
+  /* 4.63: newest LPO on top by default; "Order" re-arranges it (remembered on this device) */
+  const lpoN = r => { const x = String(r.lpoNumber || '').match(/(\d+)\D+(\d{4})/); return x ? +x[2] * 1e6 + +x[1] : 0; };
+  const SB = S.lpoBillSort || (S.lpoBillSort = (() => { try { return localStorage.getItem('sb-sort') || 'new'; } catch (e) { return 'new'; } })());
+  const SORTS = { new: (a, b) => lpoN(b) - lpoN(a), old: (a, b) => lpoN(a) - lpoN(b), start: (a, b) => String(lpoStartOf(b)).localeCompare(String(lpoStartOf(a))) || lpoN(b) - lpoN(a),
+    sup: (a, b) => lpoSupName(a).localeCompare(lpoSupName(b)) || lpoN(b) - lpoN(a), car: (a, b) => String(a.plate || '').localeCompare(String(b.plate || '')) || lpoN(b) - lpoN(a), todo: (a, b) => (!!a.supplierBilled - !!b.supplierBilled) || lpoN(b) - lpoN(a) };
+  rows.sort(SORTS[SB] || SORTS.new);
   S.lpoBillRows = rows.map(r => r.id);
   const months = []; { const d = new Date(); d.setDate(1); for (let i = 0; i < 18; i++) { months.push(d.toISOString().slice(0, 7)); d.setMonth(d.getMonth() - 1); } }
   const mLbl = x => fmtDate(x + '-01').replace(/^\d+\s/, '');
@@ -6918,18 +6926,19 @@ function viewLpoBills() {
   const row = r => {
     const u = lpoAgrUse(r), pd = lpoPlanDays(r), d = D.get(r.id) || {}, sd = d.days ?? (lnum(r.supplierDays) || lpoSupDefault(r)), tick = d.tick ?? !!r.supplierBilled, pdy = lpoNetDay(r);
     const lk = !!r.supplierBilled && !OPEN.has(r.id);   /* billed and saved: locked until 🔒 Edit + PIN */
+    const op = !!(u && u.open) && !lk;                    /* still with the client: billing after the return */
     const bs = u ? u.bs : [];
-    return `<tr data-id="${esc(r.id)}" class="${tick ? 'sb-on' : ''}${r.supplierBilled ? ' sb-saved' : ''}${lk ? ' sb-lock' : ''}">
+    return `<tr data-id="${esc(r.id)}" ${op ? 'data-open="1"' : ''} class="${tick ? 'sb-on' : ''}${r.supplierBilled ? ' sb-saved' : ''}${lk ? ' sb-lock' : ''}">
       <td class="nw"><a data-act="lpo-view" data-id="${esc(r.id)}" class="sb-no">${esc(r.lpoNumber)}</a></td>${sup ? '' : `<td class="nw sb-sup">${esc(lpoSupName(r))}</td>`}
       <td class="nw"><b>${esc(formatPlateR(r.plate))}</b> <span class="ls">${esc(lpoCarName(r))}</span></td>
       <td class="nw">${esc(dmyDash(lpoStartOf(r)))}</td>
       <td class="sb-cl">${bs.length ? `${bs.map(b => esc(raNo(b))).join(' / ')} <span class="ls">· ${esc([...new Set(bs.map(b => b.clientName).filter(Boolean))].join(' / '))}</span>` : '<span class="ls">No agreement</span>'}</td>
-      <td class="c">${u ? (u.open ? `<span class="ls" title="Car still with the client">${u.days} (out)</span>` : u.days) : '—'}</td>
+      <td class="c">${u ? (u.open ? `<span title="Car still with the client — ${lpoSoFar(r)} days so far (booked for ${u.days})"><b>${lpoSoFar(r)}</b> <span class="sb-open">OPEN</span></span>` : u.days) : '—'}</td>
       <td class="c">${pd}</td>
-      <td class="c">${lk ? `<b class="sb-dl" title="Billed${r.supplierBilledBy ? ' by ' + esc(r.supplierBilledBy) : ''}">${esc(lnum(r.supplierDays))}</b>` : `<input class="sb-d" type="number" step="0.5" min="0" inputmode="decimal" value="${esc(sd)}" aria-label="Supplier days for LPO ${esc(r.lpoNumber)}">`}</td>
+      <td class="c">${lk ? `<b class="sb-dl" title="Billed${r.supplierBilledBy ? ' by ' + esc(r.supplierBilledBy) : ''}">${esc(lnum(r.supplierDays))}</b>` : `<input class="sb-d" ${op ? 'disabled' : ''} type="number" step="0.5" min="0" inputmode="decimal" value="${esc(sd)}" aria-label="Supplier days for LPO ${esc(r.lpoNumber)}">`}</td>
       <td class="r nw">${lpoRateText(r.rate, r.taxType)}<span class="ls">/${isMonthlyLpo(r) ? 'mo' : 'day'}</span></td>
       <td class="r nw sb-amt">${money(sd * pdy)}</td>
-      <td class="c nw">${lk ? `<span class="sb-lk"><span class="sb-ok">✓ Billed</span><button type="button" class="sb-ed" data-act="sb-unlock" data-id="${esc(r.id)}" title="Edit — needs the Cancel PIN">🔒 Edit</button></span>` : `<label class="sb-tk"><input type="checkbox" class="sb-t" ${tick ? 'checked' : ''}>${r.supplierBilled ? '<span class="sb-ok">Billed</span>' : ''}</label>`}</td></tr>`;
+      <td class="c nw">${op ? '<span class="ls" title="Billing opens once the agreement is closed">After return</span>' : lk ? `<span class="sb-lk"><span class="sb-ok">✓ Billed</span><button type="button" class="sb-ed" data-act="sb-unlock" data-id="${esc(r.id)}" title="Edit — needs the Cancel PIN">🔒 Edit</button></span>` : `<label class="sb-tk"><input type="checkbox" class="sb-t" ${tick ? 'checked' : ''}>${r.supplierBilled ? '<span class="sb-ok">Billed</span>' : ''}</label>`}</td></tr>`;
   };
   const html = `<div class="lp-page">${lpoTabsHtml('bills')}
     <section class="card sb-card">
@@ -6937,6 +6946,7 @@ function viewLpoBills() {
         <div><h3>🧾 Supplier bills</h3><p class="muted small">Check a supplier's bill against all its LPOs at once. <b>Supplier days</b> start as the agreement's days (or the LPO days if there is no agreement) — change only the ones that differ on the bill, tick ✓ and <b>Save all</b>.</p></div>
         <div class="sb-f">
           <select id="sb-m" aria-label="Month">${months.map(x => `<option value="${x}" ${x === m ? 'selected' : ''}>${mLbl(x)}</option>`).join('')}</select>
+          <select id="sb-o" aria-label="Order" title="Order of the list">${[['new', 'Newest LPO first'], ['old', 'Oldest LPO first'], ['start', 'Latest start date first'], ['sup', 'By supplier'], ['car', 'By car (plate)'], ['todo', 'To check first']].map(([k, l]) => `<option value="${k}" ${SB === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
           <select id="sb-s" aria-label="Supplier"><option value="">All suppliers</option>${sups.map(x => `<option ${x === sup ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
           <div class="seg left">${[['all', 'All'], ['open', 'To check'], ['done', 'Billed']].map(([k, l]) => `<button class="${F === k ? 'on' : ''}" data-act="sb-f" data-f="${k}">${l}</button>`).join('')}</div>
           <span class="sb-prog">${done} of ${tot} billed</span>${hidden ? `<span class="ls" title="LPOs whose car has not gone to a client yet — they appear here once delivered">${hidden} not rented yet, not shown</span>` : ''}
@@ -6955,16 +6965,19 @@ function viewLpoBills() {
   return { title: 'LPO & Sub Lease', html, wide: true, mount() {
     const ms = $('#sb-m'); if (ms) ms.onchange = () => { S.lpoBillM = ms.value; D.clear(); render(); };
     const ss = $('#sb-s'); if (ss) ss.onchange = () => { S.lpoBillSup = ss.value; render(); };
+    const so = $('#sb-o'); if (so) so.onchange = () => { S.lpoBillSort = so.value; try { localStorage.setItem('sb-sort', so.value); } catch (e) { } render(); };
     const tb = document.querySelector('table.sb-t'); if (!tb) return;
     const sum = () => {
       let n = 0, days = 0, amt = 0, ch = 0;
+      let on0 = 0, onAmt = 0;
       tb.querySelectorAll('tbody tr').forEach(tr => { const r = lpoById(tr.dataset.id); if (!r) return; const di = tr.querySelector('.sb-d'), d = di ? lnum(di.value) : lnum(r.supplierDays), a = d * lpoNetDay(r);
+        if (tr.dataset.open) { tr.querySelector('.sb-amt').textContent = money(a) + '*'; on0++; onAmt += a; return; }
         tr.querySelector('.sb-amt').textContent = money(a); n++; days += d; amt += a; const ti = tr.querySelector('.sb-t'); if (!ti) return; const tk = ti.checked; tr.classList.toggle('sb-on', tk);
         if (d !== (lnum(r.supplierDays) || (r.supplierBilled ? 0 : -1)) || tk !== !!r.supplierBilled) ch++; });
       $('#sb-n').textContent = `${n} LPO${n === 1 ? '' : 's'}`; $('#sb-days').textContent = Math.round(days * 10) / 10;
       $('#sb-sum').textContent = money(amt); $('#sb-vat').textContent = money(amt * 0.05); $('#sb-tot').textContent = 'AED ' + money(amt * 1.05);
       const all = tb.querySelectorAll('.sb-t'), on = [...all].filter(x => x.checked).length; const ta = $('#sb-all'); if (ta) { ta.checked = on && on === all.length; ta.indeterminate = on > 0 && on < all.length; }
-      $('#sb-ch').textContent = on ? `${on} ticked to save as billed` : 'Tick the LPOs that match the bill';
+      $('#sb-ch').textContent = (on ? `${on} ticked to save as billed` : 'Tick the LPOs that match the bill') + (on0 ? ` · * ${on0} still OPEN (AED ${money(onAmt)} so far) — not in the total, billed after the return` : '');
     };
     tb.addEventListener('input', e => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; const d = D.get(tr.dataset.id) || {}; if (e.target.classList.contains('sb-d')) d.days = e.target.value; D.set(tr.dataset.id, d); sum(); });
     tb.addEventListener('change', e => { const tr = e.target.closest('tr[data-id]'); if (e.target.id === 'sb-all') { tb.querySelectorAll('tbody .sb-t').forEach(x => { x.checked = e.target.checked; const id = x.closest('tr').dataset.id; D.set(id, { ...(D.get(id) || {}), tick: x.checked }); }); sum(); return; }
@@ -6987,7 +7000,7 @@ ACT['sb-save'] = async (_, el) => {
   const tb = document.querySelector('table.sb-t'); if (!tb || !canSupBill()) return;
   const ops = [];
   tb.querySelectorAll('tbody tr[data-id]').forEach(tr => {
-    const r = lpoById(tr.dataset.id); if (!r || !tr.querySelector('.sb-d')) return;  /* locked (billed) rows are not touched */
+    const r = lpoById(tr.dataset.id); if (!r || !tr.querySelector('.sb-d') || tr.dataset.open) return;  /* locked (billed) and still-open rows are not touched */
     const d = Math.round(lnum(tr.querySelector('.sb-d').value) * 2) / 2, tk = tr.querySelector('.sb-t').checked;
     const was = lnum(r.supplierDays), def = lpoSupDefault(r);
     if (!tk && !r.supplierBilled && d === (was || def)) return;           /* untouched and not ticked: leave it */
