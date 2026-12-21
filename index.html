@@ -1007,6 +1007,22 @@ img.logo,.p-logo,#splash .sp-logo img{aspect-ratio:1000/278;object-fit:contain}
 .dv-tbl tr.dv-pay td{color:var(--ink)}
 .dv-tbl tr.dv-bal td{font-size:15.5px;font-weight:800;color:var(--navy);border-top:2px solid var(--navy);border-bottom:none}
 .dv-sub{margin:14px 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dv-who{grid-column:1/-1;padding:2px 0 10px;margin-bottom:8px;border-bottom:1px dashed #E7EAF0}.dv-whosub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.dv-car{display:flex;align-items:center;gap:10px}.dv-car .plate{flex:0 0 auto}
+.dv-own{flex:0 0 auto;font-size:11.5px;font-weight:800;border-radius:6px;padding:3px 8px;background:#E8F4EE;color:#1F7A4D}.dv-own.sub{background:#EEF2FB;color:#2F55B0}
+.dv-oi{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}.dv-oi-c{border:1px solid #E3E8EE;border-radius:10px;padding:8px 10px;background:#FAFBFC;font-size:13.5px}
+.dv-team{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}.dv-team>div{border:1px solid #E3E8EE;border-radius:10px;padding:8px 10px;background:#FAFBFC}
+@media(max-width:640px){.dv-team{grid-template-columns:1fr 1fr}}
+.fuelg{display:inline-flex;gap:2px;vertical-align:middle;margin-left:6px}.fuelg i{width:7px;height:11px;border-radius:2px;background:#D7DCE3}.fuelg i.f{background:#1F7A4D}
+.dv-bar-act{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #E3E8EE;border-radius:12px;padding:8px 10px;margin:0 0 10px;box-shadow:0 4px 14px rgba(15,37,71,.10)}
+.dv-ab-main,.dv-ab-q{display:flex;gap:6px;flex-wrap:wrap}
+.dvm{position:relative}.dvm-dd{display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid #E3E8EE;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);min-width:250px;max-height:70vh;overflow:auto;padding:6px;z-index:30}
+.dvm.on .dvm-dd{display:block}
+.dvm-dd h6{margin:8px 10px 4px;font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.dvm-dd .btn{display:block;width:100%;text-align:left;border:0;background:none;box-shadow:none;border-radius:8px;padding:9px 10px;font-weight:600;color:var(--ink);min-height:0}
+.dvm-dd .btn:hover{background:#F3F5F8}.dvm-dd .btn.danger,.dvm-dd .btn.danger-soft{color:#B42318}.dvm-dd .btn.warnbtn{color:#B45309}.dvm-dd .btn.wa{color:#128C4A}
+@media(min-width:641px){.dvm-q{display:none}}
+@media(max-width:640px){.dv-ab-q{display:none}.dv-bar-act{border-radius:0;margin:0 -10px 10px}.dv-ab-main .btn{flex:1 1 auto}}
 .dv-acts{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 18px;border-top:1px solid #EEF1F5;background:#FBFCFD;margin-top:8px}
 .dv-acts .btn{flex:0 0 auto}
 @media(max-width:640px){
@@ -1771,7 +1787,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.54-2026';
+const APP_VERSION = '4.57-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2662,14 +2678,20 @@ function carDayStatus(carId, D) {
   if (out && !bs.some(b => b.status === 'booked' && parseDT(b.deliveryAt) < e && b.id !== out.id)) return { state: 'expected', at: out.pickupAt, b: out };
   if (!bs.length) return { state: 'free' };
   const od = bs.find(isOverdue); if (od) return { state: 'busy', overdue: od };
-  const covers = bs.filter(b => parseDT(b.deliveryAt) <= s), later = bs.filter(b => parseDT(b.deliveryAt) > s);
-  if (!covers.length) { const f = later.sort((a, c) => a.deliveryAt.localeCompare(c.deliveryAt))[0]; return { state: 'until', at: f.deliveryAt, b: f }; }
+  // 4.55: a car already delivered (on rent) is with the client even if it went out before the planned time;
+  // a car booked to go out this day is "Booked" for the whole day — not in Available (no more "Free until 5:00 PM")
+  const covers = bs.filter(b => b.status === 'onrent' || parseDT(b.deliveryAt) <= s), later = bs.filter(b => !covers.includes(b));
+  if (!covers.length) { const f = later.sort((a, c) => a.deliveryAt.localeCompare(c.deliveryAt))[0]; return { state: 'booked', at: f.deliveryAt, b: f }; }
   if (!later.length && covers.every(b => effEnd(b) < e)) { const last = covers.map(b => localStr(effEnd(b))).sort().pop(); return { state: 'from', at: last, b: covers[0] }; }
   return { state: 'busy', b: covers[0] };
 }
 function availableOn(D, mode) {
   return S.cars.filter(c => c.active !== false && forRent(c) && (mode === 'both' || (mode === 'sub' ? isSub(c) : !isSub(c))))
-    .map(c => ({ c, st: carDayStatus(c.id, D) })).filter(x => x.st.state !== 'busy' && x.st.state !== 'expected');
+    .map(c => ({ c, st: carDayStatus(c.id, D) })).filter(x => x.st.state !== 'busy' && x.st.state !== 'expected' && x.st.state !== 'booked');
+}
+function bookedOn(D, mode) {
+  return S.cars.filter(c => c.active !== false && forRent(c) && (mode === 'both' || (mode === 'sub' ? isSub(c) : !isSub(c))))
+    .map(c => ({ c, st: carDayStatus(c.id, D) })).filter(x => x.st.state === 'booked').sort((a, b) => a.st.at.localeCompare(b.st.at));
 }
 function expectedBackOn(D, mode) {
   return S.cars.filter(c => c.active !== false && forRent(c) && (mode === 'both' || (mode === 'sub' ? isSub(c) : !isSub(c))))
@@ -2829,6 +2851,7 @@ function viewHome() {
       <div class="seg left" role="group" aria-label="Car type">${[['own', `Own and investor ${ownCount}`], ['sub', `External ${subCount}`], ['both', 'All']].map(([k, l]) => `<button class="${mode === k ? 'on' : ''}" data-act="avmode" data-m="${k}">${l}</button>`).join('')}</div>
       <div class="btnrow" style="margin-top:8px"><button class="btn sm wa" data-act="shareavail">Share on WhatsApp</button></div>
       <div class="av-list">${avAll.length ? avAll.map(availRow).join('') : `<p class="col-empty">${mode === 'sub' ? 'No sub-lease cars free. Add them under Settings, Sub-lease cars.' : 'Every car is booked or on rent ' + dayWord + '.'}</p>`}</div>
+      ${(() => { const bk = bookedOn(D, mode); return bk.length ? `<h3 class="sub-h" style="margin:14px 10px 6px">Booked cars — going out ${esc(dayWord)} (${bk.length})</h3><div class="av-list" style="margin-top:0">${bk.map(x => `<a class="av-row exp" href="#/booking/${x.st.b.id}"><span class="av-main"><span class="plate big">${esc(x.c.plate)}</span> <strong>${esc(carTitle(x.c))}</strong></span><span class="av-sub"><span class="chip delivery">Delivery ${time12(tOf(x.st.at))}</span> ${esc(x.st.b.clientName || '')}${x.st.b.ref ? ` · ${esc(x.st.b.ref)}` : ''}</span></a>`).join('')}</div>` : ''; })()}
       ${(() => { const ex = expectedBackOn(D, mode); return ex.length ? `<h3 class="sub-h" style="margin:14px 10px 6px">Expected back, not picked up yet (${ex.length})</h3><div class="av-list" style="margin-top:0">${ex.map(x => `<a class="av-row exp" href="#/booking/${x.st.b.id}"><span class="av-main"><span class="plate big">${esc(x.c.plate)}</span> <strong>${esc(carTitle(x.c))}</strong></span><span class="av-sub">With ${esc(x.st.b.clientName)}, due back ${esc(fmtDT(x.st.at))}</span></a>`).join('')}</div>` : ''; })()}
       ${['garage', 'nrm'].map(kind => { const list = [...S.garage.values()].filter(g => (kind === 'nrm') === isNrm(g)).sort((a, b) => a.inAt.localeCompare(b.inAt)); return list.length ? `<h3 class="sub-h" style="margin:14px 10px 6px">${kind === 'nrm' ? 'On NRM, staff use' : 'In garage'} (${list.length})</h3><div class="av-list" style="margin-top:0">${list.map(g => `<a class="av-row gar" href="#/${kind === 'nrm' ? 'nrm' : 'garage'}"><span class="av-main"><span class="plate big">${esc(g.plate)}</span> <strong>${esc(g.carName)}</strong></span><span class="av-sub">${kind === 'nrm' ? `${esc(g.purpose)}${g.staff ? ', ' + esc(g.staff) : ''}` : `${esc(g.purpose)} at ${esc(g.garage)}`}${g.expectedOut ? `, back ${esc(fmtDate(g.expectedOut))}` : ''}</span></a>`).join('')}</div>` : ''; }).join('')}
     </section>
@@ -2952,12 +2975,14 @@ ACT.shareavail = () => {
 
 /* ========================================================= actions */
 function onClick(e) {
+  if (!e.target.closest('.dvm-tog')) document.querySelectorAll('.dvm.on').forEach(m => m.classList.remove('on'));
   const el = e.target.closest('[data-act]'); if (!el) return;
   if (el.classList.contains('tm-item')) closeSheet();
   const fn = ACT[el.dataset.act]; if (!fn) return;
   e.preventDefault();
   Promise.resolve(fn(el.dataset, el)).catch(onErr);
 }
+ACT.dvmore = (d, el) => { const m = el.closest('.dvm'); if (m) m.classList.toggle('on'); };
 ACT.close = (d, el) => { closeSheet(); if (el && el.tagName === 'A' && el.getAttribute('href')) location.hash = el.getAttribute('href'); };
 ACT.signout = () => { stopAll(); auth.signOut(); location.hash = ''; };
 ACT.day = d => {
@@ -3920,7 +3945,23 @@ function viewDetail(id) {
       ${f.settlement && f.settlement.totals ? `<h4 class="dv-sub">Final bill</h4><div class="calc">${settlementRowsHtml(f.settlement)}</div>` : ''}`;
   }
   const logoHtml = LOGO_URL ? `<img src="${esc(LOGO_URL)}" class="dv-logo" alt="${esc(BR.name)}" width="1000" height="278">` : `<div class="wordmark"><span class="wm-1">${esc(BR.short)}</span><span class="wm-2">${esc(BR.tagline)}</span></div>`;
+  /* 4.56: actions in a bar on top — main ones visible, the rest grouped under "More actions" */
+  const aOf = x => (x.match(/data-act="([^"]+)"/) || [])[1] || (/href="#\/edit\//.test(x) ? 'edit' : /href="#\/settle\//.test(x) ? 'settle' : '');
+  const G = { main: [], quick: [], rental: [], edit: [], send: [], admin: [] };
+  acts.forEach(x => { const a = aOf(x);
+    if (/btn (good|primary)/.test(x)) G.main.push(x);
+    else if (a === 'slip' || a === 'bkmsg') G.quick.push(x);
+    else if (['rebook', 'resched', 'replace', 'undodeliver', 'earlyret', 'reopen', 'settle'].includes(a)) G.rental.push(x);
+    else if (['edit', 'ho-fix', 'needadmin', 'assign'].includes(a)) G.edit.push(x);
+    else if (['waclient', 'bill'].includes(a)) G.send.push(x);
+    else if (/^disp-|cancelbk|deletebk/.test(a)) G.admin.push(x);
+    else G.rental.push(x); });
+  const grp = (t, l) => l.length ? `<h6>${t}</h6>${l.join('')}` : '';
+  const more = [G.quick.length ? `<div class="dvm-q">${grp('Documents', G.quick)}</div>` : '', grp('Rental', G.rental), grp('Edit', G.edit), grp('Send', G.send), grp(isAdmin() ? 'Admin' : 'Other', G.admin)].join('');
+  const actBar = `<div class="dv-bar-act"><div class="dv-ab-main">${G.main.join('')}</div><span style="flex:1"></span><div class="dv-ab-q">${G.quick.join('')}</div>
+    ${more ? `<div class="dvm"><button class="btn dvm-tog" data-act="dvmore" aria-haspopup="true">More actions ▾</button><div class="dvm-dd">${more}</div></div>` : ''}</div>`;
   const html = `<div class="dv-wrap">
+  ${actBar}
   <article class="dv">
     <header class="dv-head">
       <div class="dv-brand">${logoHtml}</div>
@@ -3935,9 +3976,8 @@ function viewDetail(id) {
     <div class="dv-band"><span>Client <b>${esc(b.clientName)}</b>${b.broker ? ` · via <b>${esc(b.broker)}</b>` : ''}</span><span>Car <b>${esc(b.carTba ? 'To assign' : b.plate || '')}</b> ${esc(b.carName || '')}</span></div>
     <div class="dv-grid">
       <section class="dv-sec"><h3>Client</h3><dl class="dv-kv">
-        <dt>Name</dt><dd class="dv-big">${staff && b.clientPhone ? `<a href="#/client/${phoneKey(b.clientPhone)}">${esc(b.clientName)}</a><div class="muted small" style="font-weight:500">Tap the name for past bookings</div>` : esc(b.clientName)}</dd>
+        <div class="dv-who"><div class="dv-big">${esc(b.clientName)}</div><div class="dv-whosub">${b.broker ? `via <span class="chip broker">${esc(b.broker)}</span>` : 'Direct client'}${staff && b.clientPhone ? ` · <a href="#/client/${phoneKey(b.clientPhone)}">past bookings ›</a>` : ''}</div></div>
         ${kv('Phone', b.clientPhone ? `<a href="tel:${esc(b.clientPhone)}">${esc(b.clientPhone)}</a>` : '')}
-        ${kv('Broker', b.broker ? `<span class="chip broker">${esc(b.broker)}</span>` : '<span class="muted">Direct client</span>')}
         ${kv('Delivery at', esc(b.location || '-'))}
         ${kv('Pickup at', b.pickupLocation ? esc(b.pickupLocation) : '')}
         ${b.collectDocs ? kv('Documents', b.docsCollected ? `<span class="chip done">✓ Collected</span> <span class="muted small">${esc(b.docsCollectedBy || '')}</span>` : '<span class="chip docs">📄 To collect at delivery</span>') : ''}
@@ -3947,11 +3987,14 @@ function viewDetail(id) {
         ${kv('Notes', b.notes ? esc(b.notes) : '')}
       </dl></section>
       <section class="dv-sec"><h3>Vehicle</h3><dl class="dv-kv">
-        <dt>Car</dt><dd class="dv-big"><a href="#/car/${esc(b.carId)}" style="color:inherit">${carLabel(b)}</a></dd>
-        ${kv('Details', car ? esc([car.color, car.category, OWN_LABEL[ownershipOf(car)] + (isSub(car) && car.supplier ? ': ' + car.supplier : '')].filter(Boolean).join(' · ')) : '')}
+        <div class="dv-who dv-car">${b.carTba ? '<span class="dv-big">Car to assign</span>' : `<span class="plate big">${esc(b.plate || '')}</span><div style="min-width:0;flex:1"><a class="dv-big" href="#/car/${esc(b.carId)}" style="color:inherit;text-decoration:none">${esc(car ? carTitle(car) : b.carName || '')}</a><div class="dv-whosub">${esc(car ? [car.color, car.category].filter(Boolean).join(' · ') : '')}</div></div>
+          ${car ? `<span class="dv-own ${isSub(car) ? 'sub' : ''}" title="${esc(isSub(car) && car.supplier ? car.supplier : '')}">${esc(isSub(car) ? 'Sub-lease' : OWN_LABEL[ownershipOf(car)] || 'Owned')}</span>` : ''}`}</div>
+        ${car && isSub(car) && car.supplier ? kv('Supplier', esc(car.supplier)) : ''}
         ${(() => { const ls = bkLpos(b); return !ls.length && !b.lpoId && b.lpoOverride ? kv('LPO', `<span style="color:#a12828;font-weight:700" title="${esc(b.lpoOverride.why + ' · ' + b.lpoOverride.by + ', ' + fmtDT(b.lpoOverride.at))}">⚠ No LPO — delivered without one (admin)</span>`) : ls.length ? kv('LPO', ls.map(l => `<button type="button" class="ed-link" data-act="lpo-view" data-id="${esc(l.id)}">${esc(l.lpoNumber)}</button>`).join(' / ') + (ls.some(l => plateKey(l.plate) !== plateKey(b.plate) && b.plate && !b.carTba) ? ` <span class="small" style="color:#b45309">⚠ plate on the LPO is ${esc(formatPlateR(ls[0].plate))}</span>` : '')) : ''; })()}
-        ${kv('Out', dho.km || dho.fuel ? `KM ${esc(dho.km || '-')} · Fuel ${esc(dho.fuel || '-')}` : '')}
-        <dt>Team</dt><dd>Sales: ${esc(b.salespersonName || '-')}<br>Delivery: ${b.deliveryDriverName ? esc(b.deliveryDriverName) : '<span class="dv-miss">not assigned</span>'} · Pickup: ${b.pickupDriverName ? esc(b.pickupDriverName) : '<span class="dv-miss">not assigned</span>'}</dd>
+        ${(() => { const ph = b.pickupHandover || {}, hasIn = ph.km || ph.fuel; if (!(dho.km || dho.fuel || hasIn)) return '';
+          const kmUsed = hasIn && +String(ph.km).replace(/\D/g, '') && +String(dho.km).replace(/\D/g, '') ? +String(ph.km).replace(/\D/g, '') - +String(dho.km).replace(/\D/g, '') : 0;
+          const cell = (h, t) => `<div class="dv-oi-c"><div class="dv-lbl">${t}</div>${h.km || h.fuel ? `<div><b>KM ${esc(fmtKm(h.km))}</b></div><div>Fuel ${esc(h.fuel || '-')}${fuelGauge(h.fuel)}</div>` : '<div class="muted">—</div>'}</div>`;
+          return `<div class="dv-oi">${cell(dho, 'Out · delivery')}${cell(ph, b.pickedUpAt ? 'In · return' : 'In · at return')}</div>${kmUsed > 0 ? `<div class="dv-whosub" style="grid-column:1/-1;margin:-2px 0 4px">Driven ${kmUsed.toLocaleString('en-US')} km</div>` : ''}`; })()}
       </dl></section>
     </div>
     <section class="dv-sec"><h3>Rental period</h3>
@@ -3961,14 +4004,25 @@ function viewDetail(id) {
       ${pct ? `<div class="dv-bar ${mo ? 'mo' : ''}"><i style="width:${pct}%"></i></div>` : ''}
     </section>
     <section class="dv-sec"><h3>Charges</h3>${charges}</section>
-    ${b.deliveryHandover || b.pickupHandover ? `<section class="dv-sec"><h3>Handover</h3><dl class="dv-kv">${ho(b.deliveryHandover, 'At delivery')}${ho(b.pickupHandover, 'At pickup')}</dl></section>` : ''}
-    <footer class="dv-acts">${[...acts].sort((x, y) => actRank(x) - actRank(y)).join('')}</footer>
+    ${(b.deliveryHandover || {}).notes || (b.pickupHandover || {}).notes ? `<section class="dv-sec"><h3>Handover notes</h3><dl class="dv-kv">${ho(b.deliveryHandover, 'At delivery')}${ho(b.pickupHandover, 'At pickup')}</dl></section>` : ''}
+    <section class="dv-sec"><h3>Team</h3><div class="dv-team">
+      <div><div class="dv-lbl">Sales</div><b>${esc(b.salespersonName || '-')}</b></div>
+      <div><div class="dv-lbl">${b.deliveredAt ? 'Delivered by' : 'Delivery driver'}</div>${b.deliveryDriverName ? `<b>${esc(b.deliveryDriverName)}</b>` : '<span class="dv-miss">Not assigned</span>'}${(b.deliveryHandover || {}).by ? `<div class="dv-whosub">done by ${esc(b.deliveryHandover.by)}</div>` : ''}</div>
+      <div><div class="dv-lbl">${b.pickedUpAt ? 'Picked up by' : 'Pickup driver'}</div>${b.pickupDriverName ? `<b>${esc(b.pickupDriverName)}</b>` : '<span class="dv-miss">Not assigned</span>'}${(b.pickupHandover || {}).by ? `<div class="dv-whosub">done by ${esc(b.pickupHandover.by)}</div>` : ''}</div>
+    </div></section>
   </article>
   ${dispCard(b)}
   ${needs}
   ${(b.legs || []).length ? `<section class="card"><h2>Cars used in this rental</h2>${[...b.legs, { plate: b.plate, carName: b.carName, from: b.legStart, to: null, current: true }].map(l => `<div class="leg"><span class="plate big">${esc(l.plate)}</span> ${esc(l.carName)}<br><span class="small">${esc(fmtDT(l.from))} to ${l.to ? esc(fmtDT(l.to)) : (b.pickedUpAt ? esc(fmtDT(b.pickedUpAt)) : 'now')}${l.reason ? `, replaced: <strong>${esc(l.reason)}</strong>` : l.current ? ', <strong>current car</strong>' : ''}</span>${l.inHo ? `<br><span class="muted small">Came back KM ${esc(l.inHo.km || '-')}, fuel ${esc(l.inHo.fuel || '-')}${l.inHo.notes ? ', ' + esc(l.inHo.notes) : ''}</span>` : ''}</div>`).join('')}</section>` : ''}
   ${log.length || b.status !== 'cancelled' ? `<section class="card"><h2>History</h2>${histSummaryHtml(b)}${log.map(l => `<div class="small" style="padding:6px 0;border-top:1px solid var(--line)"><strong>${esc(fmtDT(l.at))}</strong>, ${esc(l.by)}<br>${esc(l.text)}</div>`).join('')}</section>` : ''}</div>`;
   return { title: b.oldRef ? `Agreement ${b.oldRef}` : `Booking ${b.ref}`, back: S.listHash || (staff ? '#/bookings' : '#/home'), html, paper: true };
+}
+const fmtKm = k => { const n = +String(k || '').replace(/[^\d.]/g, ''); return n ? n.toLocaleString('en-US') : String(k || '-'); };
+function fuelGauge(f) {
+  const t = String(f || '').trim(); let n = 0, d = 8;
+  const m = t.match(/(\d+)\s*\/\s*(\d+)/); if (m) { n = +m[1]; d = +m[2] || 8; } else if (/full/i.test(t)) { n = d; } else if (/empty|reserve/i.test(t)) { n = 0; } else return '';
+  d = Math.min(Math.max(d, 1), 16); n = Math.min(Math.max(n, 0), d);
+  return ` <span class="fuelg" title="${esc(t)}">${Array.from({ length: d }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</span>`;
 }
 const actRank = a => /btn good/.test(a) ? 0 : /btn primary/.test(a) ? 1 : /btn danger/.test(a) ? 9 : /btn wa/.test(a) ? 5 : 3;
 const dmyLong = s => { if (!s) return '-'; const d = parseDT(s); return `${d.toLocaleDateString('en-GB', { weekday: 'short' })} ${fmtDT(s)}`; };
