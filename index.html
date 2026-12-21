@@ -1787,7 +1787,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.60-2026';
+const APP_VERSION = '4.61-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2333,7 +2333,7 @@ function startListeners() {
   L.push(db.collection('garage').where('status', '==', 'open').onSnapshot(s => { S.garage = new Map(s.docs.map(d => [d.data().carId, { id: d.id, ...d.data() }])); refresh(); }, onErr));
   if (isAdmin()) L.push(db.collection('bookings').where('disputeStatus', '==', 'pending').onSnapshot(s => { S.dispReq = s.docs.map(d => ({ id: d.id, ...d.data() })); s.docs.forEach(d => { const x = { id: d.id, ...d.data() }; if (!getB(x.id)) S.cache.set(x.id, x); }); refresh(); setTimeout(dispPopup, 3000); }, e => console.warn(e)));
   L.push(db.collection('garages').onSnapshot(s => { S.garages = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name).localeCompare(String(b.name))); refresh(); }, e => { S.garagesErr = true; console.warn(e); }));
-  L.push(db.collection('carSvc').onSnapshot(s => { S.svc = new Map(s.docs.map(d => [d.id, d.data()])); refresh(); setTimeout(svcPopup, 2500); }, e => { S.svcErr = true; console.warn(e); }));
+  L.push(db.collection('carSvc').onSnapshot(s => { S.svc = new Map(s.docs.map(d => [d.id, d.data()])); refresh(); setTimeout(svcPopup, 2500); setTimeout(kmBackfill, 4000); }, e => { S.svcErr = true; console.warn(e); }));
   L.push(db.collection('bookings').where('status', 'in', ACTIVE).onSnapshot(s => { S.active = new Map(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); S.loadedActive = true; refresh(); tick(true); }, onErr));
   subscribeDay();
   lpoSubscribe(L);
@@ -3090,6 +3090,7 @@ ACT['ho-fix'] = ({ id, type }) => {
     if (!ch.length) { closeSheet(); toast('Nothing changed.'); return; }
     const why = (v('#hf-why') || '').trim();
     ev.target.disabled = true;
+    if (upd[del ? 'deliveryHandover' : 'pickupHandover'] && nh.km) bumpKm(b.carId, nh.km, del ? 'delivery (corrected)' : 'return (corrected)');
     try { await db.doc('bookings/' + id).update({ ...upd, updatedAt: FV.serverTimestamp(), updatedBy: S.me.name, log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Admin corrected ${del ? 'delivery' : 'return'}: ${ch.join(', ')}${why ? ` (${why})` : ''}` }) });
       closeSheet(); toast(`Saved: ${ch.join(', ')}.`, 'ok'); }
     catch (e) { ev.target.disabled = false; o.querySelector('#hf-err').textContent = friendlyError(e); }
@@ -8443,6 +8444,25 @@ ACT.garageout = ({ car }) => {
 S.svc = new Map(); S.garages = [];
 const svcDef = () => ({ km: +(S.settings.svcKm || 10000), months: +(S.settings.svcMonths || 6), warn: +(S.settings.svcWarn || 500) });
 /* keep the highest KM seen for each car (from deliveries, returns, garage and NRM) */
+/* 4.61: an owned car with no current KM gets it from its agreements (highest delivery / return KM) or garage jobs.
+   Runs once a day per device, only for cars still missing a KM, so it costs few reads. */
+async function kmBackfill() {
+  if (!S.me || S.kmBf || !role() || role() === 'driver') return;
+  const miss = svcCars().filter(c => !(S.svc.get(c.id) || {}).km); if (!miss.length) return;
+  const key = 'kmBf-' + todayStr(); try { if (localStorage.getItem(key) === String(miss.length)) return; } catch (e) { }
+  S.kmBf = true;
+  const n = x => parseInt(String(x || '').replace(/[^\d]/g, ''), 10) || 0;
+  for (const c of miss) {
+    try {
+      let best = 0;
+      const bs = await db.collection('bookings').where('carId', '==', c.id).get();
+      bs.docs.forEach(d => { const b = d.data(); best = Math.max(best, n((b.deliveryHandover || {}).km), n((b.pickupHandover || {}).km)); });
+      if (!best) { const gs = await db.collection('garage').where('carId', '==', c.id).get(); gs.docs.forEach(d => { const g = d.data(); best = Math.max(best, n(g.inKm), n(g.outKm), n(g.startKm), n(g.endKm)); }); }
+      if (best) await bumpKm(c.id, best, 'last agreement');
+    } catch (e) { console.warn('KM backfill', c.plate, e); }
+  }
+  try { localStorage.setItem(key, String(svcCars().filter(c => !(S.svc.get(c.id) || {}).km).length)); } catch (e) { }
+}
 async function bumpKm(carId, km, src) {
   const n = parseInt(String(km || '').replace(/[^\d]/g, ''), 10); if (!carId || !n) return;
   const cur = (S.svc.get(carId) || {}).km || 0; if (n <= cur) return;
