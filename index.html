@@ -326,7 +326,7 @@ body{background:var(--paper)}
 table.sb-t{width:100%;font-size:13px}table.sb-t th{position:sticky;top:0;z-index:2}table.sb-t th i{font-style:normal;font-weight:400;opacity:.75}table.sb-t td,table.sb-t th{padding:6px 9px;white-space:nowrap}table.sb-t .c{text-align:center}table.sb-t .r{text-align:right}
 table.sb-t td.sb-cl{white-space:normal;min-width:180px}table.sb-t .sb-no{font-weight:800;color:#2F55B0;cursor:pointer}
 .sb-d{width:74px;text-align:center;font:700 14px Inter,sans-serif;border:1px solid #C9D1DC;border-radius:7px;padding:5px 4px;background:#FFFBEA}.sb-d:focus{outline:2px solid #2F55B0;background:#fff}
-.sb-open{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;color:#fff;background:#2563EB;border-radius:4px;padding:1px 5px;vertical-align:middle}tr[data-open] td{background:#F5F8FF}
+.sb-open{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;color:#fff;background:#16A34A;border-radius:4px;padding:1px 5px;vertical-align:middle}tr[data-open] td{background:#F5F8FF}
 tr.sb-on td{background:#F1FAF4}tr.sb-saved .sb-d{background:#EEF7F1}.sb-tk{display:inline-flex;gap:5px;align-items:center;cursor:pointer}.sb-tk input{width:18px;height:18px}.sb-ok{font-size:11px;font-weight:800;color:#1F7A4D}
 table.sb-t tfoot td{font-weight:700;background:#F7F9FB;border-top:2px solid #16324F}table.sb-t tfoot tr.sb-v td{border-top:0;font-weight:600;color:#5B6676}table.sb-t tfoot tr.sb-g td{border-top:0;font-size:14px;color:#16324F}
 .sb-act{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:10px}.sb-act #sb-ch{margin-right:auto}
@@ -791,6 +791,11 @@ input.missing,select.missing,textarea.missing{border-color:#E4A94A!important;bac
 .p-kv{display:grid;grid-template-columns:140px 1fr 140px 1fr;gap:4px 10px}
 .p-kv dt{color:#555}
 .p-kv dd{margin:0}
+.p-rc th{text-align:left;width:150px;color:#555;font-weight:600;padding:8px 10px;border-bottom:1px solid #e5e7eb;vertical-align:top}.p-rc td{padding:8px 10px;border-bottom:1px solid #e5e7eb}
+.rcpt-no{font-weight:700;color:#1F7A4D;text-decoration:none}
+.rc-page{max-width:1200px;margin:0 auto}.rc-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 10px}.rc-f input[type=search]{flex:1 1 220px}
+.rc-tiles{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.rc-tile{border:1px solid #E3E8EE;border-radius:10px;padding:8px 12px;background:#fff;min-width:130px}.rc-tile span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6B7483;font-weight:700}.rc-tile b{font-size:18px;color:#0F2547}.rc-tile i{display:block;font-style:normal;font-size:11.5px;color:#6B7483}.rc-tile.big{background:#ECF8F0;border-color:#A7DDB9}.rc-tile.big b{color:#1F7A4D}
+table.rc-t{width:100%;font-size:13px}table.rc-t td{vertical-align:top}
 .p-big{font-weight:800;font-size:13px}
 .p-sign{display:flex;justify-content:space-between;gap:30px;margin-top:40px}
 .p-sign div{flex:1;border-top:1px solid #000;padding-top:4px;text-align:center}
@@ -1788,7 +1793,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.64-2026';
+const APP_VERSION = '4.67-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2525,7 +2530,7 @@ function render() {
   const views = {
     home: viewHome, bookings: viewBookings, new: () => viewForm(null), edit: () => viewForm(id), booking: () => viewDetail(id),
     settle: () => viewSettle(id), onrent: viewOnRent, more: viewMore, cars: viewCars, sales: viewSales, users: viewUsers,
-    settings: viewSettings, account: viewAccount, invoices: viewInvoices, calendar: viewCalendar, sublease: viewSublease, lpos: viewLpos,
+    settings: viewSettings, account: viewAccount, invoices: viewInvoices, receipts: viewReceipts, calendar: viewCalendar, sublease: viewSublease, lpos: viewLpos,
     client: () => viewClient(id), agreements: viewAgreements, expiry: viewExpiry, car: () => viewCarHistory(id), quotes: viewQuotes, quote: () => viewQuote(id), events: viewEvents, photos: viewPhotoCars, service: viewService, garages: viewGarages, job: () => viewJob(id), import: viewImport, categories: viewCategories, garage: viewGarage, nrm: viewNrm, reset: viewReset
   };
   if (r !== 'cars') S.carSel = null;
@@ -3295,10 +3300,12 @@ ACT.done = ({ id, type }) => {
     try {
       const batch = db.batch(); batch.update(db.doc('bookings/' + id), upd); bumpKm(b.carId, ho.km, del ? 'delivery' : 'return');
       const fu = {};
-      if (payAmt) fu.payments = FV.arrayUnion({ at, by: S.me.name, amount: payAmt, method: payM, stage: del ? 'delivery' : 'pickup' });
+      let hoPay = null;
+      if (payAmt) { hoPay = { at, by: S.me.name, amount: payAmt, method: payM, stage: del ? 'delivery' : 'pickup' }; try { hoPay.rcpt = await rcptNext(); } catch (x) { } fu.payments = FV.arrayUnion(hoPay); }
       if (pc && (pc.extraDays || (pc.extras || []).length || payM === 'card')) fu.pickupCharges = pc;
       if (Object.keys(fu).length) batch.update(db.doc('finance/' + id), fu);
       await batch.commit();
+      if (hoPay && hoPay.rcpt) rcptSave(b, id, hoPay);
       closeSheet(); toast((del ? 'Marked delivered. Pickup task added.' : 'Marked picked up.') + (payAmt ? ` AED ${money(payAmt)} recorded.` : '')); if (S.route === 'booking') backToList();
       const info = { at, ho, payAmt, payM, pc, early: upd.returnedEarly || 0, planned: upd.plannedPickupAt || '', docs: del && b.collectDocs ? !!upd.docsCollected : null, agr: upd.oldRef || b.oldRef || '' };
       if (custEmpty) setTimeout(() => toast('Documents collected. Customer details are not filled in yet: you can add them from the agreement (optional).'), 1200);
@@ -3821,6 +3828,57 @@ function histSummaryHtml(b) {
 
 
 /* + Add charge from the booking page, for charges that come later (fuel, cleaning, Salik, fines) */
+/* 4.66: payment / receipt at any time — numbered Rcpt-YEAR-001 (restarts each year), shown under Charges, with a receipt PDF */
+function rcptSave(b, id, p) {
+  return db.doc('receipts/' + p.rcpt.replace(/[\/#?]/g, '-')).set({ rcpt: p.rcpt, bookingId: id, ref: b.ref || '', ra: b.oldRef || '', client: b.clientName || '', plate: b.plate || '', car: b.carName || '',
+    amount: +p.amount || 0, method: p.method || '', date: String(p.at || '').slice(0, 10), at: p.at || '', by: p.by || '', stage: p.stage || 'receipt', note: p.note || '', createdAt: FV.serverTimestamp() }).catch(e => console.warn('receipt list', e));
+}
+async function rcptNext() {
+  const yr = new Date().getFullYear(), k = 'rcpt' + yr, ref = db.doc('meta/counter');
+  const n = await db.runTransaction(async tx => { const d = await tx.get(ref); const next = d.exists && d.data()[k] ? +d.data()[k] : 1; tx.set(ref, { [k]: next + 1 }, { merge: true }); return next; });
+  return `Rcpt-${yr}-${String(n).padStart(3, '0')}`;
+}
+ACT.addpay = async ({ id }) => {
+  const b = getB(id); if (!b) return;
+  let f = S.fin.get(id); if (!f) { try { const d = await db.doc('finance/' + id).get(); f = d.exists ? d.data() : {}; } catch (e) { f = {}; } }
+  const due = r2(r2(estimate(b, f).gross + chargesGross(f)) - paidSoFar(f));
+  const now = nowLocal();
+  const o = openSheet(`<h2>＋ Add payment / receipt</h2><p class="muted" style="margin:4px 0 0">${b.oldRef ? agrTitle(b) : esc(b.ref + ', ' + b.clientName)} · ${carLabel(b)}<br>Balance due <b>AED ${money(Math.max(0, due))}</b></p>
+    <div class="grid2"><label class="f">Amount (AED)<input id="ap-a" type="number" inputmode="decimal" step="0.01" value="${due > 0 ? due : ''}"></label><label class="f">Date<input id="ap-d" type="date" value="${now.slice(0, 10)}" max="${now.slice(0, 10)}"></label></div>
+    <div class="grid2"><label class="f">Method<select id="ap-m"><option value="cash">Cash</option><option value="card">Card</option><option value="bank">Bank transfer</option><option value="cheque">Cheque</option></select></label>
+      <label class="f">Receipt no.<input id="ap-r" placeholder="Rcpt-${new Date().getFullYear()}-… (automatic)"><span class="small muted">Leave empty for the next number</span></label></div>
+    <label class="f">Note <input id="ap-n" placeholder="e.g. rent advance, deposit, cheque no."></label>
+    <p class="err" id="ap-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ap-ok">Save receipt</button></div>`);
+  o.querySelector('#ap-ok').onclick = async ev => {
+    const a = r2(parseFloat(o.querySelector('#ap-a').value) || 0); if (!(a > 0)) { o.querySelector('#ap-err').textContent = 'Enter the amount received.'; return; }
+    const d = o.querySelector('#ap-d').value || now.slice(0, 10);
+    ev.target.disabled = true;
+    try {
+      const rcpt = o.querySelector('#ap-r').value.trim() || await rcptNext();
+      const p = { id: 'rc' + Date.now().toString(36), amount: a, method: o.querySelector('#ap-m').value, stage: 'receipt', by: S.me.name || '', at: d + 'T' + (d === now.slice(0, 10) ? now.slice(11, 16) : '12:00'), rcpt, note: o.querySelector('#ap-n').value.trim() };
+      await db.doc('finance/' + id).set({ payments: FV.arrayUnion(p) }, { merge: true });
+      await rcptSave(b, id, p); S.rcAll = null; S.rcFor = null;
+      try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${rcpt}: AED ${money(a)} ${p.method}` }) }); } catch (x) { }
+      closeSheet(); toast(`✓ ${rcpt} saved · AED ${money(a)}`, 'ok');
+      if (await ask({ title: `Receipt ${esc(rcpt)}`, text: 'Print it or send it to the client now?', ok: '🧾 Open receipt' })) ACT['rcpt-view']({ id, r: rcpt });
+    } catch (e) { ev.target.disabled = false; o.querySelector('#ap-err').textContent = friendlyError(e); }
+  };
+};
+ACT['rcpt-view'] = async ({ id, r }) => {
+  const b = getB(id); if (!b) return;
+  let f = S.fin.get(id); if (!f) { try { const d = await db.doc('finance/' + id).get(); f = d.exists ? d.data() : {}; } catch (e) { f = {}; } }
+  const p = (f.payments || []).find(x => x.rcpt === r); if (!p) return toast('Receipt not found.');
+  const M = { cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' }, tot = r2(estimate(b, f).gross + chargesGross(f)), paid = paidSoFar(f);
+  doPrint(`${printHeader('Payment receipt', `${p.rcpt} · ${fmtDate(String(p.at || '').slice(0, 10))}`)}
+    <table style="width:100%;border-collapse:collapse;margin:14px 0 26px;font-size:14px" class="p-rc"><tr><th>Received from</th><td><b>${esc(b.clientName || '')}</b>${b.clientPhone ? ` · ${esc(b.clientPhone)}` : ''}</td></tr>
+      <tr><th>Amount</th><td><b style="font-size:20px">AED ${money(p.amount)}</b></td></tr>
+      <tr><th>Method</th><td>${esc(M[p.method] || p.method || '')}${p.note ? ` · ${esc(p.note)}` : ''}</td></tr>
+      <tr><th>For</th><td>${b.oldRef ? `Rental agreement ${esc(b.oldRef)}` : `Booking ${esc(b.ref)}`} · ${esc(b.plate || '')} ${esc(b.carName || '')}<br>${esc(fmtDate(String(b.deliveredAt || b.deliveryAt || '').slice(0, 10)))} → ${esc(fmtDate(String(b.pickedUpAt || b.pickupAt || '').slice(0, 10)))}</td></tr>
+      <tr><th>Agreement total</th><td>AED ${money(tot)} · paid so far AED ${money(paid)} · balance AED ${money(Math.max(0, r2(tot - paid)))}</td></tr>
+      <tr><th>Received by</th><td>${esc(p.by || '')}</td></tr></table>
+    <div class="p-sign"><div>Client signature</div><div>For ${esc(S.settings.companyName || COMPANY)}</div></div>${printFoot()}`, false, `${p.rcpt}-${(b.clientName || '').replace(/[^\w]+/g, '-').slice(0, 30)}`,
+    false, `Payment receipt ${p.rcpt}: AED ${money(p.amount)} received from ${b.clientName || ''}${b.oldRef ? ` for agreement ${b.oldRef}` : ''}. Thank you — ${S.settings.companyName || COMPANY}`);
+};
 ACT.addcharge = ({ id }) => {
   const b = getB(id); if (!b) return;
   const o = openSheet(`<h2>Add charge</h2><p class="muted" style="margin:4px 0 0">${b.oldRef ? agrTitle(b) : esc(b.ref + ', ' + b.clientName)}<br>${carLabel(b)}</p>
@@ -3935,15 +3993,15 @@ function viewDetail(id) {
     const e = estimate(b, f), xs = [...(f.extras || []).map((c, i) => ({ c, src: 'x', i })), ...((f.pickupCharges && f.pickupCharges.extras) || []).map((c, i) => ({ c, src: 'p', i })), ...legacyCharges(f.pickupCharges).map(c => ({ c }))];
     const canRm = role() === 'admin' || role() === 'sales', total = r2(e.gross + chargesGross(f));
     const pays = [...(+f.advance ? [{ amount: +f.advance, method: f.advanceMethod || 'cash', stage: 'booking', by: '', at: '' }] : []), ...(f.payments || [])];
-    const paid = paidSoFar(f), PM = { cash: 'cash', card: 'card', bank: 'bank transfer' };
+    const paid = paidSoFar(f), PM = { cash: 'cash', card: 'card', bank: 'bank transfer', cheque: 'cheque' };
     charges = `<table class="dv-tbl num"><thead><tr><th>Description</th><th class="r">Amount</th><th class="r">VAT ${S.settings.vatRate ?? 5}%</th><th class="r">Total AED</th></tr></thead><tbody>
       <tr><td>${mo ? `Rent, ${chargeDays(b)} days of ${esc(rateText(f))} (estimate)` : `Rent ${chargeDays(b)} day${chargeDays(b) === 1 ? '' : 's'} × AED ${money(f.rate)}`}${dispDays(b) ? ` (${dispDays(b)} disputed, not charged)` : ''} <span class="muted small">(${esc(MODE_LABEL[f.vatMode] || '')})</span></td><td class="r">${money(e.net)}</td><td class="r">${money(e.vat)}</td><td class="r">${money(e.gross)}</td></tr>
       ${xs.map(({ c, src, i }) => { const r = chargeRows(f, [c])[0]; return r ? `<tr><td>${esc(chargeName(c))} <span class="muted small">(${esc(MODE_LABEL[r.mode])}${c.by ? ', ' + esc(c.by) : ''})</span>${canRm && src ? ` <button class="btn sm ch-rm" data-act="rmcharge" data-id="${id}" data-src="${src}" data-i="${i}" aria-label="Remove ${esc(chargeName(c))}">×</button>` : ''}</td><td class="r">${money(r.net)}</td><td class="r">${money(r.vat)}</td><td class="r">${money(r.gross)}</td></tr>` : ''; }).join('')}
       </tbody><tfoot><tr class="dv-tot"><td colspan="3">Total</td><td class="r">${money(total)}</td></tr>
-      ${pays.map(p => `<tr class="dv-pay"><td colspan="3">Paid ${esc(PM[p.method] || p.method || '')}${p.stage ? `, at ${esc(p.stage)}` : ''}${p.by ? ` <span class="muted small">(${esc(p.by)}${p.at ? ', ' + esc(fmtDT(p.at)) : ''})</span>` : ''}</td><td class="r">− ${money(p.amount)}</td></tr>`).join('')}
+      ${pays.map(p => `<tr class="dv-pay"><td colspan="3">${p.rcpt ? `<a href="#" data-act="rcpt-view" data-id="${id}" data-r="${esc(p.rcpt)}" class="rcpt-no" title="Receipt — print / PDF / WhatsApp">🧾 ${esc(p.rcpt)}</a> · ${esc(fmtDate(String(p.at || '').slice(0, 10)))} · ` : ''}Paid ${esc(PM[p.method] || p.method || '')}${p.stage && p.stage !== 'receipt' ? `, at ${esc(p.stage)}` : ''}${p.note ? ` · ${esc(p.note)}` : ''}${p.by ? ` <span class="muted small">(${esc(p.by)}${p.at ? ', ' + esc(fmtDT(p.at)) : ''})</span>` : ''}</td><td class="r">− ${money(p.amount)}</td></tr>`).join('')}
       <tr class="dv-bal"><td colspan="3">${paid ? 'Balance due' : 'Amount due'}</td><td class="r">AED ${money(r2(total - paid))}</td></tr></tfoot></table>
       ${f.pickupCharges && +f.pickupCharges.extraDays ? `<p class="small muted" style="margin:6px 0 0">Extra days at return: ${+f.pickupCharges.extraDays}</p>` : ''}
-      ${b.status !== 'cancelled' ? `<div style="margin:10px 0 4px"><button class="btn sm" data-act="addcharge" data-id="${id}">+ Add charge</button></div>` : ''}
+      ${b.status !== 'cancelled' ? `<div style="margin:10px 0 4px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="addcharge" data-id="${id}">+ Add charge</button><button class="btn sm good" data-act="addpay" data-id="${id}">＋ Add payment / receipt</button></div>` : ''}
       ${f.settlement && f.settlement.totals ? `<h4 class="dv-sub">Final bill</h4><div class="calc">${settlementRowsHtml(f.settlement)}</div>` : ''}`;
   }
   const logoHtml = LOGO_URL ? `<img src="${esc(LOGO_URL)}" class="dv-logo" alt="${esc(BR.name)}" width="1000" height="278">` : `<div class="wordmark"><span class="wm-1">${esc(BR.short)}</span><span class="wm-2">${esc(BR.tagline)}</span></div>`;
@@ -4952,6 +5010,54 @@ const ST_IC = {
   ref: '<path d="M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4"/>'
 };
 const stIco = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ST_IC[n] || ''}</svg>`;
+/* 4.67: Receipts summary — every receipt in a month (or a day), totals by method and by staff, print / PDF */
+function viewReceipts() {
+  const m = S.rcM || todayIso().slice(0, 7), day = S.rcDay || '', meth = S.rcMeth || '', by = S.rcBy || '', q = (S.rcQ || '').toLowerCase();
+  if (S.rcFor !== m) { S.rcFor = m; S.rcList = null;
+    db.collection('receipts').where('date', '>=', m + '-01').where('date', '<=', m + '-31').get().then(sn => { if (S.rcFor === m) { S.rcList = sn.docs.map(d => ({ id: d.id, ...d.data() })); if (S.route === 'receipts') render(); } })
+      .catch(e => { S.rcList = []; S.rcErr = friendlyError(e); if (S.route === 'receipts') render(); }); }
+  const M = { cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' };
+  /* a search looks through ALL receipts (any month), e.g. every receipt of one client */
+  if (q && S.rcAll == null && !S.rcAllLoading) { S.rcAllLoading = true; db.collection('receipts').get().then(sn => { S.rcAll = sn.docs.map(d => ({ id: d.id, ...d.data() })); S.rcAllLoading = false; if (S.route === 'receipts') render(); }).catch(e => { S.rcAll = []; S.rcAllLoading = false; S.rcErr = friendlyError(e); }); }
+  const src = q ? (S.rcAll || S.rcList || []) : (S.rcList || []);
+  const all = src.filter(r => !r.void);
+  const list = all.filter(r => (q || !day || r.date === day) && (!meth || r.method === meth) && (!by || r.by === by) && (!q || [r.rcpt, r.client, r.ra, r.ref, r.plate].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => String(b.at || b.date).localeCompare(String(a.at || a.date)) || String(b.rcpt).localeCompare(String(a.rcpt)));
+  const sum = xs => r2(xs.reduce((a, r) => a + (+r.amount || 0), 0)), tot = sum(list);
+  const byM = Object.keys(M).map(k => [k, sum(list.filter(r => r.method === k)), list.filter(r => r.method === k).length]).filter(x => x[2]);
+  const staff = [...new Set(all.map(r => r.by).filter(Boolean))].sort();
+  const byS = staff.map(n => [n, sum(list.filter(r => r.by === n)), list.filter(r => r.by === n).length]).filter(x => x[2]);
+  const months = []; { const d = new Date(); d.setDate(1); for (let i = 0; i < 18; i++) { months.push(d.toISOString().slice(0, 7)); d.setMonth(d.getMonth() - 1); } }
+  const table = `<table class="lp-table rc-t"><thead><tr><th>Date</th><th>Receipt</th><th>Client</th><th>Agreement / booking</th><th>Car</th><th>Method</th><th>Received by</th><th class="r">Amount AED</th></tr></thead><tbody>
+    ${list.map(r => `<tr><td class="nw">${esc(fmtDate(r.date))}</td><td class="nw"><a href="#" data-act="rcpt-view" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" class="rcpt-no">🧾 ${esc(r.rcpt)}</a></td><td>${esc(r.client)}</td>
+      <td class="nw"><a href="#/booking/${esc(r.bookingId)}">${esc(r.ra || r.ref)}</a>${r.stage && r.stage !== 'receipt' ? ` <span class="ls">at ${esc(r.stage)}</span>` : ''}</td><td class="nw">${esc(r.plate)}</td><td>${esc(M[r.method] || r.method)}${r.note ? ` <span class="ls">· ${esc(r.note)}</span>` : ''}</td><td>${esc(r.by)}</td><td class="r nw"><b>${money(r.amount)}</b></td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="7"><b>${list.length} receipt${list.length === 1 ? '' : 's'}</b></td><td class="r"><b>${money(tot)}</b></td></tr></tfoot></table>`;
+  const tiles = `<div class="rc-tiles"><div class="rc-tile big"><span>Total received</span><b>AED ${money(tot)}</b><i>${list.length} receipts${q ? ` matching “${esc(S.rcQ)}”, all dates` : day ? ' on ' + esc(fmtDate(day)) : ' in ' + esc(fmtDate(m + '-01').replace(/^\d+\s/, ''))}</i></div>
+    ${byM.map(([k, a, n]) => `<div class="rc-tile"><span>${esc(M[k])}</span><b>${money(a)}</b><i>${n} receipt${n === 1 ? '' : 's'}</i></div>`).join('')}</div>
+    ${byS.length > 1 ? `<p class="small muted" style="margin:6px 2px 0">By staff: ${byS.map(([n, a, c]) => `<b>${esc(n)}</b> AED ${money(a)} (${c})`).join(' · ')}</p>` : ''}`;
+  S.rcPrint = () => doPrint(`${printHeader('Receipts summary', `${q ? 'Search: ' + S.rcQ : day ? fmtDate(day) : fmtDate(m + '-01').replace(/^\d+\s/, '')}${meth ? ' · ' + M[meth] : ''}${by ? ' · ' + by : ''}`)}${tiles}${table}${printFoot()}`, true, `Receipts-${day || m}`);
+  const html = `<div class="rc-page">
+    <div class="pi-head"><div><h2>🧾 Receipts</h2><p class="muted small">Every payment received — added with <b>＋ Add payment / receipt</b> on an agreement, or at delivery / return. Numbered Rcpt-YEAR-001.</p></div>
+      <div class="pi-hb"><button class="btn" data-act="rc-print">🖨 Print / PDF</button></div></div>
+    ${S.rcErr ? `<p class="err">${esc(S.rcErr)}</p>` : ''}
+    <div class="toolbar rc-f">
+      <select id="rc-m" aria-label="Month">${months.map(x => `<option value="${x}" ${x === m ? 'selected' : ''}>${esc(fmtDate(x + '-01').replace(/^\d+\s/, ''))}</option>`).join('')}</select>
+      <input id="rc-d" type="date" value="${esc(day)}" min="${m}-01" max="${m}-31" title="One day only (cash check)">${day ? '<button class="btn sm" data-act="rc-allm">Whole month</button>' : `<button class="btn sm" data-act="rc-today">Today</button>`}
+      <select id="rc-me" aria-label="Method"><option value="">All methods</option>${Object.entries(M).map(([k, l]) => `<option value="${k}" ${meth === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <select id="rc-by" aria-label="Received by"><option value="">All staff</option>${staff.map(n => `<option ${by === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <input id="rc-q" type="search" value="${esc(S.rcQ || '')}" placeholder="🔍 Search any client, receipt no., RA# or plate — all dates">
+    </div>
+    ${S.rcList == null ? `<div class="card-pad">${loading()}</div>` : `${tiles}${list.length ? `<div class="sb-tw">${table}</div>` : '<p class="muted" style="padding:14px">No receipts for this choice.</p>'}`}
+  </div>`;
+  return { title: 'Receipts', back: '#/more', html, wide: true, mount() {
+    const on = (sel, f) => { const el = $(sel); if (el) el.onchange = () => { f(el.value); render(); }; };
+    on('#rc-m', v => { S.rcM = v; S.rcDay = ''; }); on('#rc-d', v => { S.rcDay = v; if (v) S.rcM = v.slice(0, 7); }); on('#rc-me', v => { S.rcMeth = v; }); on('#rc-by', v => { S.rcBy = v; });
+    const qi = $('#rc-q'); if (qi) { let t; qi.oninput = () => { clearTimeout(t); t = setTimeout(() => { S.rcQ = qi.value; render(); const i = $('#rc-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); }; }
+  } };
+}
+ACT['rc-print'] = () => S.rcPrint && S.rcPrint();
+ACT['rc-today'] = () => { S.rcDay = todayIso(); S.rcM = S.rcDay.slice(0, 7); render(); };
+ACT['rc-allm'] = () => { S.rcDay = ''; render(); };
 function viewMore() {
   const a = isAdmin(), me = S.users.find(u => u.id === S.me.id) || S.me;
   const own = S.cars.filter(c => !isSub(c) && !c.sold && c.active !== false).length, ext = S.cars.filter(c => isSub(c) && c.active !== false).length;
@@ -4986,6 +5092,7 @@ function viewMore() {
       a && item('#/quotes', 'doc', 'Quotes', 'Free cars for dates, with prices, for a client', badge('Admin', 'gold')),
       item('#/calendar', 'cal', 'Car calendar', 'Two-week view of every car', ''),
       item('#/agreements', 'doc', 'Agreements', 'Cars delivered to clients', ''),
+      item('#/receipts', 'doc', 'Receipts', 'Payments received: Rcpt numbers, totals by day, method and staff', badge('Rcpt', 'ok')),
       item('#/onrent', 'key', 'Cars with clients', 'Who has which car, and free cars on a date', ''),
       item('#/garage', 'wrench', 'Garage jobs', 'Cars in the garage, job reports and costs', gar ? badge(gar + ' in garage', 'warn') : ''),
       item('#/garages', 'build', 'Garages', 'Garage names, locations and contacts', badge((S.garages || []).filter(g => g.active !== false).length)),
@@ -7425,7 +7532,7 @@ function viewInvoices() {
   const tile = (key, cls, l, v, s) => `<button class="pi-tile ${cls}${F.rep === key ? ' on' : ''}" data-act="pi-rep" data-r="${key}" title="Open the ${l.toLowerCase()} report"><span class="pi-tl">${l}</span><b>${v}</b><em>${s}</em></button>`;
   const html = `<div class="pi-page">
     <div class="pi-head"><div><h2>Proforma Invoices</h2><p class="muted small">Shared with the Reporting System: made or changed in either app, it shows in both.</p></div>
-      <div class="pi-hb">${canLpo() ? '<button class="btn primary" data-act="pi-new">+ New Proforma</button>' : ''}</div></div>
+      <div class="pi-hb"><a class="btn" href="#/receipts">🧾 Receipts</a>${canLpo() ? '<button class="btn primary" data-act="pi-new">+ New Proforma</button>' : ''}</div></div>
     ${S.piErr ? `<p class="err">${esc(S.piErr)}</p>` : ''}
     <div class="pi-tiles">
       ${tile('total', 't', 'Total invoiced', 'AED ' + money0(K.total), `${K.count} invoice${K.count === 1 ? '' : 's'} · incl. VAT`)}
@@ -7584,7 +7691,10 @@ async function piFromBooking(e, b) {
   const rentLine = { id: piUid('pl'), rent: true, description: '', detail: '', qty: 1, rate: pnum(f.rate), vat: 5 };
   const name = b.clientName || '';
   return piSetPeriod({ ...e, bookingId: b.id, raNumber: String(b.oldRef || ''), hirerName: name, customerName: e.billToOther ? e.customerName : name, customerPhone: e.billToOther ? e.customerPhone : (b.clientPhone || e.customerPhone), vehicleName: vName, plate: b.plate || '',
-    rentMode: f.rateType === 'month' ? 'monthly' : 'daily', vatMode: f.vatMode === 'incl' ? 'incl' : 'excl', rentalTypeCustom: false, lines: [rentLine, ...(e.lines || []).filter(l => !l.rent)] }, { periodFrom: from, periodTo: to });
+    rentMode: f.rateType === 'month' ? 'monthly' : 'daily', vatMode: f.vatMode === 'incl' ? 'incl' : 'excl', rentalTypeCustom: false, lines: [rentLine, ...(e.lines || []).filter(l => !l.rent)],
+    /* 4.66: what the client already paid on this agreement comes across — receipt no., date, amount, method */
+    payments: (e.payments && e.payments.length) ? e.payments : [...(+f.advance ? [{ id: piUid('pp'), date: String(b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().toISOString() : b.deliveryAt || '').slice(0, 10), amount: +f.advance, method: f.advanceMethod === 'card' ? 'Card' : f.advanceMethod === 'bank' ? 'Bank transfer' : 'Cash', ref: 'Advance at booking' }] : []),
+      ...(f.payments || []).map(p => ({ id: piUid('pp'), date: String(p.at || '').slice(0, 10), amount: +p.amount || 0, method: { cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' }[p.method] || p.method || '', ref: p.rcpt || (p.stage ? 'Paid at ' + p.stage : '') }))] }, { periodFrom: from, periodTo: to });
 }
 async function piForm(e0, bid) {
   closeSheet();
