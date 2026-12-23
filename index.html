@@ -173,6 +173,10 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 /* sheet */
 .overlay{position:fixed;inset:0;background:rgba(10,20,35,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.jr-acc{border:1px solid #F3C9C2;background:#FFF8F6;border-radius:10px;padding:10px 12px;margin:10px 0}.jr-acc h3{margin:0 0 6px;font-size:14px;color:#B42318}.jr-acc .jr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 12px}.acc-box{border-color:#F3C9C2;background:#FFF8F6}
+.gi-why{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gi-wb{border:1.5px solid #D5DAE1;background:#fff;border-radius:20px;padding:7px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer;color:#1C2533}.gi-wb:hover{border-color:#94A3B8}.gi-wb.on{background:#0F2547;border-color:#0F2547;color:#fff}
+.sheet-x{position:sticky;top:-6px;float:right;margin:-8px -8px 4px 10px;z-index:6;width:34px;height:34px;border-radius:50%;border:1px solid #D5DAE1;background:#fff;color:#344054;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(15,37,71,.12)}.sheet-x:hover{background:#F3F5F8;color:#B42318}
+@keyframes sheetNudge{0%,100%{transform:none}25%{transform:scale(1.012)}50%{transform:scale(.996)}75%{transform:scale(1.006)}}.sheet-nudge{animation:sheetNudge .28s ease}
 .sheet h2{font-size:19px;margin-bottom:4px}
 @media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:16px}}
 
@@ -1793,7 +1797,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.67-2026';
+const APP_VERSION = '4.70-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2407,22 +2411,25 @@ function openSheet(html, opt) {
   closeSheet();
   const o = document.createElement('div'); o.className = 'overlay'; o.id = 'overlay';
   if (opt && opt.full) o.classList.add('ov-full');
-  o.innerHTML = `<div class="sheet${opt && opt.wide ? ' wide' : ''}${opt && opt.full ? ' fullwin' : ''}" role="dialog" aria-modal="true">${html}</div>`;
-  o.addEventListener('click', e => { if (e.target === o) closeSheet(); });
+  o.innerHTML = `<div class="sheet${opt && opt.wide ? ' wide' : ''}${opt && opt.full ? ' fullwin' : ''}" role="dialog" aria-modal="true">${opt && opt.full ? '' : '<button type="button" class="sheet-x" data-act="close" aria-label="Close" title="Close (Esc)">✕</button>'}${html}</div>`;
+  /* 4.68: a click outside no longer closes the window (work was lost) — only ✕, Cancel/Close or the Esc key do */
+  o.addEventListener('click', e => { if (e.target === o) { const sh = o.querySelector('.sheet'); if (sh) { sh.classList.remove('sheet-nudge'); void sh.offsetWidth; sh.classList.add('sheet-nudge'); } } });
   document.body.appendChild(o);
   const f = o.querySelector('input,select,textarea'); if (f && window.innerWidth > 700) f.focus();
   return o;
 }
-function closeSheet() { const o = $('#overlay'); if (o) o.remove(); }
+function closeSheet() { const o = $('#overlay'); if (o) { const f = o._onClose; o._onClose = null; o.remove(); if (f) f(); } }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#overlay') && !e.defaultPrevented) { e.preventDefault(); closeSheet(); } });
 function ask({ title, text = '', ok = 'Confirm', input = null, danger = false }) {
   return new Promise(res => {
     const o = openSheet(`<h2>${esc(title)}</h2>${text ? `<p class="muted">${text}</p>` : ''}
       ${input ? `<label class="f">${esc(input.label)}<input id="ask-in" type="${input.type || 'text'}" ${input.mode ? `inputmode="${input.mode}"` : ''} value="${esc(input.value || '')}"></label><p class="err" id="ask-err"></p>` : ''}
       <div class="btnrow"><button class="btn" id="ask-no">Go back</button><button class="btn ${danger ? 'danger' : 'primary'}" id="ask-ok">${esc(ok)}</button></div>`);
-    o.querySelector('#ask-no').onclick = () => { closeSheet(); res(null); };
+    o._onClose = () => res(null);   /* ✕ or Esc = Go back */
+    o.querySelector('#ask-no').onclick = () => { o._onClose = null; closeSheet(); res(null); };
     o.querySelector('#ask-ok').onclick = () => {
-      if (input) { const v = o.querySelector('#ask-in').value.trim(); if (input.required && !v) { o.querySelector('#ask-err').textContent = input.required; return; } closeSheet(); res(v); }
-      else { closeSheet(); res(true); }
+      if (input) { const v = o.querySelector('#ask-in').value.trim(); if (input.required && !v) { o.querySelector('#ask-err').textContent = input.required; return; } o._onClose = null; closeSheet(); res(v); }
+      else { o._onClose = null; closeSheet(); res(true); }
     };
   });
 }
@@ -7666,11 +7673,12 @@ ACT['pi-del'] = ({ id }) => {
 };
 
 /* ---------- New / edit proforma (the Reporting System's form) ---------- */
-ACT['pi-new'] = ({ bid } = {}) => {
+ACT['pi-new'] = ({ bid, pre } = {}) => {
   if (!canLpo()) return toast('Only staff can make invoices.');
   piListen();
   const st = piSet(), today = todayIso(), vd = addD(today, pnum(st.validityDays) || 7);
   const e = { id: piUid('pi'), isNew: true, number: '', date: today, validUntil: vd, raNumber: '', hirerName: '', billToOther: false, customerName: '', customerAddress: 'Dubai, UAE', customerPhone: '', customerTrn: '', vehicleName: '', plate: '', periodFrom: '', periodTo: '', rentalType: '', rentMode: 'daily', vatMode: 'excl', lines: [], advance: '', payments: [], notes: st.defaultNotes, status: 'issued' };
+  if (pre) Object.assign(e, pre);
   piForm(e, bid);
 };
 ACT['pi-edit'] = ({ id }) => {
@@ -8325,7 +8333,7 @@ ACT.rebook = async ({ id }) => {
   };
 };
 const REASONS = ['Repair', 'Oil change / service', 'Accident', 'Customer request', 'Other'];
-const PURPOSES = ['Oil change / service', 'Tyres', 'Repair', 'Accident repair', 'Paint and body', 'Registration / inspection', 'Other'];
+const PURPOSES = ['Oil change', 'Service', 'Repair', 'Tyres', 'Accident repair', 'Paint and body', 'Registration / inspection', 'Other'];
 const needsGarage = r => /repair|oil|service|accident/i.test(r || '');
 const garageNames = () => [...new Set([...(S.garageAll || []), ...S.garage.values()].filter(g => !isNrm(g)).map(g => g.garage).filter(Boolean))].sort();
 const byPlateSort = (a, b) => (isSub(a) - isSub(b)) || String(a.plate).localeCompare(String(b.plate), undefined, { numeric: true });
@@ -8343,7 +8351,8 @@ function garageFieldsHtml(p, opt = {}) {
       <p class="err" id="${p}-gn-err"></p><div class="btnrow" style="margin-top:6px"><button type="button" class="btn primary sm" data-act="gar-new-save" data-p="${p}">Save garage</button><button type="button" class="btn sm" data-act="gar-new" data-p="${p}">Cancel</button></div></div></div>
     <div class="grid2"><label class="f">KM reading in<input id="${p}-gkm" inputmode="numeric" placeholder="45310" value="${esc(opt.km || '')}"></label><label class="f">Expected back<input type="date" id="${p}-gback" value="${esc(opt.back || '')}"></label></div>
     <div class="grid2"><label class="f">Estimated cost (AED)<input id="${p}-gcost" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
-    <label class="f">Remarks<input id="${p}-grem" placeholder="Front brake noise"></label></div>`;
+    <span></span></div>
+    <label class="f">Details — what to do, quoted cost, anything to note<textarea id="${p}-grem" rows="2" placeholder="e.g. Front brake noise, check pads · quoted AED 450 · client complaint"></textarea></label>`;
 }
 const garageRead = p => { const id = $('#' + p + '-gid').value, g = (S.garages || []).find(x => x.id === id); return { garageId: id, garage: g ? g.name : '', inKm: ($('#' + p + '-gkm').value || '').replace(/[^\d]/g, ''), expectedOut: $('#' + p + '-gback').value, estCost: parseFloat($('#' + p + '-gcost').value) || 0, remarks: $('#' + p + '-grem').value.trim() }; };
 ACT['gar-new'] = ({ p }) => { const b = $('#' + p + '-gnew'); if (b) { b.hidden = !b.hidden; if (!b.hidden) $('#' + p + '-gn-name').focus(); } };
@@ -8457,12 +8466,43 @@ ACT.garagein = async ({ car }) => {
   const o = openSheet(`<h2>Send to garage</h2>
     ${pre ? `<p style="margin:4px 0 0">${`<span class="plate big">${esc(pre.plate)}</span>`} ${esc(carTitle(pre))}</p>` : `<label class="f">Type plate<input id="gi-pq" autocomplete="off" autocapitalize="characters" placeholder="9185"></label>
       <label class="f">Car<select id="gi-car"><option value="">Choose the car</option>${S.cars.filter(c => c.active !== false && !inGarage(c.id)).sort(byPlateSort).map(c => `<option value="${c.id}">${esc(c.plate)}, ${esc(carTitle(c))}</option>`).join('')}</select></label>`}
-    <label class="f">Job type<select id="gi-purpose">${PURPOSES.map(p => `<option>${p}</option>`).join('')}</select></label>
+    <div class="f"><span>Reason — why is it going? <b style="color:#B42318">*</b></span><input type="hidden" id="gi-purpose" value="">
+      <div class="gi-why">${PURPOSES.map(p => `<button type="button" class="gi-wb" data-v="${esc(p)}">${{ 'Oil change': '🛢', Service: '🔧', Repair: '🛠', Tyres: '🛞', 'Accident repair': '💥', 'Paint and body': '🎨', 'Registration / inspection': '📋', Other: '•' }[p] || ''} ${esc(p)}</button>`).join('')}</div></div>
+    <div id="gi-tyre" class="jl-box" hidden><h3>🛞 Tyres</h3><div class="grid2"><label class="f">How many<select id="gi-tq">${[1, 2, 3, 4, 5].map(n => `<option ${n === 4 ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="f">Size<input id="gi-ts" placeholder="275/55 R20"></label></div>
+      <label class="f">Brand (optional)<input id="gi-tb" placeholder="Michelin"></label><p class="small muted">Filled in again when the car comes back; the car's last tyre change (date, KM, size, cost) updates by itself.</p></div>
+    <div id="gi-acc" class="jl-box acc-box" hidden><h3>💥 Accident</h3>
+      <div class="f"><span>Who was at fault? <b style="color:#B42318">*</b></span><div class="gi-why" id="ga-fault">
+        <button type="button" class="gi-wb" data-f="own">Our fault / own damage</button><button type="button" class="gi-wb" data-f="client">Client at fault</button><button type="button" class="gi-wb" data-f="third">Other party at fault — recovery claim</button></div></div>
+      <div class="grid2"><label class="f">Accident date<input type="date" id="ga-d" value="${now.slice(0, 10)}"></label><label class="f">Time<input type="time" id="ga-t" value=""></label></div>
+      <label class="f">Agreement / client at the time<select id="ga-bk"><option value="">Looking up this car's agreements…</option></select></label>
+      <div class="grid2"><label class="f">Driver<input id="ga-drv" placeholder="Name of the person driving"></label><label class="f">Police / accident report no.<input id="ga-pol" placeholder="optional"></label></div>
+      <label class="f">Insurance claim no.<input id="ga-clm" placeholder="optional"></label>
+      <div id="ga-client" hidden><div class="grid2"><label class="f">Charge to the client (AED)<input id="ga-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 2000 — excess / damage"></label>
+        <label class="f">Add it to<select id="ga-to"><option value="agreement">The agreement (shows in balance due)</option><option value="invoice">A proforma invoice for the client</option><option value="">Not now</option></select></label></div></div>
+      <div id="ga-third" hidden><label class="f">Expected recovery from the other party / insurance (AED)<input id="ga-rec" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 4500"></label><p class="small muted">Claim status starts as <b>Pending</b>; mark it Approved / Received on the job when the money comes.</p></div>
+    </div>
     <div class="grid2"><label class="f">Date in<input type="date" id="gi-date" value="${now.slice(0, 10)}"></label><label class="f">Time in<input type="time" id="gi-time" value="${tOf(now)}"></label></div>
     ${garageFieldsHtml('gi')}
     <div id="gi-warn"></div><p class="err" id="gi-err"></p>
     <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="gi-save">Send to garage</button></div>`);
   const carId = () => pre ? pre.id : $('#gi-car').value;
+  o.querySelectorAll('.gi-wb[data-v]').forEach(b => b.onclick = () => { o.querySelectorAll('.gi-wb[data-v]').forEach(x => x.classList.toggle('on', x === b)); $('#gi-purpose').value = b.dataset.v; $('#gi-err').textContent = '';
+    const ty = b.dataset.v === 'Tyres'; $('#gi-tyre').hidden = !ty;
+    const ac = b.dataset.v === 'Accident repair'; $('#gi-acc').hidden = !ac; if (ac) accLoad();
+    if (ty) { const lt = (S.svc.get(carId()) || {}).lastTyres; if (lt && !$('#gi-ts').value) { $('#gi-ts').value = lt.size || ''; $('#gi-tb').value = lt.brand || ''; } } });
+  /* 4.70: the agreements this car was on, newest first — the one covering the accident date is chosen for you */
+  let accBks = [], accFor = '';
+  const accPick = () => { const d = `${$('#ga-d').value}T${$('#ga-t').value || '12:00'}`, sel = $('#ga-bk');
+    const hit = accBks.find(b => String(b.deliveredAt || b.deliveryAt) <= d && d <= String(b.pickedUpAt || b.closedAt || (b.status === 'onrent' ? '9999' : b.pickupAt)));
+    if (hit) { sel.value = hit.id; $('#ga-drv').value = $('#ga-drv').value || hit.clientName || ''; } };
+  const accLoad = async () => { const id = carId(), sel = $('#ga-bk'); if (!id || accFor === id) { accPick(); return; } accFor = id;
+    try { const sn = await db.collection('bookings').where('carId', '==', id).get(); accBks = sn.docs.map(d => ({ id: d.id, ...d.data() })).filter(b => b.status !== 'cancelled' && (b.deliveredAt || b.status === 'onrent' || b.status === 'closed' || b.status === 'returned')).sort((a, c) => String(c.deliveredAt || c.deliveryAt).localeCompare(String(a.deliveredAt || a.deliveryAt))).slice(0, 25); } catch (e) { accBks = []; }
+    sel.innerHTML = `<option value="">— No client (staff / NRM / parked) —</option>${accBks.map(b => `<option value="${esc(b.id)}">${esc(b.oldRef ? 'RA# ' + b.oldRef : b.ref)} · ${esc(b.clientName || '')} · ${esc(fmtDate(String(b.deliveredAt || b.deliveryAt).slice(0, 10)))} → ${esc(fmtDate(String(b.pickedUpAt || b.pickupAt || '').slice(0, 10)))}${b.status === 'onrent' ? ' (with client)' : ''}</option>`).join('')}`;
+    accPick(); };
+  o.querySelectorAll('#ga-fault .gi-wb').forEach(b => b.onclick = () => { o.querySelectorAll('#ga-fault .gi-wb').forEach(x => x.classList.toggle('on', x === b)); o.dataset.fault = b.dataset.f;
+    $('#ga-client').hidden = b.dataset.f !== 'client'; $('#ga-third').hidden = b.dataset.f !== 'third'; });
+  ['#ga-d', '#ga-t'].forEach(x => o.querySelector(x).addEventListener('change', accPick));
+  o.querySelector('#ga-bk').addEventListener('change', () => { const b = accBks.find(x => x.id === $('#ga-bk').value); if (b && !$('#ga-drv').value) $('#ga-drv').value = b.clientName || ''; });
   const check = () => {
     const id = carId(), w = $('#gi-warn'); if (!id) { w.innerHTML = ''; return null; }
     const inAt = `${$('#gi-date').value}T${$('#gi-time').value || '00:00'}`, back = $('#gi-back')?.value || $('#gi-gback').value;
@@ -8484,11 +8524,33 @@ ACT.garagein = async ({ car }) => {
     const id = carId(), c = S.cars.find(x => x.id === id), g = garageRead('gi');
     if (!c) { $('#gi-err').textContent = 'Choose the car.'; return; }
     if (!(await freeCheck(id, 'send it to the garage'))) return;
+    if (!$('#gi-purpose').value) { $('#gi-err').textContent = 'Choose the reason: oil change, service, repair, tyres or other.'; o.querySelector('.gi-why').scrollIntoView({ block: 'center' }); return; }
     if (!g.garage) { $('#gi-err').textContent = 'Choose the garage from the list. If it is new, tap + Add garage first.'; return; }
     ev.target.disabled = true;
     try {
-      const inAt = `${$('#gi-date').value}T${$('#gi-time').value || '00:00'}`, no = await nextNo('GRG', true);
-      await db.collection('garage').add(garageDoc(c, g, $('#gi-purpose').value, inAt, no));
+      const inAt = `${$('#gi-date').value}T${$('#gi-time').value || '00:00'}`, no = await nextNo('GRG', true), pur = $('#gi-purpose').value;
+      const tyrePlan = pur === 'Tyres' ? { qty: +$('#gi-tq').value, size: $('#gi-ts').value.trim(), brand: $('#gi-tb').value.trim() } : null;
+      let acc = null;
+      if (pur === 'Accident repair') {
+        const f = o.dataset.fault; if (!f) { ev.target.disabled = false; $('#gi-err').textContent = 'Choose who was at fault.'; o.querySelector('#ga-fault').scrollIntoView({ block: 'center' }); return; }
+        const bk = accBks.find(x => x.id === $('#ga-bk').value), amt = r2(parseFloat($('#ga-amt').value) || 0);
+        acc = { fault: f, at: `${$('#ga-d').value}T${$('#ga-t').value || ''}`.replace(/T$/, ''), bookingId: bk ? bk.id : '', ra: bk ? (bk.oldRef || '') : '', ref: bk ? (bk.ref || '') : '', client: bk ? (bk.clientName || '') : '', clientPhone: bk ? (bk.clientPhone || '') : '',
+          driver: $('#ga-drv').value.trim(), police: $('#ga-pol').value.trim(), claimNo: $('#ga-clm').value.trim(),
+          ...(f === 'client' ? { charge: amt, chargeTo: amt ? $('#ga-to').value : '' } : {}), ...(f === 'third' ? { recovery: { expected: r2(parseFloat($('#ga-rec').value) || 0), status: 'pending', received: 0, receivedAt: '' } } : {}) };
+        if (f === 'client' && amt && $('#ga-to').value && !bk) { ev.target.disabled = false; $('#gi-err').textContent = 'Choose the agreement / client, so the charge can be added.'; return; }
+      }
+      await db.collection('garage').add(garageDoc(c, g, pur, inAt, no, { ...(tyrePlan ? { tyrePlan } : {}), ...(acc ? { accident: acc } : {}) }));
+      if (acc && acc.fault === 'client' && acc.charge && acc.chargeTo === 'agreement') {
+        const item = { type: 'damage', label: `Accident excess · ${no} · ${fmtDate(acc.at.slice(0, 10))}`, amount: acc.charge, stage: 'later', at: nowLocal(), by: S.me.name, garageNo: no };
+        try { await db.doc('finance/' + acc.bookingId).set({ extras: FV.arrayUnion(item) }, { merge: true });
+          await db.doc('bookings/' + acc.bookingId).update({ updatedAt: FV.serverTimestamp(), updatedBy: S.me.name, log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Accident excess AED ${money(acc.charge)} added (${no})` }) }); toast(`AED ${money(acc.charge)} added to ${acc.ra ? 'RA# ' + acc.ra : acc.ref}.`, 'ok'); }
+        catch (x) { toast('Garage job saved, but the charge could not be added: ' + friendlyError(x)); }
+      }
+      if (acc && acc.fault === 'client' && acc.charge && acc.chargeTo === 'invoice') {
+        const bk = accBks.find(x => x.id === acc.bookingId) || {};
+        setTimeout(() => ACT['pi-new']({ pre: { raNumber: acc.ra || '', hirerName: acc.client, customerName: acc.client, customerPhone: acc.clientPhone || '', plate: c.plate, vehicleName: carTitle(c),
+          lines: [{ id: piUid('pl'), description: 'Accident excess / damage', detail: `${c.plate} · accident ${fmtDate(acc.at.slice(0, 10))} · job ${no}${acc.police ? ' · police report ' + acc.police : ''}`, qty: 1, rate: acc.charge, vat: 0 }] } }), 400);
+      }
       closeSheet(); toast(`${c.plate} sent to ${g.garage} (${no}).`); if (S.route === 'car') S.hist = null; if (S.route === 'garage' || S.route === 'car') render();
     } catch (e) { ev.target.disabled = false; $('#gi-err').textContent = friendlyError(e); }
   };
@@ -8523,8 +8585,8 @@ ACT.garageout = ({ car }) => {
     <p style="margin:4px 0 0"><span class="plate big">${esc(g.plate)}</span> ${esc(g.carName)}<br><span class="muted">${esc(g.no)}, ${esc(g.purpose)} at ${esc(g.garage)}, in since ${esc(fmtDT(g.inAt))}${g.inKm ? `, KM in ${esc(g.inKm)}` : ''}</span></p>
     <div class="grid2"><label class="f">Date back<input type="date" id="go-date" value="${now.slice(0, 10)}"></label><label class="f">Time back<input type="time" id="go-time" value="${tOf(now)}"></label></div>
     <div class="grid2"><label class="f">KM reading out${jt === 'service' || jt === 'tyres' ? ' (needed)' : ''}<input id="go-km" inputmode="numeric" placeholder="${esc(g.inKm || sv.km || '45310')}" value="${esc(g.inKm || '')}"></label><label class="f">Garage invoice no.<input id="go-inv" placeholder="INV-2291"></label></div>
-    ${jt === 'tyres' ? `<div class="jl-box"><h3>Tyres</h3><div class="grid2"><label class="f">How many<select id="go-tq">${[1, 2, 3, 4, 5].map(n => `<option ${n === 4 ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="f">Brand<input id="go-tb" placeholder="Michelin"></label></div>
-      <div class="grid2"><label class="f">Size<input id="go-ts" placeholder="275/55 R20"></label><div class="f">Positions<div class="tyre-pos">${['FL', 'FR', 'RL', 'RR', 'Spare'].map(x => `<label><input type="checkbox" class="go-tp" value="${x}" ${x !== 'Spare' ? 'checked' : ''}> ${x}</label>`).join('')}</div></div></div></div>` : ''}
+    ${jt === 'tyres' ? (() => { const tp = g.tyrePlan || (S.svc.get(g.carId) || {}).lastTyres || {}; return `<div class="jl-box"><h3>🛞 Tyres</h3><div class="grid2"><label class="f">How many<select id="go-tq">${[1, 2, 3, 4, 5].map(n => `<option ${n === (+tp.qty || 4) ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="f">Brand<input id="go-tb" placeholder="Michelin" value="${esc(tp.brand || '')}"></label></div>
+      <div class="grid2"><label class="f">Size<input id="go-ts" placeholder="275/55 R20" value="${esc(tp.size || '')}"></label>`; })() + `<div class="f">Positions<div class="tyre-pos">${['FL', 'FR', 'RL', 'RR', 'Spare'].map(x => `<label><input type="checkbox" class="go-tp" value="${x}" ${x !== 'Spare' ? 'checked' : ''}> ${x}</label>`).join('')}</div></div></div></div>` : ''}
     <div class="jl-box"><h3>Bill details <span class="muted small" style="font-weight:500">(amounts before VAT; tick VAT to add ${S.settings.vatRate ?? 5}%)</span></h3>
       <div id="go-lines">${(LINE_PRESET[jt] || LINE_PRESET.other).map(([cat], i) => lineRow({ cat, amount: '' }, i)).join('')}</div>
       <button type="button" class="btn sm" id="go-add" style="margin-top:6px">+ Add line</button>
@@ -8555,7 +8617,8 @@ ACT.garageout = ({ car }) => {
         ...(tyres ? { tyres } : {}), serviceDone: !!svcDone, daysOff: Math.max(0, dayDiff(g.inAt.slice(0, 10), outDate)), outNotes: $('#go-notes').value.trim(), closedBy: S.me.name });
       const upd = {};
       if (svcDone) Object.assign(upd, { lastServiceKm: +km, lastServiceDate: outDate, lastServiceJob: g.no, nextServiceKm: FV.delete(), lastServiceNote: [g.purpose, g.garage, ...(bill.lines || []).map(l => l.desc)].filter(Boolean).join(', ').slice(0, 160) });
-      if (tyres) Object.assign(upd, { lastTyreKm: +km, lastTyreDate: outDate, lastTyreJob: g.no, lastTyres: tyres });
+      if (tyres) { const tl = (bill.lines || []).filter(l => /tyre|tire|alignment|balanc/i.test((l.cat || '') + ' ' + (l.desc || ''))), tc = tl.length ? r2(tl.reduce((a, l) => a + (+l.amount || 0) * (l.vat === false ? 1 : 1.05), 0)) : bill.total;
+        Object.assign(upd, { lastTyreKm: +km, lastTyreDate: outDate, lastTyreJob: g.no, lastTyres: { ...tyres, cost: tc, garage: g.garage || '' }, lastTyreCost: tc }); }
       if (Object.keys(upd).length) await db.doc('carSvc/' + g.carId).set({ plate: g.plate, ...upd }, { merge: true });
       if (km) await bumpKm(g.carId, km, 'garage out');
       closeSheet(); toast(`${g.plate} is back. Job ${g.no} closed, AED ${money(bill.total)}.`); S.garageAll = null; if (S.route === 'car') S.hist = null;
@@ -8624,7 +8687,7 @@ function svcPopup() {
       <div class="t-actions" style="margin-top:6px">${inGarage(c.id) ? '<span class="chip pickup">In garage now</span>' : `<button class="btn sm primary" data-act="svc-send" data-car="${c.id}">Send for service</button>`}</div></div>`).join('')}
     <div class="btnrow"><a class="btn" href="#/service" data-act="close">Open service list</a><button class="btn primary" data-act="close">OK</button></div>`);
 }
-ACT['svc-send'] = ({ car }) => { closeSheet(); ACT.garagein({ car }).then(() => { const s = $('#gi-purpose'); if (s) s.value = 'Oil change / service'; const k = $('#gi-gkm'), v = S.svc.get(car); if (k && v && v.km) k.value = v.km; }); };
+ACT['svc-send'] = ({ car }) => { closeSheet(); ACT.garagein({ car }).then(() => { const sb = document.querySelector('.gi-wb[data-v="Service"]'); if (sb) sb.click(); const k = $('#gi-gkm'), v = S.svc.get(car); if (k && v && v.km) k.value = v.km; }); };
 
 /* ---------- Service and tyres page ---------- */
 function viewService() {
@@ -8764,6 +8827,31 @@ ACT['gar-del'] = async ({ id }) => { const g = (S.garages || []).find(x => x.id 
 
 /* ---------- one-page job report ---------- */
 async function loadJob(id) { const d = await db.doc('garage/' + id).get(); S.job = d.exists ? { id: d.id, ...d.data() } : { id, missing: true }; }
+const ACC_FAULT = { own: 'Our fault / own damage', client: 'Client at fault', third: 'Other party at fault — recovery claim' };
+function accidentHtml(g, forPdf) {
+  const a = g.accident; if (!a) return '';
+  const cost = +g.actualCost || 0, back = a.fault === 'client' ? (+a.charge || 0) : a.fault === 'third' ? (+(a.recovery || {}).received || 0) : 0, rc = a.recovery || {};
+  return `<div class="jr-acc"><h3>💥 Accident</h3><div class="jr-grid">
+    <div class="jr-kv"><span>Fault</span><strong>${esc(ACC_FAULT[a.fault] || a.fault)}</strong></div>
+    <div class="jr-kv"><span>Accident</span><strong>${esc(fmtDate(String(a.at).slice(0, 10)))}${String(a.at).length > 10 ? ' ' + esc(time12(String(a.at).slice(11, 16))) : ''}</strong></div>
+    <div class="jr-kv"><span>Agreement / client</span><strong>${a.bookingId && !forPdf ? `<a href="#/booking/${esc(a.bookingId)}">${esc(a.ra ? 'RA# ' + a.ra : a.ref)}</a>` : esc(a.ra ? 'RA# ' + a.ra : a.ref || '—')} ${esc(a.client || '')}</strong></div>
+    <div class="jr-kv"><span>Driver</span><strong>${esc(a.driver || '—')}</strong></div>
+    ${a.police ? `<div class="jr-kv"><span>Police report</span><strong>${esc(a.police)}</strong></div>` : ''}${a.claimNo ? `<div class="jr-kv"><span>Insurance claim</span><strong>${esc(a.claimNo)}</strong></div>` : ''}
+    ${a.fault === 'client' ? `<div class="jr-kv"><span>Charged to client</span><strong>AED ${money(a.charge || 0)}${a.chargeTo === 'agreement' ? ' · on the agreement' : a.chargeTo === 'invoice' ? ' · proforma invoice' : ' · not added yet'}</strong></div>` : ''}
+    ${a.fault === 'third' ? `<div class="jr-kv"><span>Recovery claim</span><strong>${esc({ pending: 'Pending', approved: 'Approved', received: 'Received', rejected: 'Rejected' }[rc.status] || 'Pending')} · expected AED ${money(rc.expected || 0)}${rc.received ? ` · received AED ${money(rc.received)} on ${esc(fmtDate(rc.receivedAt))}` : ''}</strong></div>` : ''}
+    ${cost ? `<div class="jr-kv"><span>Net cost to us</span><strong>AED ${money(r2(cost - back))} <small class="muted">(repair ${money(cost)} − ${a.fault === 'client' ? 'charged' : 'recovered'} ${money(back)})</small></strong></div>` : ''}
+  </div>${!forPdf && a.fault === 'third' && rc.status !== 'received' ? `<div class="btnrow" style="justify-content:flex-start"><button class="btn sm" data-act="acc-claim" data-id="${esc(g.id)}" data-s="approved">Claim approved</button>${isAdmin() ? `<button class="btn sm good" data-act="acc-claim" data-id="${esc(g.id)}" data-s="received">Money received</button>` : ''}<button class="btn sm" data-act="acc-claim" data-id="${esc(g.id)}" data-s="rejected">Rejected</button></div>` : ''}</div>`;
+}
+ACT['acc-claim'] = async ({ id, s }) => {
+  const g = S.job && S.job.id === id ? S.job : null; if (!g || !g.accident) return;
+  const rc = { ...(g.accident.recovery || {}), status: s };
+  if (s === 'received') {
+    if (!isAdmin()) return toast('Only the admin can mark the money received.');
+    const v = await ask({ title: 'Recovery received', text: `How much was received for ${esc(g.no)}?`, ok: 'Save', input: { label: 'Amount received (AED)', type: 'number', mode: 'decimal', value: String(rc.expected || ''), required: 'Enter the amount.' } }); if (v == null) return;
+    rc.received = r2(parseFloat(v) || 0); rc.receivedAt = todayIso(); rc.by = S.me.name;
+  }
+  try { await db.doc('garage/' + id).update({ 'accident.recovery': rc }); g.accident.recovery = rc; toast('Claim updated.', 'ok'); render(); } catch (e) { toast(friendlyError(e)); }
+};
 function jobReportHtml(g, forPdf) {
   const gr = (S.garages || []).find(x => x.id === g.garageId || x.name === g.garage) || {};
   const days = g.daysOff ?? Math.max(0, dayDiff(g.inAt.slice(0, 10), (g.outAt || nowLocal()).slice(0, 10)));
@@ -8771,6 +8859,7 @@ function jobReportHtml(g, forPdf) {
   const kv = (l, v) => `<div class="jr-kv"><span>${l}</span><strong>${v || '—'}</strong></div>`;
   return `<div class="jr ${forPdf ? 'jr-pdf' : ''}">
     <div class="jr-band"><div><span class="jr-lbl">Job</span><strong>${esc(g.no)}</strong></div><div><span class="jr-lbl">Type</span><strong>${esc(g.purpose)}</strong></div><div><span class="jr-lbl">Status</span><strong>${g.status === 'open' ? 'In garage' : 'Completed'}</strong></div><div><span class="jr-lbl">Total cost</span><strong>AED ${money(g.actualCost || 0)}</strong></div></div>
+    ${accidentHtml(g, forPdf)}
     <div class="jr-cols">
       <section><h3>Vehicle</h3>${kv('Car', esc(g.carName))}${kv('Plate', esc(g.plate))}${kv('KM in', g.inKm ? money0(g.inKm) : '')}${kv('KM out', g.outKm ? money0(g.outKm) : '')}${kmRun != null && kmRun > 0 ? kv('KM driven while in garage', money0(kmRun)) : ''}</section>
       <section><h3>Garage</h3>${kv('Name', esc(g.garage))}${kv('Location', esc(gr.location || ''))}${kv('Contact', esc(gr.contact || ''))}${kv('Mobile', esc(gr.mobile || ''))}${kv('Invoice no.', esc(g.invoiceNo || ''))}</section>
@@ -8804,7 +8893,7 @@ function svcCard(c) {
   const total = jobs.reduce((a, g) => a + (+g.actualCost || 0), 0);
   return `<section class="card"><div class="t-top" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Service and repairs</h2><span class="chip ${st.k === 'due' ? 'late' : st.k === 'soon' ? 'pickup' : st.k === 'ok' ? 'done' : 'cancelled'}">${esc(svcText(st))}</span></div>
     <div class="svc-grid" style="margin-top:10px"><div><span>Current KM</span><strong>${st.v.km ? money0(st.v.km) : '—'}</strong></div><div><span>Next service</span><strong>${st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '—'}</strong></div>
-      <div><span>Last tyres</span><strong>${st.v.lastTyreDate ? esc(fmtDate(st.v.lastTyreDate)) : '—'}</strong><em>${st.v.lastTyres ? esc([st.v.lastTyres.qty + ' tyres', st.v.lastTyres.brand, st.v.lastTyres.size].filter(Boolean).join(', ')) : ''}</em></div><div><span>Spent in total</span><strong>AED ${money(total)}</strong></div></div>
+      <div><span>Last tyres</span><strong>${st.v.lastTyreDate ? esc(fmtDate(st.v.lastTyreDate)) : '—'}</strong><em>${st.v.lastTyres ? esc([st.v.lastTyres.qty + ' tyres', st.v.lastTyres.brand, st.v.lastTyres.size, st.v.lastTyres.cost ? 'AED ' + money(st.v.lastTyres.cost) : ''].filter(Boolean).join(', ')) : ''}</em></div><div><span>Spent in total</span><strong>AED ${money(total)}</strong></div></div>
     ${jobs.length ? `<div class="svc-split small"><span>Service <strong>AED ${money(by('service'))}</strong></span><span>Tyres <strong>AED ${money(by('tyres'))}</strong></span><span>Repairs and accidents <strong>AED ${money(by('repair'))}</strong></span></div>` : ''}
     <div class="t-actions" style="margin-top:8px"><button class="btn sm" data-act="svc-edit" data-car="${c.id}">Update KM / set up</button></div></section>`;
 }
