@@ -1821,7 +1821,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.71-2026';
+const APP_VERSION = '4.72-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2807,7 +2807,7 @@ function attentionItems() {
   const lw = isWorker() ? (S.lpos || []).filter(l => !lpoEnded(l) && lpoStartOf(l) >= addD(todayIso(), -2) && !lpoAgr(l).length) : []; if (lw.length) out.push({ k: 'info', n: lw.length, t: `LPO${lw.length === 1 ? '' : 's'} without a booking`, href: '#/lpos', list: lw.map(l => ({ href: '#/lpos', a: `LPO ${l.lpoNumber}: ${lpoCarName(l)} ${formatPlateR(l.plate)}`, b: `${dmyS(lpoFrom(l))} → ${dmyS(lpoEnd(l))} · tap Book for client` })) });
   const lg = isStaff() ? (S.lpos || []).filter(l => lpoGapB(l)) : []; if (lg.length) out.push({ k: 'info', n: lg.length, t: `LPO${lg.length === 1 ? '' : 's'} extended past the booking`, href: '#/lpos', list: lg.map(l => { const b = lpoGapB(l); return { href: '#/lpos', a: `LPO ${l.lpoNumber}: ${formatPlateR(l.plate)} until ${dmyS(lpoEnd(l))}`, b: `${b.clientName} returns ${dmyS(b.pickupAt)} · extend or add a new booking` }; }) });
   const lx = isStaff() ? (S.lpos || []).filter(lpoNeedsExt) : []; if (lx.length) out.push({ k: 'late', n: lx.length, t: `LPO${lx.length === 1 ? '' : 's'} to extend first`, href: '#/lpos', list: lx.map(l => { const u = lpoNeedsExt(l); return { act: 'lpo-extend', id: l.id, to: u.en, a: `Extend LPO ${l.lpoNumber} first: ${formatPlateR(l.plate)}, ${lpoSupName(l)}`, b: `RA# ${u.bs.map(raNo).join(' / ')} runs to ${fmtDT(u.en)} · LPO ends ${fmtDT(lpoEnd(l))} — tap to extend` }; }) });
-  const sd = svcDue(); if (sd.length) out.push({ k: 'warn', n: sd.length, t: `service due / due soon`, href: '#/service', list: sd.map(({ c, st }) => ({ href: '#/car/' + c.id, a: `${c.plate}, ${carTitle(c)}`, b: svcText(st) })) });
+  const sd = svcDue(); if (sd.length) out.push({ k: 'warn', n: sd.length, t: `service due${moveCount('garage') ? ` · ${moveCount('garage')} in garage` : ''}`, act: 'svc-hub', href: '#/service', list: sd.map(({ c, st }) => ({ href: '#/car/' + c.id, a: `${c.plate}, ${carTitle(c)}`, b: svcText(st) })) });
   const gl = [...S.garage.values()].filter(g => !isNrm(g) && g.expectedOut && g.expectedOut < t); if (gl.length) out.push({ k: 'warn', n: gl.length, t: `late from garage`, href: '#/garage', list: gl.map(g => ({ href: '#/job/' + g.id, a: `${g.plate}, ${g.garage}`, b: `expected ${fmtDate(g.expectedOut)}` })) });
   const ex = expWhoOk() ? expiryItems() : []; if (ex.length) out.push({ k: 'info', n: ex.length, t: `registration / insurance`, href: '#/expiry', list: [] });
   return out;
@@ -2819,6 +2819,7 @@ function attentionPanel() {
 }
 ACT.attn = ({ i }) => {
   const x = attentionItems()[+i]; if (!x) return;
+  if (x.act && ACT[x.act]) return ACT[x.act]({});
   if (!x.list.length && x.href) return go(x.href);
   openSheet(`<h2>${x.n} ${esc(x.t)}</h2><div class="tm-list">${x.list.map(r => r.act ? `<button class="tm-item" data-act="${r.act}" data-id="${esc(r.id)}" data-to="${esc(r.to || '')}"><span><strong>${esc(r.a)}</strong><small>${esc(r.b)}</small></span><span class="st-chev">›</span></button>` : `<a class="tm-item" href="${r.href}" data-act="close"><span><strong>${esc(r.a)}</strong><small>${esc(r.b)}</small></span><span class="st-chev">›</span></a>`).join('')}</div>
     <div class="btnrow">${x.href ? `<a class="btn" href="${x.href}" data-act="close">Open the full list</a>` : ''}<button class="btn primary" data-act="close">Close</button></div>`);
@@ -2861,10 +2862,9 @@ function viewHome() {
     <div class="hero-tools">${bellHtml(true)}<button class="btn sm" data-act="findplate">Find plate</button><a class="btn sm" href="#/calendar">Calendar</a><button class="btn sm" data-act="daysheet">Delivery sheet PDF</button>${isStaff() ? '<a class="btn sm amber" href="#/new">New booking</a>' : ''}</div></div></section>
   ${(() => { const minis = [
       `<button class="stat mini s-f" data-act="tab" data-t="a"><span class="st-i">${stIco('car')}</span><strong class="num">${ownCount}${subCount ? `<small>+${subCount}</small>` : ''}</strong><span>Cars available</span><em>${subCount ? `${ownCount} own, ${subCount} external` : 'Own cars'}</em></button>`,
-      `<a class="stat mini s-r s-agr" href="#/agreements" title="Open the Agreements list"><span class="st-i">${stIco('key')}</span><strong class="num">${onrent}</strong><span>Open agreements</span><em>Cars with clients · <b>View all ›</b></em></a>`,
-      dispOpenList().length ? `<a class="stat mini s-x" href="#/agreements" data-act="go-disp"><span class="st-i">⚠</span><strong class="num">${dispOpenList().length}</strong><span>Disputed</span><em>${dispOpenList().filter(dispPending).length ? dispOpenList().filter(dispPending).length + ' waiting for admin' : 'Rent not charged'}</em></a>` : '',
-      svcDue().length ? `<a class="stat mini s-s alert" href="#/service"><span class="st-i">${stIco('wrench')}</span><strong class="num">${svcDue().length}</strong><span>Service due</span><em>Tap to see the cars</em></a>` : '',
-      moveCount('garage') ? `<a class="stat mini s-g" href="#/garage"><span class="st-i">${stIco('build')}</span><strong class="num">${moveCount('garage')}</strong><span>In garage</span><em>${moveCount('nrm') ? moveCount('nrm') + ' on NRM' : 'Repairs and service'}</em></a>` : ''].filter(Boolean);
+      `<a class="stat mini s-r s-agr" href="#/agreements" title="Open the Agreements list"><span class="st-i">${stIco('key')}</span><strong class="num">${onrent}</strong><span>Open agreements</span><em>${dispOpenList().length ? `<b style="color:var(--late)">${dispOpenList().length} disputed</b> · ` : 'Cars with clients · '}<b>View all ›</b></em></a>`,
+      /* 4.72: one Service & Repair box — cars in the garage + service due / due soon */
+      moveCount('garage') || svcDue().length ? `<button class="stat mini s-s ${svcDue().some(x => x.st.k === 'due') ? 'alert' : ''}" data-act="svc-hub"><span class="st-i">${stIco('wrench')}</span><strong class="num">${moveCount('garage')}<small> · ${svcDue().length}</small></strong><span>Service &amp; Repair</span><em>In garage ${moveCount('garage')} · Service due ${svcDue().length} ›</em></button>` : ''].filter(Boolean);
     return `<div class="stats wide m${minis.length}">
     ${progTile('d', 'Deliveries', dl, dayWord)}
     ${progTile('p', 'Pickups', pk, dayWord)}
@@ -2892,6 +2892,7 @@ function viewHome() {
       <div class="av-list">${avAll.length ? avAll.map(availRow).join('') : `<p class="col-empty">${mode === 'sub' ? 'No sub-lease cars free. Add them under Settings, Sub-lease cars.' : 'Every car is booked or on rent ' + dayWord + '.'}</p>`}</div>
       ${(() => { const bk = bookedOn(D, mode); return bk.length ? `<h3 class="sub-h" style="margin:14px 10px 6px">Booked cars — going out ${esc(dayWord)} (${bk.length})</h3><div class="av-list" style="margin-top:0">${bk.map(x => `<a class="av-row exp" href="#/booking/${x.st.b.id}"><span class="av-main"><span class="plate big">${esc(x.c.plate)}</span> <strong>${esc(carTitle(x.c))}</strong></span><span class="av-sub"><span class="chip delivery">Delivery ${time12(tOf(x.st.at))}</span> ${esc(x.st.b.clientName || '')}${x.st.b.ref ? ` · ${esc(x.st.b.ref)}` : ''}</span></a>`).join('')}</div>` : ''; })()}
       ${(() => { const ex = expectedBackOn(D, mode); return ex.length ? `<h3 class="sub-h" style="margin:14px 10px 6px">Expected back, not picked up yet (${ex.length})</h3><div class="av-list" style="margin-top:0">${ex.map(x => `<a class="av-row exp" href="#/booking/${x.st.b.id}"><span class="av-main"><span class="plate big">${esc(x.c.plate)}</span> <strong>${esc(carTitle(x.c))}</strong></span><span class="av-sub">With ${esc(x.st.b.clientName)}, due back ${esc(fmtDT(x.st.at))}</span></a>`).join('')}</div>` : ''; })()}
+      ${(() => { const dl = dispOpenList(); return dl.length ? `<h3 class="sub-h" style="margin:14px 10px 6px;color:var(--late)">Stopped — disputed (${dl.length})</h3><div class="av-list" style="margin-top:0">${dl.map(b => `<a class="av-row gar" href="#/booking/${b.id}"><span class="av-main"><span class="plate big">${esc(b.plate)}</span> <strong>${esc(b.carName || '')}</strong></span><span class="av-sub"><span class="chip late">${dispPending(b) ? 'Waiting for admin' : 'Not earning'}</span> ${esc(b.clientName || '')}${b.oldRef ? ` · RA# ${esc(b.oldRef)}` : ''}${(b.dispute || {}).from ? ` · since ${esc(fmtDate(String(b.dispute.from).slice(0, 10)))}` : ''}</span></a>`).join('')}</div>` : ''; })()}
       ${['garage', 'nrm'].map(kind => { const list = [...S.garage.values()].filter(g => (kind === 'nrm') === isNrm(g)).sort((a, b) => a.inAt.localeCompare(b.inAt)); return list.length ? `<h3 class="sub-h" style="margin:14px 10px 6px">${kind === 'nrm' ? 'On NRM, staff use' : 'In garage'} (${list.length})</h3><div class="av-list" style="margin-top:0">${list.map(g => `<a class="av-row gar" href="#/${kind === 'nrm' ? 'nrm' : 'garage'}"><span class="av-main"><span class="plate big">${esc(g.plate)}</span> <strong>${esc(g.carName)}</strong></span><span class="av-sub">${kind === 'nrm' ? `${esc(g.purpose)}${g.staff ? ', ' + esc(g.staff) : ''}` : `${esc(g.purpose)} at ${esc(g.garage)}`}${g.expectedOut ? `, back ${esc(fmtDate(g.expectedOut))}` : ''}</span></a>`).join('')}</div>` : ''; }).join('')}
     </section>
   </div>`;
@@ -8731,9 +8732,48 @@ function svcPopup() {
   S.svcShown = true;
   openSheet(`<h2>🔧 Service due (${due.length})</h2><p class="muted" style="margin:4px 0 0">These cars are within ${money0(svcDef().warn)} km of their service, or past it. The reminder shows each time the app opens until the car is sent for service / oil change.</p>
     ${due.map(({ c, st }) => `<div class="alert-row ${st.k === 'due' ? 'late' : 'pickup'}" style="margin-top:8px"><strong><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}</strong><br><span class="small">${esc(svcText(st))}. Now ${st.v.km ? money0(st.v.km) + ' km' : 'KM not known'}, last service ${st.v.lastServiceKm ? money0(st.v.lastServiceKm) + ' km' : ''}${st.v.lastServiceDate ? ' on ' + esc(fmtDate(st.v.lastServiceDate)) : ''}</span>
-      <div class="t-actions" style="margin-top:6px">${inGarage(c.id) ? '<span class="chip pickup">In garage now</span>' : `<button class="btn sm primary" data-act="svc-send" data-car="${c.id}">Send for service</button>`}</div></div>`).join('')}
+      <div class="t-actions" style="margin-top:6px">${inGarage(c.id) ? '<span class="chip pickup">In garage now</span>' : `<button class="btn sm primary" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Service done</button></div></div>`).join('')}
     <div class="btnrow"><a class="btn" href="#/service" data-act="close">Open service list</a><button class="btn primary" data-act="close">OK</button></div>`);
 }
+/* 4.72: Service & Repair — one window: cars in the garage, then service due / due soon */
+ACT['svc-hub'] = () => {
+  const gar = [...S.garage.values()].filter(g => !isNrm(g)).sort((a, b) => String(a.inAt).localeCompare(String(b.inAt))), due = svcDue(), t = todayStr();
+  openSheet(`<h2>🔧 Service &amp; Repair</h2>
+    <h3 class="sub-h" style="margin:12px 0 6px">In garage (${gar.length})</h3>
+    ${gar.length ? gar.map(g => `<div class="alert-row ${g.expectedOut && g.expectedOut < t ? 'late' : 'pickup'}" style="margin-top:6px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong><span class="plate">${esc(g.plate)}</span> ${esc(g.carName || '')}</strong><a class="btn sm" href="#/job/${esc(g.id)}" data-act="close">Open job ${esc(g.no || '')}</a></div>
+      <span class="small">${esc(g.purpose || '')} at ${esc(g.garage || '—')} · in since ${esc(fmtDate(String(g.inAt).slice(0, 10)))}${g.expectedOut ? ` · back ${esc(fmtDate(g.expectedOut))}${g.expectedOut < t ? ' (late)' : ''}` : ''}</span></div>`).join('') : '<p class="small muted">No cars in the garage.</p>'}
+    <h3 class="sub-h" style="margin:16px 0 6px">Service due / due soon (${due.length})</h3>
+    ${due.length ? due.map(({ c, st }) => `<div class="alert-row ${st.k === 'due' ? 'late' : 'pickup'}" style="margin-top:6px"><strong><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}</strong><br><span class="small">${esc(svcText(st))}. Now ${st.v.km ? money0(st.v.km) + ' km' : 'KM not known'}${st.v.lastServiceKm || st.v.lastServiceDate ? ` · last service ${st.v.lastServiceKm ? money0(st.v.lastServiceKm) + ' km' : ''}${st.v.lastServiceDate ? ' on ' + esc(fmtDate(st.v.lastServiceDate)) : ''}` : ''}</span>
+      <div class="t-actions" style="margin-top:6px">${inGarage(c.id) ? '<span class="chip pickup">In garage now</span>' : `<button class="btn sm primary" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Service done</button></div></div>`).join('') : '<p class="small muted">No car is due for service.</p>'}
+    <div class="btnrow"><a class="btn" href="#/service" data-act="close">Service list</a><a class="btn" href="#/garage" data-act="close">Garage</a><button class="btn primary" data-act="close">OK</button></div>`, { wide: true });
+};
+/* 4.72: "Service done" — for a service already done (outside, or not entered as a garage job): saves it as the last service,
+   resets the reminder, and keeps a closed garage record so it shows in the history and in the Reporting app */
+ACT['svc-done'] = async ({ car }) => {
+  const c = S.cars.find(x => x.id === car); if (!c) return; const v = S.svc.get(car) || {};
+  openSheet(`<h2>✓ Last service done</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}${v.km ? ` · now ${money0(v.km)} km` : ''}</p>
+    <div class="grid2"><label class="f">Date of service<input type="date" id="sdn-d" value="${todayStr()}"></label><label class="f">KM at service<input id="sdn-km" inputmode="numeric" value="${esc(v.km || '')}" placeholder="45310"></label></div>
+    <div class="grid2"><label class="f">Type<select id="sdn-t"><option>Oil change</option><option>Service</option></select></label><label class="f">Garage<select id="sdn-g"><option value="">— Not recorded —</option>${(S.garages || []).filter(g => g.active !== false).map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select></label></div>
+    <label class="f">Work done — what, invoice no.<input id="sdn-n" placeholder="Oil + filter, invoice 1234"></label>
+    <label class="f">Cost incl. VAT (AED) — optional<input id="sdn-c" type="number" inputmode="decimal" min="0" step="0.01"></label>
+    <p class="err" id="sdn-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="sdn-save">Save service</button></div>`);
+  $('#sdn-save').onclick = async ev => {
+    const d = $('#sdn-d').value, km = parseInt(($('#sdn-km').value || '').replace(/[^\d]/g, ''), 10) || 0, note = $('#sdn-n').value.trim(), cost = r2(parseFloat($('#sdn-c').value) || 0), pur = $('#sdn-t').value;
+    const gg = (S.garages || []).find(x => x.id === $('#sdn-g').value);
+    if (!d) { $('#sdn-err').textContent = 'Enter the date.'; return; }
+    if (!km) { $('#sdn-err').textContent = 'Enter the KM at the service.'; return; }
+    ev.target.disabled = true;
+    try {
+      const no = await nextNo('GRG', true), at = d + 'T12:00';
+      await db.collection('garage').add({ no, carId: c.id, plate: c.plate, carName: carTitle(c), garage: gg ? gg.name : '', garageId: gg ? gg.id : '', purpose: pur, inAt: at, inDate: d, outAt: at, outDate: d, inKm: km, outKm: km, estCost: 0, actualCost: cost,
+        remarks: note, status: 'closed', serviceDone: true, quick: true, daysOff: 0, createdBy: S.me.name, closedBy: S.me.name, createdAt: FV.serverTimestamp() });
+      const up = { plate: c.plate, lastServiceKm: km, lastServiceDate: d, lastServiceNote: [pur, gg && gg.name, note].filter(Boolean).join(', '), nextServiceKm: FV.delete(), ...(!v.km || km > +v.km ? { km, kmAt: nowLocal(), kmSrc: 'service' } : {}) };
+      await db.doc('carSvc/' + car).set(up, { merge: true });
+      const local = { ...v, lastServiceKm: km, lastServiceDate: d, lastServiceNote: up.lastServiceNote }; delete local.nextServiceKm; if (up.km) local.km = km; S.svc.set(car, local);
+      closeSheet(); toast(`Service saved for ${c.plate}. Next service at ${money0(km + +(v.intervalKm || svcDef().km))} km.`, 'ok'); render();
+    } catch (e) { ev.target.disabled = false; $('#sdn-err').textContent = friendlyError(e); }
+  };
+};
 ACT['svc-send'] = ({ car }) => { closeSheet(); ACT.garagein({ car }).then(() => { const sb = document.querySelector('.gi-wb[data-v="Service"]'); if (sb) sb.click(); const k = $('#gi-gkm'), v = S.svc.get(car); if (k && v && v.km) k.value = v.km; }); };
 
 /* ---------- Service and tyres page ---------- */
@@ -8754,7 +8794,7 @@ function viewService() {
       <div class="svc-grid"><div><span>Current KM</span><strong>${st.v.km ? money0(st.v.km) : '—'}</strong></div><div><span>Last service</span><strong>${st.v.lastServiceKm ? money0(st.v.lastServiceKm) + ' km' : '—'}</strong><em>${st.v.lastServiceDate ? esc(fmtDate(st.v.lastServiceDate)) : ''}${st.v.lastServiceNote ? ` · ${esc(st.v.lastServiceNote)}` : ''}</em></div>
         <div><span>Next service</span><strong>${st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '—'}</strong><em>${st.k === 'due' || st.k === 'soon' ? esc(svcText(st)) : st.src === 'set' ? 'set by hand' : st.src === 'round' ? 'round figure · no service record' : st.every ? 'every ' + money0(st.every) + ' km' : ''}</em></div>
         <div><span>Last tyres</span><strong>${st.v.lastTyreDate ? esc(fmtDate(st.v.lastTyreDate)) : '—'}</strong><em>${st.v.lastTyreKm ? money0(st.v.lastTyreKm) + ' km' : ''}</em></div></div>
-      <div class="t-actions"><button class="btn sm" data-act="svc-edit" data-car="${c.id}">Update KM / set up</button>${inGarage(c.id) ? '<span class="chip pickup">In garage</span>' : `<button class="btn sm ${st.k === 'due' ? 'primary' : ''}" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<a class="btn sm" href="#/car/${c.id}">History</a></div></div>`).join('') : `<div class="empty"><h3>${tab === 'due' ? 'No car is due for service' : 'No cars here'}</h3></div>`}`;
+      <div class="t-actions"><button class="btn sm" data-act="svc-edit" data-car="${c.id}">Update KM / set up</button>${inGarage(c.id) ? '<span class="chip pickup">In garage</span>' : `<button class="btn sm ${st.k === 'due' ? 'primary' : ''}" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Service done</button><a class="btn sm" href="#/car/${c.id}">History</a></div></div>`).join('') : `<div class="empty"><h3>${tab === 'due' ? 'No car is due for service' : 'No cars here'}</h3></div>`}`;
   const mount = () => { let t; $('#svc-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.svcQ = e.target.value; render(); const i = $('#svc-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); }); };
   return { title: 'Service and tyres', back: '#/more', html, mount };
 }
@@ -8978,7 +9018,7 @@ function svcCard(c) {
     ${jobs.length ? `<div class="sv-tw"><table class="sv-t"><thead><tr><th>Date in</th><th>Job</th><th>Type</th><th>Garage</th><th class="r">KM</th><th class="r">Cost (AED)</th><th>Status</th></tr></thead><tbody>
       ${jobs.slice(0, S.svcAll === c.id ? 999 : 6).map(g => `<tr data-href="#/job/${esc(g.id)}"><td>${esc(fmtDate(String(g.inAt).slice(0, 10)))}</td><td><a href="#/job/${esc(g.id)}">${esc(g.no || '')}</a></td><td>${esc(g.purpose || JOB_LABEL[jobType(g)])}${g.accident ? ' 💥' : ''}</td><td>${esc(g.garage || '—')}</td><td class="r">${g.outKm || g.inKm ? money0(g.outKm || g.inKm) : '—'}</td><td class="r">${g.status === 'open' ? '<span class="muted">—</span>' : money(+g.actualCost || 0)}</td><td>${g.status === 'open' ? '<span class="chip pickup">In garage</span>' : '<span class="chip done">Done</span>'}</td></tr>`).join('')}
       </tbody></table>${jobs.length > 6 && S.svcAll !== c.id ? `<button class="btn sm" style="margin-top:6px" data-act="svc-all" data-car="${c.id}">Show all ${jobs.length} visits</button>` : ''}</div>` : '<p class="small muted" style="margin:8px 0 0">No garage visits recorded yet.</p>'}
-    <div class="sv-acts"><button class="btn primary sm" data-act="svc-edit" data-car="${c.id}">✎ Edit service record</button><button class="btn sm" data-act="svc-print" data-car="${c.id}">🖨 Print / PDF</button></div></section>`;
+    <div class="sv-acts"><button class="btn primary sm" data-act="svc-edit" data-car="${c.id}">✎ Edit service record</button><button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Last service done</button><button class="btn sm" data-act="svc-print" data-car="${c.id}">🖨 Print / PDF</button></div></section>`;
 }
 ACT['svc-all'] = ({ car }) => { S.svcAll = car; render(); };
 document.addEventListener('click', e => { const tr = e.target.closest && e.target.closest('.sv-t tr[data-href]'); if (tr && !e.target.closest('a')) location.hash = tr.dataset.href; });
