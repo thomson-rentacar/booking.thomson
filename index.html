@@ -1206,6 +1206,11 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .jl-vat{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:3px;white-space:nowrap}
 @media (max-width:560px){.jl-row{grid-template-columns:1fr 92px auto auto}.jl-row .jl-desc{grid-column:1/-1;order:5}}
 .tyre-pos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tyre-pos label{font-size:14px;display:flex;gap:4px;align-items:center}
+.km-box{border:1px solid #E6EAF0;border-radius:12px;padding:10px 12px;margin-top:10px;background:#FBFCFD}.km-box h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#0B3D6E}
+.km-t{width:100%;border-collapse:collapse;font-size:13px}.km-t th{text-align:left;font-size:11px;color:var(--muted);padding:4px 6px;border-bottom:1px solid #E3E7ED}.km-t td{padding:5px 6px;border-bottom:1px solid #EEF1F4}.km-t .r{text-align:right}.km-t .tot td{font-weight:800;background:#F8F3E8}
+.km-alert{margin-top:8px;padding:9px 12px;border-radius:10px;background:#FDECEC;border:1.5px solid #C8102E;color:#C8102E;font-weight:800;font-size:15px;letter-spacing:.02em}
+.km-chg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px}.km-chg input{width:120px}
+.km-old{display:block;color:#B45309;font-size:12px;font-weight:700;margin:1px 0 2px}
 .km-left{display:block;color:#C8102E;font-weight:800;font-size:14px;margin-top:1px}
 .svn{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);margin-left:auto;margin-right:10px;flex-wrap:wrap}
 .svn input{width:92px;padding:4px 7px;border:1px solid #D5DAE1;border-radius:7px;font:600 12.5px inherit;background:#fff}.svn input[type=date]{width:132px}.svn .btn{padding:3px 10px;min-height:0}
@@ -1247,7 +1252,8 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .jr-tl{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;background:#F6F8FB;border-radius:12px;padding:12px}
 .jr-tl>div{display:flex;flex-direction:column;gap:2px}.jr-tl em{font-style:normal;font-size:12px;color:var(--muted)}
 .jr-tl>div:last-child{text-align:right}
-.jr-days{align-items:center;background:#16324F;color:#fff;border-radius:12px;padding:8px 16px;text-align:center}.jr-days strong{font-size:26px;line-height:1}.jr-days span{font-size:11px;opacity:.85}
+.jr-days{align-items:center;background:#EEF3F8;color:#16324F;border:1px solid #D5DEE8;border-radius:8px;padding:4px 10px;text-align:center}.jr-days strong{font-size:14px;line-height:1.2}.jr-days span{font-size:10.5px;color:var(--muted)}
+.jr-desc{border:1px solid #E6EAF0;border-left:3px solid #B8902F;border-radius:8px;padding:8px 12px;background:#FFFDF7}.jr-desc p{margin:3px 0;font-size:13.5px}.jr-desc .muted{font-size:12.5px}
 .jr-ok{margin:14px 0 0;color:#1B6B3A;font-weight:600}
 @media (max-width:560px){.jr-band{grid-template-columns:1fr 1fr}.jr-cols{grid-template-columns:1fr}.jr-tl{grid-template-columns:1fr}.jr-tl>div:last-child{text-align:left}.jr-days{flex-direction:row;gap:8px;justify-content:center}}
 .jr:not(.jr-pdf) .jr-tbl{font-size:13px}.jr:not(.jr-pdf) .jr-tbl th{font-size:12px}
@@ -1825,7 +1831,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.75-2026';
+const APP_VERSION = '4.78-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -3238,6 +3244,7 @@ ACT.done = ({ id, type }) => {
     <p class="small muted" id="h-when" style="margin:4px 0 0"></p>
     <div class="grid2"><label class="f">KM reading<input id="h-km" inputmode="numeric" placeholder="45210"></label>
     <label class="f">Fuel${+((S.cars.find(x => x.id === b.carId) || {}).fuelPoints) === 4 ? ' (4-point gauge)' : ''}<select id="h-fuel">${fuelOpts(b.carId)}</select></label></div>
+    ${del ? '' : '<div id="h-kmu"></div>'}
     <label class="f">Damage and notes<textarea id="h-notes" placeholder="${del ? 'Scratch on rear bumper' : 'No new damage'}"></textarea></label>
     ${del ? '' : `<h3 class="sub-h">Charges at return</h3>
     <div id="h-xt" class="xt-box hidden"><div class="xt-h">⏱ Returned <strong id="h-xth"></strong> after the planned time. Charge the client for the extra time?</div>
@@ -3291,6 +3298,11 @@ ACT.done = ({ id, type }) => {
     o.querySelector('#h-xth').textContent = h >= 24 ? `${Math.floor(h / 24)} day(s) ${Math.round(h % 24)} h` : `${h < 1 ? Math.round(h * 60) + ' min' : Math.round(h * 10) / 10 + ' h'}`;
     if (setDays) { const c = (o.querySelector('input[name=h-xt]:checked') || {}).value || 'none', v = Math.floor(h / 24) + (c === 'half' ? 0.5 : c === 'full' ? 1 : 0); const x = o.querySelector('#h-xdays'); x.value = v || ''; x.dispatchEvent(new Event('input')); } };
   o.querySelectorAll('input[name=h-xt]').forEach(r => r.addEventListener('change', () => xtSync(true)));
+  const kmSync = () => { const box = o.querySelector('#h-kmu'); if (!box) return; const u = kmUseHtml(b, $('#h-km').value, `${$('#h-date').value}T${$('#h-time').value || '12:00'}`, { live: true }); box.innerHTML = u.html;
+    if (u.extra > 0 && o.querySelector('#h-ch')) box.insertAdjacentHTML('beforeend', `<div class="km-chg">Charge the client? <input id="h-kmr" type="number" inputmode="decimal" min="0" step="0.01" placeholder="AED per km"> <span id="h-kmt" class="small"></span> <button type="button" class="btn sm" id="h-kmadd">Add to charges</button></div>`);
+    const r = o.querySelector('#h-kmr'); if (r) { r.oninput = () => { o.querySelector('#h-kmt').textContent = +r.value ? `= AED ${money(u.extra * +r.value)}` : ''; };
+      o.querySelector('#h-kmadd').onclick = () => { const rate = +r.value; if (!rate) { r.focus(); return; } const bx = o.querySelector('#h-ch'); bx.insertAdjacentHTML('beforeend', chargeRowHtml({ type: 'other', label: `Extra KM ${money0(u.extra)} km × AED ${money(rate)}`, amount: r2(u.extra * rate) })); bx.dispatchEvent(new Event('input', { bubbles: true })); toast('Extra KM charge added below.', 'ok'); }; } };
+  ['#h-km', '#h-date', '#h-time'].forEach(sel => o.querySelector(sel).addEventListener('input', kmSync)); kmSync();
   o.querySelector('#h-date').addEventListener('input', whenHint); o.querySelector('#h-time').addEventListener('input', whenHint); whenHint();
   ['#h-date', '#h-time'].forEach(sel => o.querySelector(sel).addEventListener('input', () => xtSync(false))); xtSync(false);
   o.querySelector('#h-save').onclick = async ev => {
@@ -3305,6 +3317,9 @@ ACT.done = ({ id, type }) => {
     const at = `${$('#h-date').value || nowLocal().slice(0, 10)}T${$('#h-time').value || tOf(nowLocal())}`;
     if (at > localStr(new Date(Date.now() + 10 * 60000))) { ev.target.disabled = false; $('#h-err').textContent = 'That time is in the future. Use the actual time.'; return; }
     const upd = del ? { status: 'onrent', deliveredAt: at, deliveryHandover: ho } : { status: 'closed', pickedUpAt: at, pickupHandover: ho, closedAt: at, closedRecAt: nowLocal(), closedBy: S.me.name };
+    if (!del) { const u = kmUseHtml(b, ho.km, at); if (!u.missing) upd.kmUse = { driven: u.total, allowed: u.allowed, extra: Math.max(0, u.extra), days: u.days };
+      const charged = (pc && pc.extras || []).some(c => /extra km/i.test(c.label || ''));
+      if (u.extra > 0 && !charged && o.dataset.kmOk !== '1') { o.dataset.kmOk = '1'; ev.target.disabled = false; $('#h-err').innerHTML = `<span class="km-alert" style="display:block">⚠ ALERT &nbsp;Extra KM usage ${money0(u.extra)} KM — driven ${money0(u.total)} km, allowed ${money0(u.allowed)} km. No extra KM charge is added.</span><span class="small">Add the charge above, or press <b>Save</b> again to close without it.</span>`; o.querySelector('#h-kmu').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } }
     const moveLog = [];
     if (del && at.slice(0, 10) !== b.deliveryDate) {
       upd.plannedDeliveryAt = b.plannedDeliveryAt || b.deliveryAt; upd.deliveryAt = at; upd.deliveryDate = at.slice(0, 10);
@@ -4110,6 +4125,7 @@ function viewDetail(id) {
     </div></section>
   </article>
   ${dispCard(b)}
+  ${kmCard(b)}
   ${needs}
   ${(b.legs || []).length ? `<section class="card"><h2>Cars used in this rental</h2>${[...b.legs, { plate: b.plate, carName: b.carName, from: b.legStart, to: null, current: true }].map(l => `<div class="leg"><span class="plate big">${esc(l.plate)}</span> ${esc(l.carName)}<br><span class="small">${esc(fmtDT(l.from))} to ${l.to ? esc(fmtDT(l.to)) : (b.pickedUpAt ? esc(fmtDT(b.pickedUpAt)) : 'now')}${l.reason ? `, replaced: <strong>${esc(l.reason)}</strong>` : l.current ? ', <strong>current car</strong>' : ''}</span>${l.inHo ? `<br><span class="muted small">Came back KM ${esc(l.inHo.km || '-')}, fuel ${esc(l.inHo.fuel || '-')}${l.inHo.notes ? ', ' + esc(l.inHo.notes) : ''}</span>` : ''}</div>`).join('')}</section>` : ''}
   ${log.length || b.status !== 'cancelled' ? `<section class="card"><h2>History</h2>${histSummaryHtml(b)}${log.map(l => `<div class="small" style="padding:6px 0;border-top:1px solid var(--line)"><strong>${esc(fmtDT(l.at))}</strong>, ${esc(l.by)}<br>${esc(l.text)}</div>`).join('')}</section>` : ''}</div>`;
@@ -4851,6 +4867,62 @@ function viewCarHistory(id) {
     ${c ? '' : `<h2 class="cat-h">Upcoming and past bookings</h2>${rows.length ? rows.map(listRowHtml).join('') : '<div class="empty"><h3>No bookings for this car yet</h3></div>'}`}` };
 }
 
+
+/* ========================================================= 4.77: KM allowance — monthly 5,000 km/month, daily 300 km/day (or set per agreement) */
+const kmDef = () => ({ month: +(S.settings.kmMonth || 5000), day: +(S.settings.kmDay || 300) });
+const kmNum = v => parseInt(String(v == null ? '' : v).replace(/[^\d]/g, ''), 10) || 0;
+/* the limit on this agreement: { per: 'day' | 'month', val } or null when unlimited */
+const kmLimitOf = b => { if (!b || b.kmUnlimited) return null; const per = rtypeOf(b); return { per, val: +(b.kmLimit || kmDef()[per]), own: !!b.kmLimit }; };
+const kmLimitTxt = b => { const l = kmLimitOf(b); return l ? `${money0(l.val)} km per ${l.per}${l.own ? '' : ' (default)'}` : 'Unlimited'; };
+/* allowed KM for the period from delivery to `endAt` (days counted like the rent: 24 h days, 3 h grace) */
+const kmDaysFor = (b, endAt) => { const st = parseDT(b.deliveredAt || b.deliveryAt).getTime(), en = endAt ? parseDT(endAt).getTime() : Date.now(); return st ? Math.max(1, Math.ceil((en - st - 3 * 3600e3) / 864e5)) : +b.days || 1; };
+const kmAllowed = (b, days) => { const l = kmLimitOf(b); if (!l) return null; return Math.round(l.per === 'month' ? l.val * days / 30 : l.val * days); };
+/* KM driven, car by car: earlier cars (replacements) + the current car up to `inKm` */
+function kmDriven(b, inKm) {
+  const rows = (b.legs || []).map(l => ({ plate: l.plate, car: l.carName, out: kmNum((l.outHo || {}).km), in: kmNum((l.inHo || {}).km) }));
+  rows.push({ plate: b.plate, car: b.carName, out: kmNum((b.legOutHandover || b.deliveryHandover || {}).km), in: kmNum(inKm), cur: true });
+  rows.forEach(r => { r.ok = r.out > 0 && r.in > 0 && r.in >= r.out; r.km = r.ok ? r.in - r.out : null; });
+  return { rows, total: rows.reduce((a, r) => a + (r.km || 0), 0), missing: rows.filter(r => !r.ok).length };
+}
+function kmUseHtml(b, inKm, endAt, { live } = {}) {
+  const d = kmDriven(b, inKm), days = kmDaysFor(b, endAt), allowed = kmAllowed(b, days), extra = allowed != null ? d.total - allowed : null;
+  const tbl = `<table class="km-t"><thead><tr><th>Car</th><th class="r">Out</th><th class="r">In</th><th class="r">Driven</th></tr></thead><tbody>${d.rows.map(r => `<tr><td><span class="plate">${esc(r.plate || '')}</span> <span class="small">${esc(r.car || '')}${r.cur && (b.legs || []).length ? '' : (b.legs || []).length ? ' (replaced)' : ''}</span></td><td class="r">${r.out ? money0(r.out) : '—'}</td><td class="r">${r.in ? money0(r.in) : '—'}</td><td class="r"><b>${r.km != null ? money0(r.km) : '—'}</b></td></tr>`).join('')}
+    ${d.rows.length > 1 ? `<tr class="tot"><td colspan="3">Total driven</td><td class="r">${money0(d.total)} km</td></tr>` : ''}</tbody></table>`;
+  const lim = `<p class="small" style="margin:6px 0 0">Allowed: <b>${allowed != null ? money0(allowed) + ' km' : 'Unlimited'}</b>${allowed != null ? ` (${esc(kmLimitTxt(b))} × ${days} day${days === 1 ? '' : 's'}${kmLimitOf(b).per === 'month' ? ' ÷ 30' : ''})` : ''}</p>`;
+  const alert = extra != null && extra > 0 && !d.missing ? `<div class="km-alert">⚠ ALERT &nbsp;Extra KM usage <b>${money0(extra)} KM</b></div>` : extra != null && !d.missing ? `<p class="small" style="margin:6px 0 0;color:var(--ok,#1F7A4D);font-weight:700">✓ Within the limit — ${money0(-extra)} km to spare</p>` : d.missing ? `<p class="small muted" style="margin:6px 0 0">${live ? 'Enter the KM reading to see the KM driven.' : 'An Out or In KM is missing, so the total can\'t be worked out.'}</p>` : '';
+  return { html: `<div class="km-box"><h4>🛣 KM used in this rental</h4>${tbl}${lim}${alert}</div>`, extra: extra != null && !d.missing ? extra : 0, total: d.total, allowed, days, missing: d.missing };
+}
+ACT['km-limit'] = ({ id }) => {
+  const b = getB(id) || S.bk; if (!b) return; const per = rtypeOf(b), def = kmDef()[per], opts = per === 'month' ? [4000, 5000, 6000, 8000] : [200, 250, 300, 400];
+  openSheet(`<h2>KM limit — ${b.oldRef ? 'RA# ' + esc(b.oldRef) : esc(b.ref)}</h2><p class="small muted" style="margin:4px 0 0">${esc(b.clientName || '')} · ${per === 'month' ? 'Monthly' : 'Daily'} rental · default ${money0(def)} km per ${per}</p>
+    <div class="f"><span>KM per ${per}</span><div class="gi-why" id="kl-q">${opts.map(n => `<button type="button" class="gi-wb ${!b.kmUnlimited && +(b.kmLimit || def) === n ? 'on' : ''}" data-n="${n}">${money0(n)}</button>`).join('')}<button type="button" class="gi-wb ${b.kmUnlimited ? 'on' : ''}" data-n="0">Unlimited</button></div></div>
+    <label class="f">Or type the limit (km per ${per})<input id="kl-v" inputmode="numeric" value="${b.kmUnlimited ? '' : esc(String(b.kmLimit || def))}"></label>
+    <p class="err" id="kl-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button>${isAdmin() ? `<button class="btn" data-act="km-defaults">Defaults…</button>` : ''}<button class="btn primary" id="kl-save">Save</button></div>`);
+  let unl = !!b.kmUnlimited;
+  document.querySelectorAll('#kl-q .gi-wb').forEach(x => x.onclick = () => { document.querySelectorAll('#kl-q .gi-wb').forEach(y => y.classList.toggle('on', y === x)); unl = x.dataset.n === '0'; $('#kl-v').value = unl ? '' : x.dataset.n; });
+  $('#kl-v').oninput = () => { unl = false; document.querySelectorAll('#kl-q .gi-wb').forEach(y => y.classList.toggle('on', y.dataset.n === String(kmNum($('#kl-v').value)))); };
+  $('#kl-save').onclick = async ev => {
+    const v = kmNum($('#kl-v').value); if (!unl && !v) { $('#kl-err').textContent = 'Choose or type the limit, or Unlimited.'; return; }
+    ev.target.disabled = true;
+    try { await db.doc('bookings/' + b.id).update({ kmLimit: unl || v === def ? FV.delete() : v, kmUnlimited: unl, updatedAt: FV.serverTimestamp(), updatedBy: S.me.name, log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `KM limit: ${unl ? 'Unlimited' : money0(v) + ' km per ' + per}` }) });
+      closeSheet(); toast('KM limit saved.', 'ok'); } catch (e) { ev.target.disabled = false; $('#kl-err').textContent = friendlyError(e); }
+  };
+};
+ACT['km-defaults'] = () => { const d = kmDef();
+  openSheet(`<h2>Default KM limits</h2><p class="small muted" style="margin:4px 0 0">Used on every agreement that has no limit of its own.</p>
+    <div class="grid2"><label class="f">Monthly rentals (km per month)<input id="kd-m" inputmode="numeric" value="${d.month}"></label><label class="f">Daily rentals (km per day)<input id="kd-d" inputmode="numeric" value="${d.day}"></label></div>
+    <div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="kd-save">Save</button></div>`);
+  $('#kd-save').onclick = async () => { await db.doc('meta/settings').set({ kmMonth: kmNum($('#kd-m').value) || 5000, kmDay: kmNum($('#kd-d').value) || 300 }, { merge: true }); closeSheet(); toast('Default KM limits saved.', 'ok'); };
+};
+/* agreement page card */
+function kmCard(b) {
+  if (!['onrent', 'closed', 'returned', 'pending'].includes(b.status)) return '';
+  const open = b.status === 'onrent', v = open ? (S.svc.get(b.carId) || {}) : null;
+  const readOk = open && v && v.km && v.kmAt && String(v.kmAt) >= String(b.legStart || b.deliveredAt || '');
+  const u = kmUseHtml(b, open ? (readOk ? v.km : '') : (b.pickupHandover || {}).km, open ? (readOk ? v.kmAt : null) : (b.pickedUpAt || b.closedAt));
+  return `<section class="card"><div class="t-top" style="justify-content:space-between;align-items:center"><h2 style="margin:0">KM limit</h2><span>${isStaff() ? `<button class="btn sm" data-act="km-limit" data-id="${b.id}">✎ ${esc(kmLimitTxt(b))}</button>` : `<span class="chip">${esc(kmLimitTxt(b))}</span>`}</span></div>
+    ${open && !readOk ? `<p class="small muted" style="margin:8px 0 0">No KM reading since delivery. Use <b>Update KM</b> when the client sends the reading, to check the KM used so far.</p>${isStaff() ? `<button class="btn sm" style="margin-top:6px" data-act="km-set" data-car="${b.carId}">✎ Update KM</button>` : ''}` : u.html}${open && readOk ? `<p class="small muted" style="margin:6px 0 0">So far, from the reading of ${esc(fmtDate(String(v.kmAt).slice(0, 10)))}.</p>` : ''}</section>`;
+}
 /* ========================================================= car photos and the client brochure (PDF for WhatsApp) */
 const PH_MAX = 6;
 const canPhoto = () => role() === 'admin' || (role() === 'sales' && (S.settings.photoWho || 'sales') === 'sales');
@@ -8706,6 +8778,34 @@ async function kmBackfill() {
   }
   try { localStorage.setItem(key, String(svcCars().filter(c => !(S.svc.get(c.id) || {}).km).length)); } catch (e) { }
 }
+/* 4.76: where the KM came from, and how old the reading is */
+const KM_SRC = { client: 'reported by client', staff: 'checked by staff', delivery: 'at delivery', return: 'at return', 'garage in': 'garage', garage: 'garage', service: 'service', manual: 'entered by hand', import: 'import', backfill: 'last agreement' };
+const kmAge = v => v && v.kmAt ? dayDiff(String(v.kmAt).slice(0, 10), todayStr()) : null;
+const kmInfo = v => !v || !v.km ? '' : `Updated ${fmtDate(String(v.kmAt || '').slice(0, 10)) || '—'}${v.kmSrc && KM_SRC[v.kmSrc] ? ' · ' + KM_SRC[v.kmSrc] : v.kmSrc ? ' · ' + v.kmSrc : ''}`;
+const kmOldHtml = v => { const a = kmAge(v); return a != null && a > 30 ? `<b class="km-old">⚠ ${a} days old</b>` : ''; };
+ACT['km-set'] = ({ car }) => {
+  const c = S.cars.find(x => x.id === car); if (!c) return; const v = S.svc.get(car) || {}, b = [...S.active.values()].find(x => x.carId === car && x.status === 'onrent');
+  openSheet(`<h2>Update current KM</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}${b ? ` · with ${esc(b.clientName || '')}${b.oldRef ? ' (RA# ' + esc(b.oldRef) + ')' : ''}` : ''}</p>
+    ${v.km ? `<div class="strip info" style="margin-top:10px"><p class="small" style="margin:0">Last reading: <b>${money0(v.km)} km</b> · ${esc(kmInfo(v))}</p></div>` : ''}
+    <div class="grid2"><label class="f">Current KM<input id="km-v" inputmode="numeric" placeholder="${v.km ? money0(+v.km + 1000) : '45310'}" autofocus></label><label class="f">Date of the reading<input type="date" id="km-d" value="${todayStr()}"></label></div>
+    <label class="f">Who gave the reading<select id="km-s"><option value="${b ? 'client' : 'staff'}">${b ? 'Client (car is with the client)' : 'Checked by staff'}</option><option value="${b ? 'staff' : 'client'}">${b ? 'Checked by staff' : 'Client'}</option><option value="manual">Other</option></select></label>
+    <label class="f">Note — optional<input id="km-n" placeholder="e.g. photo of dashboard on WhatsApp"></label>
+    <p class="err" id="km-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="km-save">Save KM</button></div>`);
+  $('#km-save').onclick = async ev => {
+    const km = parseInt(($('#km-v').value || '').replace(/[^\d]/g, ''), 10) || 0, d = $('#km-d').value;
+    if (!km) { $('#km-err').textContent = 'Enter the KM.'; return; }
+    if (!d || d > todayStr()) { $('#km-err').textContent = 'Enter the date of the reading (not in the future).'; return; }
+    if (v.km && km < +v.km && !(await ask({ title: 'Lower than the last reading?', text: `The last reading was <b>${money0(v.km)} km</b>. Save <b>${money0(km)} km</b> anyway?`, ok: 'Save anyway' }))) return;
+    ev.target.disabled = true;
+    try {
+      const up = { plate: c.plate, km, kmAt: d + 'T' + (d === todayStr() ? nowLocal().slice(11, 16) : '12:00'), kmSrc: $('#km-s').value, kmNote: $('#km-n').value.trim() || FV.delete() };
+      await db.doc('carSvc/' + car).set(up, { merge: true });
+      const l = { ...v, km, kmAt: up.kmAt, kmSrc: up.kmSrc }; if ($('#km-n').value.trim()) l.kmNote = $('#km-n').value.trim(); else delete l.kmNote; S.svc.set(car, l);
+      if (b && b.status === 'onrent' && kmLimitOf(b)) { const u = kmUseHtml(b, km, up.kmAt); if (!u.missing && u.extra > 0) { closeSheet(); await ask({ title: '⚠ Client over the KM limit', text: `<div class="km-alert" style="margin:0 0 8px">Extra KM usage <b>${money0(u.extra)} KM</b> so far</div><b>${esc(b.clientName || '')}</b>${b.oldRef ? ' · RA# ' + esc(b.oldRef) : ''}: driven ${money0(u.total)} km in ${u.days} days, allowed ${money0(u.allowed)} km (${esc(kmLimitTxt(b))}).`, ok: 'OK' }); } }
+      closeSheet(); const st = svcState(c); toast(`${c.plate}: ${money0(km)} km saved.${st.left != null ? ` ${st.left > 0 ? money0(st.left) + ' km to next service.' : 'Service is due!'}` : ''}`, st.k === 'due' ? '' : 'ok'); render();
+    } catch (e) { ev.target.disabled = false; $('#km-err').textContent = friendlyError(e); }
+  };
+};
 async function bumpKm(carId, km, src) {
   const n = parseInt(String(km || '').replace(/[^\d]/g, ''), 10); if (!carId || !n) return;
   const cur = (S.svc.get(carId) || {}).km || 0; if (n <= cur) return;
@@ -8835,7 +8935,7 @@ ACT['svc-send'] = ({ car }) => { closeSheet(); ACT.garagein({ car }).then(() => 
 function viewService() {
   if (!isStaff()) return deny();
   const tab = S.svcTab || 'all', q = (S.svcQ || '').trim().toLowerCase(), d = svcDef();
-  const rows = svcCars().map(c => ({ c, st: svcState(c) })).filter(x => tab === 'all' || (tab === 'due' ? x.st.k === 'due' : tab === 'soon' ? x.st.k === 'soon' : x.st.k === 'unset'))
+  const rows = svcCars().map(c => ({ c, st: svcState(c) })).filter(x => tab === 'all' || (tab === 'due' ? x.st.k === 'due' : tab === 'soon' ? x.st.k === 'soon' : tab === 'oldkm' ? (kmAge(x.st.v) ?? 999) > 30 : x.st.k === 'unset'))
     .filter(x => !q || plateHit(x.c.plate, q) || carTitle(x.c).toLowerCase().includes(q))
     .sort((a, b) => ({ due: 0, soon: 1, unset: 2, ok: 3, off: 4 }[a.st.k] - { due: 0, soon: 1, unset: 2, ok: 3, off: 4 }[b.st.k]) || (a.st.left ?? 9e9) - (b.st.left ?? 9e9));
   const all = svcCars().map(c => svcState(c)), n = k => all.filter(x => x.k === k).length;
@@ -8843,14 +8943,14 @@ function viewService() {
   const html = `${S.svcErr ? '<p class="warn">Service data is blocked by the database rules. The admin needs to publish the new Firestore rules (3.62), then reopen the app.</p>' : ''}
     <p class="small muted" style="margin:4px 0 10px">KM is updated from every delivery, return, garage job and NRM. Default: service every <strong>${money0(d.km)} km</strong>, reminder ${money0(d.warn)} km before. The KM decides; ${d.months} months is used only when a car's KM is not known, or when you set a date by hand. Use <b>Next service at</b> on a car after a late service.</p>
     <div class="toolbar">${isAdmin() ? '<button class="btn" data-act="svc-defaults">Default interval</button>' : ''}<button class="btn" data-act="svc-import">Import old records</button><a class="btn" href="#/garages">Garages</a></div>
-    <div class="seg left" role="group" aria-label="Show">${[['all', `All ${all.length}`], ['due', `Due ${n('due')}`], ['soon', `Soon ${n('soon')}`], ['unset', `Not set ${n('unset')}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="svctab" data-t="${k}">${l}</button>`).join('')}</div>
+    <div class="seg left" role="group" aria-label="Show">${[['all', `All ${all.length}`], ['due', `Due ${n('due')}`], ['soon', `Soon ${n('soon')}`], ['unset', `Not set ${n('unset')}`], ['oldkm', `KM older than 30 days ${svcCars().filter(c => (kmAge(S.svc.get(c.id)) ?? 999) > 30).length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="svctab" data-t="${k}">${l}</button>`).join('')}</div>
     <label class="f">Search by plate or car<input id="svc-q" type="search" value="${esc(S.svcQ || '')}" placeholder="9185"></label>
     ${rows.length ? rows.map(({ c, st }) => `<div class="list-row svc-row ${st.k === 'due' ? 'late-row' : ''}"><div class="lr-top"><span><span class="plate">${esc(c.plate)}</span> <strong>${esc(carTitle(c))}</strong></span>
       <span class="svn" title="Set the next service by hand — e.g. after a late service. The system carries on normally after that service is done.">Next service at <input class="svn-km" data-car="${c.id}" inputmode="numeric" value="${st.v.nextServiceKm ? money0(st.v.nextServiceKm) : ''}" placeholder="${st.nextKm ? money0(st.nextKm) : 'KM'}"> km <span class="muted">or by</span> <input type="date" class="svn-d" data-car="${c.id}" value="${esc(st.v.nextServiceDate || '')}"><button class="btn sm" data-act="svn-save" data-car="${c.id}">Set</button>${st.v.nextServiceKm || st.v.nextServiceDate ? `<button class="btn sm" data-act="svn-clear" data-car="${c.id}" title="Back to automatic">↺</button>` : ''}</span>${chip(st)}</div>
-      <div class="svc-grid"><div><span>Current KM</span><strong>${st.v.km ? money0(st.v.km) : '—'}</strong></div><div><span>Last service</span><strong>${st.v.lastServiceKm ? money0(st.v.lastServiceKm) + ' km' : '—'}</strong><em>${st.v.lastServiceDate ? esc(fmtDate(st.v.lastServiceDate)) : ''}${st.v.lastServiceNote ? ` · ${esc(st.v.lastServiceNote)}` : ''}</em></div>
+      <div class="svc-grid"><div><span>Current KM</span><strong>${st.v.km ? money0(st.v.km) : '—'}</strong><em>${esc(kmInfo(st.v))}</em>${kmOldHtml(st.v)}<button class="btn sm" style="margin-top:4px;align-self:flex-start;padding:2px 9px;min-height:0" data-act="km-set" data-car="${c.id}">✎ Update KM</button></div><div><span>Last service</span><strong>${st.v.lastServiceKm ? money0(st.v.lastServiceKm) + ' km' : '—'}</strong><em>${st.v.lastServiceDate ? esc(fmtDate(st.v.lastServiceDate)) : ''}${st.v.lastServiceNote ? ` · ${esc(st.v.lastServiceNote)}` : ''}</em></div>
         <div><span>Next service</span><strong>${st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '—'}</strong>${st.left != null ? `<b class="km-left">${st.left > 0 ? money0(st.left) + ' km left' : money0(-st.left) + ' km over'}</b>` : ''}<em>${st.left != null && (st.k === 'due' || st.k === 'soon') ? '' : st.k === 'due' || st.k === 'soon' ? esc(svcText(st)) : st.src === 'set' ? 'set by hand' : st.src === 'round' ? 'round figure · no service record' : st.every ? 'every ' + money0(st.every) + ' km' : ''}</em></div>
         <div><span>Last tyres</span><strong>${st.v.lastTyreDate ? esc(fmtDate(st.v.lastTyreDate)) : '—'}</strong><em>${[st.v.lastTyreKm ? money0(st.v.lastTyreKm) + ' km' : '', st.v.lastTyres && st.v.lastTyres.size].filter(Boolean).map(esc).join(' · ')}</em><button class="btn sm" style="margin-top:4px;align-self:flex-start;padding:2px 9px;min-height:0" data-act="tyre-set" data-car="${c.id}">✎ Update tyres</button></div></div>
-      <div class="t-actions"><button class="btn sm" data-act="svc-edit" data-car="${c.id}">Update KM / set up</button>${inGarage(c.id) ? '<span class="chip pickup">In garage</span>' : `<button class="btn sm ${st.k === 'due' ? 'primary' : ''}" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Service done</button><a class="btn sm" href="#/car/${c.id}">History</a></div></div>`).join('') : `<div class="empty"><h3>${tab === 'due' ? 'No car is due for service' : 'No cars here'}</h3></div>`}`;
+      <div class="t-actions"><button class="btn sm" data-act="svc-edit" data-car="${c.id}">⚙ Service set-up</button>${inGarage(c.id) ? '<span class="chip pickup">In garage</span>' : `<button class="btn sm ${st.k === 'due' ? 'primary' : ''}" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Service done</button><a class="btn sm" href="#/car/${c.id}">History</a></div></div>`).join('') : `<div class="empty"><h3>${tab === 'due' ? 'No car is due for service' : 'No cars here'}</h3></div>`}`;
   const mount = () => { let t; $('#svc-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.svcQ = e.target.value; render(); const i = $('#svc-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); }); };
   return { title: 'Service and tyres', back: '#/more', html, mount };
 }
@@ -9029,6 +9129,11 @@ function jobReportHtml(g, forPdf) {
       <section><h3>Vehicle</h3>${kv('Car', esc(g.carName))}${kv('Plate', esc(g.plate))}${kv('KM in', g.inKm ? money0(g.inKm) : '')}${kv('KM out', g.outKm ? money0(g.outKm) : '')}${kmRun != null && kmRun > 0 ? kv('KM driven while in garage', money0(kmRun)) : ''}</section>
       <section><h3>Garage</h3>${kv('Name', esc(g.garage))}${kv('Location', esc(gr.location || ''))}${kv('Contact', esc(gr.contact || ''))}${kv('Mobile', esc(gr.mobile || ''))}${kv('Invoice no.', esc(g.invoiceNo || ''))}</section>
     </div>
+    <section><h3>Description</h3><div class="jr-desc">
+      <p><strong>${esc(jobName(g) || '')}</strong>${g.accident ? ' · 💥 accident' : ''}${g.estCost ? ` · estimate AED ${money(g.estCost)}` : ''}</p>
+      ${g.remarks ? `<p>${esc(g.remarks)}</p>` : '<p class="muted">No details were written when the car was sent. Add them with ✎ Edit.</p>'}
+      ${g.tyrePlan && !g.tyres ? `<p class="muted">Tyres planned: ${esc([g.tyrePlan.qty ? g.tyrePlan.qty + ' tyres' : '', g.tyrePlan.size, g.tyrePlan.brand].filter(Boolean).join(' · '))}</p>` : ''}
+      ${g.outNotes ? `<p><strong>Work done:</strong> ${esc(g.outNotes)}</p>` : ''}</div></section>
     <section class="jr-time"><h3>Timeline</h3><div class="jr-tl">
       <div><span class="jr-lbl">Sent to garage</span><strong>${esc(fmtDT(g.inAt))}</strong><em>by ${esc(g.createdBy || '-')}</em></div>
       <div class="jr-days">${days ? `<strong>${days}</strong><span>day${days === 1 ? '' : 's'} off the road</span>` : `<strong>${esc(durText(parseDT(g.outAt || nowLocal()) - parseDT(g.inAt)))}</strong><span>off the road</span>`}</div>
@@ -9038,14 +9143,13 @@ function jobReportHtml(g, forPdf) {
       ${lines.map((l, i) => { const v = l.vat ? r2(l.amount * vr / 100) : 0; return `<tr><td>${i + 1}</td><td>${esc(l.cat)}</td><td>${esc(l.desc || '')}</td><td class="r num">${money(l.amount)}</td><td class="r num">${l.vat ? money(v) : '—'}</td><td class="r num">${money(r2(l.amount + v))}</td></tr>`; }).join('')}</tbody>
       <tfoot><tr class="p-sub"><td colspan="3">Subtotal</td><td class="r num">${money(g.net || 0)}</td><td class="r num">${money(g.vatAmt || 0)}</td><td class="r num">${money(g.actualCost || 0)}</td></tr><tr class="p-total"><td colspan="5">Total cost</td><td class="r num">AED ${money(g.actualCost || 0)}</td></tr></tfoot></table>`
       : `<p class="muted">${g.status === 'open' ? `Estimated AED ${money(g.estCost || 0)}. The bill is entered when the job is closed.` : `AED ${money(g.actualCost || 0)} (no breakdown entered).`}</p>`}</section>
-    ${g.remarks || g.outNotes ? `<section><h3>Notes</h3>${g.remarks ? `<p><strong>Reported:</strong> ${esc(g.remarks)}</p>` : ''}${g.outNotes ? `<p><strong>Work done:</strong> ${esc(g.outNotes)}</p>` : ''}</section>` : ''}
     ${g.serviceDone ? `<p class="jr-ok">✔ Service done at ${money0(g.outKm)} km. The next service reminder starts from here.</p>` : ''}
   </div>`;
 }
 function viewJob(id) {
   if (!S.job || S.job.id !== id) { S.job = null; loadJob(id).then(render).catch(onErr); return { title: 'Garage job', back: '#/garage', html: loading() }; }
   const g = S.job; if (g.missing) return { title: 'Garage job', back: '#/garage', html: '<div class="empty"><h3>Job not found</h3></div>' };
-  const html = `<section class="card jr-card">${jobReportHtml(g)}<div class="btnrow"><button class="btn primary" data-act="job-pdf" data-id="${g.id}">Report PDF</button><a class="btn" href="#/car/${g.carId}">Car history</a>${g.status === 'open' ? `<button class="btn good" data-act="garageout" data-car="${g.carId}">Close job</button>` : ''}</div></section>`;
+  const html = `<section class="card jr-card">${jobReportHtml(g)}<div class="btnrow">${isStaff() ? `<button class="btn" data-act="job-type" data-id="${g.id}">✎ Edit</button>` : ''}<button class="btn primary" data-act="job-pdf" data-id="${g.id}">Report PDF</button><a class="btn" href="#/car/${g.carId}">Car history</a>${g.status === 'open' ? `<button class="btn good" data-act="garageout" data-car="${g.carId}">Close job</button>` : ''}</div></section>`;
   return { title: `Garage job ${g.no}`, back: S.listHash && /garage|service|car/.test(S.listHash) ? S.listHash : '#/garage', html, wide: true };
 }
 ACT['job-pdf'] = ({ id }) => { const g = S.job && S.job.id === id ? S.job : null; if (!g) return; doPrint(`${printHeader('Garage job report', `${g.no} · ${g.plate}`)}${jobReportHtml(g, true)}${printFoot()}`, false, `${g.no} ${g.plate} garage report`); };
@@ -9064,7 +9168,7 @@ function svcCard(c) {
   const row = (l, val, sub) => `<div class="sv-f"><span>${l}</span><strong>${val || '—'}</strong>${sub ? `<em>${sub}</em>` : ''}</div>`;
   return `<section class="card sv-card"><div class="sv-hd"><div><h2 style="margin:0">Service and repairs</h2><span class="small muted">${esc(c.plate)} · ${esc(carTitle(c))}</span></div><span class="chip ${chip}">${stTxt}</span></div>
     <div class="sv-grid">
-      <div class="sv-box"><h4>Odometer</h4>${row('Current KM', v.km ? money0(v.km) + ' km' : '', v.kmAt ? 'Updated ' + esc(fmtDate(String(v.kmAt).slice(0, 10))) : '')}${row('Service every', st.every ? money0(st.every) + ' km' : '', '')}</div>
+      <div class="sv-box"><h4 style="display:flex;justify-content:space-between;align-items:center">Odometer <button class="btn sm" style="padding:2px 9px;min-height:0;text-transform:none;letter-spacing:0" data-act="km-set" data-car="${c.id}">✎ Update KM</button></h4>${row('Current KM', v.km ? money0(v.km) + ' km' : '', esc(kmInfo(v)) + (v.kmNote ? ' · ' + esc(v.kmNote) : ''))}${kmOldHtml(v)}${row('Service every', st.every ? money0(st.every) + ' km' : '', '')}</div>
       <div class="sv-box"><h4>Next service</h4>${row('Due at', st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '', '')}${st.left != null ? `<b class="km-left">${st.left > 0 ? money0(st.left) + ' km left' : money0(-st.left) + ' km over'}</b>` : ''}
         ${st.nextKm && v.km ? `<div class="sv-bar"><i class="${chip}" style="width:${pct.toFixed(0)}%"></i></div>` : ''}${st.nextDate ? `<div class="small muted">or by ${esc(fmtDate(st.nextDate))}</div>` : ''}</div>
       <div class="sv-box"><h4>Last service</h4>${row('Date / KM', [v.lastServiceDate ? esc(fmtDate(v.lastServiceDate)) : '', v.lastServiceKm ? money0(v.lastServiceKm) + ' km' : ''].filter(Boolean).join(' · '), v.lastServiceNote ? esc(v.lastServiceNote) : '')}</div>
@@ -9090,13 +9194,14 @@ ACT['job-type'] = ({ id }) => {
       <div class="grid2"><label class="f">Tyre cost (AED)<input id="jt-tc" type="number" inputmode="decimal" value="${esc(t.cost || cost || '')}"></label><label class="f">KM<input id="jt-tk" inputmode="numeric" value="${esc(g.outKm || g.inKm || '')}"></label></div>
       <p class="small muted" style="margin:0">If this is the car's latest tyre change, the car's "Last tyres" is updated too.</p></div>
     <div id="jt-sv" class="jl-box" ${/^(Oil change|Service)$/.test(g.purpose) ? '' : 'hidden'}><label class="check"><input type="checkbox" id="jt-svd" ${g.serviceDone ? 'checked' : ''}> <span>Count this as the car's last service (${esc(fmtDate(String(g.outAt || g.inAt).slice(0, 10)))}${g.outKm || g.inKm ? ', ' + money0(g.outKm || g.inKm) + ' km' : ''})</span></label></div>
+    <label class="f">Description — what to do / what was found<textarea id="jt-rem" rows="3">${esc(g.remarks || '')}</textarea></label>
     <p class="err" id="jt-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="jt-save">Save</button></div>`);
   const o = document.querySelector('#overlay') || document; let pur = g.purpose || '', rt = g.repairType || '';
   o.querySelectorAll('#jt-p .gi-wb').forEach(b => b.onclick = () => { pur = b.dataset.v; o.querySelectorAll('#jt-p .gi-wb').forEach(x => x.classList.toggle('on', x === b)); $('#jt-rep').hidden = pur !== 'Repair'; $('#jt-ty').hidden = pur !== 'Tyres'; $('#jt-sv').hidden = !/^(Oil change|Service)$/.test(pur); });
   o.querySelectorAll('#jt-rt .gi-wb').forEach(b => b.onclick = () => { rt = b.dataset.r; o.querySelectorAll('#jt-rt .gi-wb').forEach(x => x.classList.toggle('on', x === b)); });
   $('#jt-save').onclick = async ev => {
     if (pur === 'Repair' && !rt) { $('#jt-err').textContent = 'Choose what kind of repair.'; return; }
-    const upd = { purpose: pur, repairType: pur === 'Repair' ? rt : FV.delete(), editedBy: S.me.name, editedAt: nowLocal() };
+    const upd = { purpose: pur, repairType: pur === 'Repair' ? rt : FV.delete(), remarks: $('#jt-rem').value.trim(), editedBy: S.me.name, editedAt: nowLocal() };
     const car = S.cars.find(x => x.id === g.carId), v = S.svc.get(g.carId) || {}, day = String(g.outAt || g.inAt).slice(0, 10), svcUp = {};
     if (pur === 'Tyres') {
       const ty = { qty: +$('#jt-tq').value, size: $('#jt-ts').value.trim(), brand: $('#jt-tb').value.trim(), cost: r2(parseFloat($('#jt-tc').value) || 0), garage: g.garage || '' }, tk = parseInt(($('#jt-tk').value || '').replace(/[^\d]/g, ''), 10) || 0;
