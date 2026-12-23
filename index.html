@@ -1223,6 +1223,19 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 @media (prefers-reduced-motion:reduce){.svl tbody tr.svl-due td{animation:none}}.svl-left{color:#C8102E;font-weight:800;font-size:14px}.svl-left.over{background:#FDECEC;border-radius:6px;padding:1px 6px;display:inline-block}
 .svl-cat td{position:sticky;top:34px;z-index:1;background:#F8F3E8!important;font-weight:800;font-size:12.5px;padding:6px 10px;border-bottom:1px solid #EADFC6;border-right:0}.svl-cat .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
 .svl-old{color:#B45309;font-weight:700}.svl-act{white-space:nowrap}.svl-act .btn{padding:3px 9px;min-height:0;margin-left:3px;font-size:12px}
+.it-ed{border:1px solid #E3E7ED;border-radius:10px;padding:8px;margin-top:6px;background:#FBFCFD}
+.it-hd{display:grid;grid-template-columns:24px 42% 1fr 30px;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0 2px 4px}
+#gi-items,#jt-items{counter-reset:it}.it-row{display:grid;grid-template-columns:24px 42% 1fr 30px;gap:6px;align-items:center;margin-bottom:6px;counter-increment:it}
+.it-row::before{content:counter(it);font-weight:700;color:var(--muted);text-align:center;font-size:13px}
+.it-row select,.it-row input{width:100%;min-width:0;padding:8px 9px;border:1px solid #D5DAE1;border-radius:8px;font:inherit;font-size:14px;background:#fff}
+.it-x{border:0;background:#F1F3F6;border-radius:8px;height:34px;cursor:pointer;color:#8A2A2A}
+.it-t{width:100%;border-collapse:collapse;font-size:13px;margin:2px 0 4px}.it-t th{text-align:left;background:#16324F;color:#fff;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;padding:5px 8px}.it-t td{padding:6px 8px;border-bottom:1px solid #EADFC6;vertical-align:top}.it-t tr:last-child td{border-bottom:0}
+@media (max-width:560px){.it-hd{display:none}.it-row{grid-template-columns:20px 1fr 30px}.it-row .it-desc{grid-column:2/3}}
+.pv-bar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-right:40px;padding-bottom:10px;border-bottom:1px solid #E3E7ED}
+.pv-acts{display:flex;gap:6px;flex-wrap:wrap}.pv-acts .btn[aria-disabled=true],.pv-acts .btn:disabled{opacity:.45;pointer-events:none}
+.pv-wrap{background:#E9EDF2;border-radius:10px;padding:12px;margin-top:10px;max-height:calc(100vh - 210px);overflow:auto;display:flex;justify-content:center}
+.pv-scale{position:relative;flex:0 0 auto}.pv-doc{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.15);padding:18px 20px;transform-origin:top left;position:absolute;top:0;left:0}
+.pdf-spin.sm{display:inline-block;width:12px;height:12px;border-width:2px;vertical-align:-2px;margin:0 4px 0 0}
 .km-box{border:1px solid #E6EAF0;border-radius:12px;padding:10px 12px;margin-top:10px;background:#FBFCFD}.km-box h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#0B3D6E}
 .km-t{width:100%;border-collapse:collapse;font-size:13px}.km-t th{text-align:left;font-size:11px;color:var(--muted);padding:4px 6px;border-bottom:1px solid #E3E7ED}.km-t td{padding:5px 6px;border-bottom:1px solid #EEF1F4}.km-t .r{text-align:right}.km-t .tot td{font-weight:800;background:#F8F3E8}
 .km-alert{margin-top:8px;padding:9px 12px;border-radius:10px;background:#FDECEC;border:1.5px solid #C8102E;color:#C8102E;font-weight:800;font-size:15px;letter-spacing:.02em}
@@ -1848,7 +1861,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.83-2026';
+const APP_VERSION = '4.84-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -5946,7 +5959,13 @@ async function pdfToWhatsApp(file, url, name, text, canShare) {
 async function doPrint(html, landscape, fileName, forceFile, waText) {
   const name = (fileName || BR.short).replace(/[\\/:*?"<>|]+/g, '-').trim() + '.pdf';
   if (!forceFile && !useFilePdf()) return browserPrint(html, landscape);
-  openSheet(`<h2>Preparing PDF…</h2><p class="muted">${esc(name)}</p><div class="pdf-spin" aria-hidden="true"></div>`);
+  /* 4.84: one click — the report shows at once, with Share / WhatsApp, Download, Open and Print ready as soon as the PDF is made */
+  const pv = waText != null ? null : openSheet(`<div class="pv-bar"><div><h2 style="margin:0">${esc(name.replace(/\.pdf$/, ''))}</h2><span class="small muted" id="pv-st"><span class="pdf-spin sm" aria-hidden="true"></span> Preparing PDF…</span></div>
+      <div class="pv-acts"><button class="btn primary" id="pv-share" disabled>📤 Share / WhatsApp</button><a class="btn" id="pv-dl" aria-disabled="true">⬇ Download</a><a class="btn" id="pv-open" target="_blank" rel="noopener" aria-disabled="true">Open PDF</a><button class="btn" id="pv-print">🖨 Print</button></div></div>
+    <div class="pv-wrap"><div class="pv-scale"><div class="pdf-doc pv-doc" style="width:${landscape ? 1062 : 733}px">${html}</div></div></div>`, { wide: true });
+  if (!pv) openSheet(`<h2>Preparing PDF…</h2><p class="muted">${esc(name)}</p><div class="pdf-spin" aria-hidden="true"></div>`);
+  if (pv) { const fit = () => { const w = pv.querySelector('.pv-wrap'), d = pv.querySelector('.pv-doc'), sc = pv.querySelector('.pv-scale'); if (!w || !d) return; const k = Math.min(1, (w.clientWidth - 24) / d.offsetWidth); d.style.transform = `scale(${k})`; sc.style.height = (d.offsetHeight * k) + 'px'; sc.style.width = (d.offsetWidth * k) + 'px'; }; fit(); setTimeout(fit, 200); pv.querySelectorAll('.pv-doc img').forEach(i => i.addEventListener('load', fit));
+    pv.querySelector('#pv-print').onclick = () => browserPrint(html, landscape); }
   let wrap;
   try {
     if (!window.html2pdf) { try { await loadScript(window.H2P_URL || 'html2pdf.bundle.min.js'); } catch (e) { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'); } }
@@ -5969,6 +5988,15 @@ async function doPrint(html, landscape, fileName, forceFile, waText) {
     const url = URL.createObjectURL(blob);
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
     if (waText != null) { pdfToWhatsApp(file, url, name, waText, canShare); return; }
+    if (pv && document.body.contains(pv)) {
+      const st = pv.querySelector('#pv-st'); st.textContent = `PDF ready · ${Math.max(1, Math.round(blob.size / 1024))} KB`;
+      const sh = pv.querySelector('#pv-share'), dl = pv.querySelector('#pv-dl'), op = pv.querySelector('#pv-open');
+      dl.href = url; dl.download = name; dl.removeAttribute('aria-disabled'); op.href = url; op.removeAttribute('aria-disabled');
+      if (canShare) { sh.disabled = false; sh.onclick = async () => { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing was blocked. Use Download instead.'); } }; }
+      else { sh.disabled = false; sh.textContent = '📤 WhatsApp'; sh.onclick = () => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(name + ' — the PDF is downloaded, attach it here.'), '_blank'), 400); }; }
+      return;
+    }
+    if (pv) return;
     const o = openSheet(`<h2>PDF ready</h2><p class="muted" style="margin:4px 0 0">${esc(name)}, ${Math.max(1, Math.round(blob.size / 1024))} KB</p>
       <div class="btnrow">${canShare ? '<button class="btn primary" id="pdf-share">Share or save</button>' : ''}<a class="btn ${canShare ? '' : 'primary'}" id="pdf-open" href="${url}" target="_blank" rel="noopener">Open PDF</a><a class="btn" href="${url}" download="${esc(name)}">Download</a></div>
       <p class="small muted" style="margin:10px 0 0">${canShare ? 'Share or save sends it to WhatsApp, email, Files or Print.' : 'Open PDF shows it, and from there you can share or print it.'}</p>
@@ -8474,11 +8502,28 @@ const REASONS = ['Repair', 'Oil change / service', 'Accident', 'Customer request
 /* 4.74: a Repair always says what kind — service / oil change, tyres and accidents are their own heads */
 const REPAIR_TYPES = ['Engine', 'Gearbox', 'AC', 'Electrical / battery', 'Brakes', 'Suspension / steering', 'Body / glass', 'Other repair'];
 /* 4.83: one garage visit can have several items (e.g. Oil change + Repair (Brakes) + Paint and body) */
+/* 4.84: garage work as an item list (like invoice lines): Item (dropdown) + Description */
+const ITEM_OPTS = [['Service', [['Oil change', 'Oil change'], ['Service', 'Service (periodic)']]], ['Tyres', [['Tyres', 'Tyres']]],
+  ['Repair', REPAIR_TYPES.map(r => ['Repair|' + r, 'Repair — ' + r])], ['Accident / body', [['Accident repair', 'Accident repair'], ['Paint and body', 'Paint and body']]], ['Other', [['Registration / inspection', 'Registration / inspection'], ['Other', 'Other']]]];
+const itemKey = it => it.p === 'Repair' ? 'Repair|' + (it.r || 'Other repair') : it.p;
+const itemLabel = it => it.p === 'Repair' ? 'Repair — ' + (it.r || 'Other repair') : it.p === 'Service' ? 'Service (periodic)' : it.p;
+const itemsOf = g => g && g.items && g.items.length ? g.items : (() => { const ps = g && g.purposes && g.purposes.length ? g.purposes : g && g.purpose ? [String(g.purpose).replace(/ · .*/, '')] : [], rs = g && g.repairTypes && g.repairTypes.length ? g.repairTypes : g && g.repairType ? [g.repairType] : [];
+  return ps.flatMap(p => p === 'Repair' ? (rs.length ? rs : ['Other repair']).map(r => ({ p, r, d: '' })) : PURPOSES.includes(p) ? [{ p, d: '' }] : []); })();
+const itemRowHtml = (it = {}) => `<div class="it-row"><select class="it-type"><option value="">Choose item…</option>${ITEM_OPTS.map(([grp, list]) => `<optgroup label="${grp}">${list.map(([v, l]) => `<option value="${esc(v)}" ${it.p && itemKey(it) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select><input class="it-desc" placeholder="Description — e.g. brake pads front" value="${esc(it.d || '')}"><button type="button" class="it-x" aria-label="Remove item">✕</button></div>`;
+const itemsEditorHtml = (pfx, items) => `<div class="it-ed"><div class="it-hd"><span>#</span><span>Item</span><span>Description</span><span></span></div><div id="${pfx}-items">${(items && items.length ? items : [{}]).map(itemRowHtml).join('')}</div><button type="button" class="btn sm" id="${pfx}-iadd">＋ Add item</button></div>`;
+const readItems = (root, pfx) => [...root.querySelectorAll('#' + pfx + '-items .it-row')].map(r => { const v = r.querySelector('.it-type').value, d = r.querySelector('.it-desc').value.trim(); if (!v) return null; const [p, rr] = v.split('|'); return { p, ...(rr ? { r: rr } : {}), d }; }).filter(Boolean);
+function wireItems(root, pfx, onChange) {
+  const box = root.querySelector('#' + pfx + '-items'); if (!box) return;
+  root.querySelector('#' + pfx + '-iadd').onclick = () => { box.insertAdjacentHTML('beforeend', itemRowHtml({})); box.lastElementChild.querySelector('select').focus(); onChange && onChange(); };
+  box.addEventListener('click', e => { const x = e.target.closest('.it-x'); if (x) { if (box.children.length > 1) x.closest('.it-row').remove(); else { x.closest('.it-row').querySelector('select').value = ''; x.closest('.it-row').querySelector('.it-desc').value = ''; } onChange && onChange(); } });
+  box.addEventListener('change', () => onChange && onChange());
+}
+const itemsTableHtml = g => { const it = itemsOf(g); return it.length ? `<table class="it-t"><thead><tr><th style="width:34px">#</th><th style="width:34%">Item</th><th>Description</th></tr></thead><tbody>${it.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(itemLabel(x))}</b></td><td>${esc(x.d || '—')}</td></tr>`).join('')}</tbody></table>` : ''; };
 const purposesOf = g => g && g.purposes && g.purposes.length ? g.purposes : g && g.purpose ? [g.purpose] : [];
 const repairTypesOf = g => g && g.repairTypes && g.repairTypes.length ? g.repairTypes : g && g.repairType ? [g.repairType] : [];
 const hasP = (g, k) => purposesOf(g).some(p => jobType({ purpose: p }) === k);
 const purposeText = (list, rts) => list.map(p => p === 'Repair' && rts.length ? `Repair (${rts.join(', ')})` : p).join(' + ');
-const jobName = g => g && g.purposes && g.purposes.length ? purposeText(g.purposes, repairTypesOf(g)) : (g && g.purpose || '') + (g && g.repairType ? ' · ' + g.repairType : '');
+const jobName = g => g && g.items && g.items.length ? purposeText([...new Set(g.items.map(x => x.p))], [...new Set(g.items.filter(x => x.p === 'Repair').map(x => x.r || 'Other repair'))]) : g && g.purposes && g.purposes.length ? purposeText(g.purposes, repairTypesOf(g)) : (g && g.purpose || '') + (g && g.repairType ? ' · ' + g.repairType : '');
 const PURPOSES = ['Oil change', 'Service', 'Repair', 'Tyres', 'Accident repair', 'Paint and body', 'Registration / inspection', 'Other'];
 const needsGarage = r => /repair|oil|service|accident/i.test(r || '');
 const garageNames = () => [...new Set([...(S.garageAll || []), ...S.garage.values()].filter(g => !isNrm(g)).map(g => g.garage).filter(Boolean))].sort();
@@ -8613,7 +8658,7 @@ ACT.garagein = async ({ car }) => {
     ${pre ? `<p style="margin:4px 0 0">${`<span class="plate big">${esc(pre.plate)}</span>`} ${esc(carTitle(pre))}</p>` : `<label class="f">Type plate<input id="gi-pq" autocomplete="off" autocapitalize="characters" placeholder="9185"></label>
       <label class="f">Car<select id="gi-car"><option value="">Choose the car</option>${S.cars.filter(c => c.active !== false && !inGarage(c.id)).sort(byPlateSort).map(c => `<option value="${c.id}">${esc(c.plate)}, ${esc(carTitle(c))}</option>`).join('')}</select></label>`}
     <div class="f"><span>Reason — why is it going? <b style="color:#B42318">*</b></span><input type="hidden" id="gi-purpose" value="">
-      <span class="small muted" style="font-weight:500"> — tap all that apply</span><div class="gi-why">${PURPOSES.map(p => `<button type="button" class="gi-wb" data-v="${esc(p)}">${{ 'Oil change': '🛢', Service: '🔧', Repair: '🛠', Tyres: '🛞', 'Accident repair': '💥', 'Paint and body': '🎨', 'Registration / inspection': '📋', Other: '•' }[p] || ''} ${esc(p)}</button>`).join('')}</div></div>
+      <span class="small muted" style="font-weight:500"> — add one line for each item of work</span>${itemsEditorHtml('gi', [])}</div>
     <div id="gi-rep" class="jl-box" hidden><h3>🛠 What kind of repair? <b style="color:#B42318">*</b></h3><div class="gi-why" id="gi-rt">${REPAIR_TYPES.map(r => `<button type="button" class="gi-wb" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div><p class="small muted" style="margin:6px 0 0">Oil change / service, tyres and accidents have their own buttons above.</p></div>
     <div id="gi-tyre" class="jl-box" hidden><h3>🛞 Tyres</h3><div class="grid2"><label class="f">How many<select id="gi-tq">${[1, 2, 3, 4, 5].map(n => `<option ${n === 4 ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="f">Size<input id="gi-ts" placeholder="275/55 R20"></label></div>
       <label class="f">Brand (optional)<input id="gi-tb" placeholder="Michelin"></label><p class="small muted">Filled in again when the car comes back; the car's last tyre change (date, KM, size, cost) updates by itself.</p></div>
@@ -8633,10 +8678,11 @@ ACT.garagein = async ({ car }) => {
     <div id="gi-warn"></div><p class="err" id="gi-err"></p>
     <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn primary" id="gi-save">Send to garage</button></div>`);
   const carId = () => pre ? pre.id : $('#gi-car').value;
-  o.querySelectorAll('.gi-wb[data-v]').forEach(b => b.onclick = () => { b.classList.toggle('on'); const sel = [...o.querySelectorAll('.gi-wb[data-v].on')].map(x => x.dataset.v); $('#gi-purpose').value = sel.join('|'); $('#gi-err').textContent = '';
-    const ty = sel.includes('Tyres'); $('#gi-tyre').hidden = !ty; $('#gi-rep').hidden = !sel.includes('Repair');
+  const itemSync = () => { const it = readItems(o, 'gi'), sel = [...new Set(it.map(x => x.p))]; $('#gi-purpose').value = sel.join('|'); o.dataset.rt = [...new Set(it.filter(x => x.p === 'Repair').map(x => x.r))].join('|'); $('#gi-err').textContent = '';
+    const ty = sel.includes('Tyres'); $('#gi-tyre').hidden = !ty;
     const ac = sel.includes('Accident repair'); $('#gi-acc').hidden = !ac; if (ac) accLoad();
-    if (ty) { const lt = (S.svc.get(carId()) || {}).lastTyres; if (lt && !$('#gi-ts').value) { $('#gi-ts').value = lt.size || ''; $('#gi-tb').value = lt.brand || ''; } } });
+    if (ty) { const lt = (S.svc.get(carId()) || {}).lastTyres; if (lt && !$('#gi-ts').value) { $('#gi-ts').value = lt.size || ''; $('#gi-tb').value = lt.brand || ''; } } };
+  wireItems(o, 'gi', itemSync); o._itemSync = itemSync;
   /* 4.70: the agreements this car was on, newest first — the one covering the accident date is chosen for you */
   let accBks = [], accFor = '';
   const accPick = () => { const d = `${$('#ga-d').value}T${$('#ga-t').value || '12:00'}`, sel = $('#ga-bk');
@@ -8646,7 +8692,6 @@ ACT.garagein = async ({ car }) => {
     try { const sn = await db.collection('bookings').where('carId', '==', id).get(); accBks = sn.docs.map(d => ({ id: d.id, ...d.data() })).filter(b => b.status !== 'cancelled' && (b.deliveredAt || b.status === 'onrent' || b.status === 'closed' || b.status === 'returned')).sort((a, c) => String(c.deliveredAt || c.deliveryAt).localeCompare(String(a.deliveredAt || a.deliveryAt))).slice(0, 25); } catch (e) { accBks = []; }
     sel.innerHTML = `<option value="">— No client (staff / NRM / parked) —</option>${accBks.map(b => `<option value="${esc(b.id)}">${esc(b.oldRef ? 'RA# ' + b.oldRef : b.ref)} · ${esc(b.clientName || '')} · ${esc(fmtDate(String(b.deliveredAt || b.deliveryAt).slice(0, 10)))} → ${esc(fmtDate(String(b.pickedUpAt || b.pickupAt || '').slice(0, 10)))}${b.status === 'onrent' ? ' (with client)' : ''}</option>`).join('')}`;
     accPick(); };
-  o.querySelectorAll('#gi-rt .gi-wb').forEach(b => b.onclick = () => { b.classList.toggle('on'); o.dataset.rt = [...o.querySelectorAll('#gi-rt .gi-wb.on')].map(x => x.dataset.r).join('|'); });
   o.querySelectorAll('#ga-fault .gi-wb').forEach(b => b.onclick = () => { o.querySelectorAll('#ga-fault .gi-wb').forEach(x => x.classList.toggle('on', x === b)); o.dataset.fault = b.dataset.f;
     $('#ga-client').hidden = b.dataset.f !== 'client'; $('#ga-third').hidden = b.dataset.f !== 'third'; });
   ['#ga-d', '#ga-t'].forEach(x => o.querySelector(x).addEventListener('change', accPick));
@@ -8672,8 +8717,7 @@ ACT.garagein = async ({ car }) => {
     const id = carId(), c = S.cars.find(x => x.id === id), g = garageRead('gi');
     if (!c) { $('#gi-err').textContent = 'Choose the car.'; return; }
     if (!(await freeCheck(id, 'send it to the garage'))) return;
-    if (!$('#gi-purpose').value) { $('#gi-err').textContent = 'Choose the reason: oil change, service, repair, tyres or other.'; o.querySelector('.gi-why').scrollIntoView({ block: 'center' }); return; }
-    if ($('#gi-purpose').value.split('|').includes('Repair') && !o.dataset.rt) { $('#gi-err').textContent = 'Choose what kind of repair: engine, gearbox, AC, electrical, brakes…'; o.querySelector('#gi-rep').scrollIntoView({ block: 'center' }); return; }
+    if (!$('#gi-purpose').value) { $('#gi-err').textContent = 'Add at least one item: choose it from the list (oil change, service, repair…).'; o.querySelector('#gi-items').scrollIntoView({ block: 'center' }); return; }
     if (!g.garage) { $('#gi-err').textContent = 'Choose the garage from the list. If it is new, tap + Add garage first.'; return; }
     ev.target.disabled = true;
     try {
@@ -8688,7 +8732,7 @@ ACT.garagein = async ({ car }) => {
           ...(f === 'client' ? { charge: amt, chargeTo: amt ? $('#ga-to').value : '' } : {}), ...(f === 'third' ? { recovery: { expected: r2(parseFloat($('#ga-rec').value) || 0), status: 'pending', received: 0, receivedAt: '' } } : {}) };
         if (f === 'client' && amt && $('#ga-to').value && !bk) { ev.target.disabled = false; $('#gi-err').textContent = 'Choose the agreement / client, so the charge can be added.'; return; }
       }
-      await db.collection('garage').add(garageDoc(c, g, pur, inAt, no, { ...(tyrePlan ? { tyrePlan } : {}), ...(acc ? { accident: acc } : {}), purposes: purs, ...(rts.length && purs.includes('Repair') ? { repairTypes: rts, repairType: rts[0] } : {}) }));
+      await db.collection('garage').add(garageDoc(c, g, pur, inAt, no, { ...(tyrePlan ? { tyrePlan } : {}), ...(acc ? { accident: acc } : {}), purposes: purs, items: readItems(o, 'gi'), ...(rts.length && purs.includes('Repair') ? { repairTypes: rts, repairType: rts[0] } : {}) }));
       if (acc && acc.fault === 'client' && acc.charge && acc.chargeTo === 'agreement') {
         const item = { type: 'damage', label: `Accident excess · ${no} · ${fmtDate(acc.at.slice(0, 10))}`, amount: acc.charge, stage: 'later', at: nowLocal(), by: S.me.name, garageNo: no };
         try { await db.doc('finance/' + acc.bookingId).set({ extras: FV.arrayUnion(item) }, { merge: true });
@@ -8979,7 +9023,7 @@ ACT['svc-done'] = async ({ car }) => {
     } catch (e) { ev.target.disabled = false; $('#sdn-err').textContent = friendlyError(e); }
   };
 };
-ACT['svc-send'] = ({ car }) => { closeSheet(); ACT.garagein({ car }).then(() => { const sb = document.querySelector('.gi-wb[data-v="Service"]'); if (sb) sb.click(); const k = $('#gi-gkm'), v = S.svc.get(car); if (k && v && v.km) k.value = v.km; }); };
+ACT['svc-send'] = ({ car }) => { closeSheet(); ACT.garagein({ car }).then(() => { const sel = document.querySelector('#gi-items .it-type'); const o = $('#overlay'); if (sel) { sel.value = 'Oil change'; o && o._itemSync && o._itemSync(); } const k = $('#gi-gkm'), v = S.svc.get(car); if (k && v && v.km) k.value = v.km; }); };
 
 /* ---------- Service and tyres page ---------- */
 function viewService() {
@@ -9188,8 +9232,9 @@ function jobReportHtml(g, forPdf) {
       <section><h3>Garage</h3>${kv('Name', esc(g.garage))}${kv('Location', esc(gr.location || ''))}${kv('Contact', esc(gr.contact || ''))}${kv('Mobile', esc(gr.mobile || ''))}${kv('Invoice no.', esc(g.invoiceNo || ''))}</section>
     </div>
     <section><h3>Description</h3><div class="jr-desc">
-      <p><strong>${esc(jobName(g) || '')}</strong>${g.accident ? ' · 💥 accident' : ''}${g.estCost ? ` · estimate AED ${money(g.estCost)}` : ''}</p>
-      ${g.remarks ? `<p>${esc(g.remarks)}</p>` : '<p class="muted">No details were written when the car was sent. Add them with ✎ Edit.</p>'}
+      ${itemsTableHtml(g) || `<p><strong>${esc(jobName(g) || '')}</strong></p>`}
+      ${g.accident || g.estCost ? `<p class="muted">${g.accident ? '💥 accident' : ''}${g.accident && g.estCost ? ' · ' : ''}${g.estCost ? `estimate AED ${money(g.estCost)}` : ''}</p>` : ''}
+      ${g.remarks ? `<p><strong>Notes:</strong> ${esc(g.remarks)}</p>` : ''}
       ${g.tyrePlan && !g.tyres ? `<p class="muted">Tyres planned: ${esc([g.tyrePlan.qty ? g.tyrePlan.qty + ' tyres' : '', g.tyrePlan.size, g.tyrePlan.brand].filter(Boolean).join(' · '))}</p>` : ''}
       ${g.outNotes ? `<p><strong>Work done:</strong> ${esc(g.outNotes)}</p>` : ''}</div></section>
     <section class="jr-time"><h3>Timeline</h3><div class="jr-tl">
@@ -9242,26 +9287,24 @@ ACT['svc-all'] = ({ car }) => { S.svcAll = car; render(); };
 document.addEventListener('click', e => { const tr = e.target.closest && e.target.closest('.sv-t tr[data-href]'); if (tr && !e.target.closest('a,button')) location.hash = tr.dataset.href; });
 /* 4.74: change a garage visit's type after the fact (e.g. it was tyres but saved as Repair) — tyres update the car's last tyre change */
 ACT['job-type'] = ({ id }) => {
-  const g = ((S.hist && S.hist.garage) || []).find(x => x.id === id) || (S.job && S.job.id === id ? S.job : null); if (!g) return;
+  const g = (S.job && S.job.id === id ? S.job : null) || ((S.hist && S.hist.garage) || []).find(x => x.id === id); if (!g) return;
   const t = g.tyres || g.tyrePlan || {}, cost = +g.actualCost || 0;
   openSheet(`<h2>✎ Edit garage visit ${esc(g.no || '')}</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(g.plate)}</span> ${esc(g.carName || '')} · ${esc(fmtDate(String(g.inAt).slice(0, 10)))} · ${esc(g.garage || '')}${cost ? ` · AED ${money(cost)}` : ''}</p>
-    <div class="f"><span>Items done in this visit <span class="small muted" style="font-weight:500">— tap all that apply</span></span><div class="gi-why" id="jt-p">${PURPOSES.map(p => `<button type="button" class="gi-wb ${purposesOf(g).includes(p) ? 'on' : ''}" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>
-    <div id="jt-rep" class="jl-box" ${purposesOf(g).includes('Repair') ? '' : 'hidden'}><h3>🛠 What kind of repair? <span class="small muted" style="font-weight:500">— one or more</span></h3><div class="gi-why" id="jt-rt">${REPAIR_TYPES.map(r => `<button type="button" class="gi-wb ${repairTypesOf(g).includes(r) ? 'on' : ''}" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div></div>
-    <div id="jt-ty" class="jl-box" ${purposesOf(g).includes('Tyres') ? '' : 'hidden'}><h3>🛞 Tyres</h3>
+    <div class="f"><span>Items of work in this visit</span>${itemsEditorHtml('jt', itemsOf(g))}</div>
+    <div id="jt-ty" class="jl-box" ${itemsOf(g).some(x => x.p === 'Tyres') ? '' : 'hidden'}><h3>🛞 Tyres</h3>
       <div class="grid3"><label class="f">Qty<select id="jt-tq">${[1, 2, 3, 4, 5].map(n => `<option ${+(t.qty || 4) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="f">Size<input id="jt-ts" value="${esc(t.size || '')}" placeholder="205/55 R16"></label><label class="f">Brand<input id="jt-tb" value="${esc(t.brand || '')}" placeholder="Michelin"></label></div>
       <div class="grid2"><label class="f">Tyre cost (AED)<input id="jt-tc" type="number" inputmode="decimal" value="${esc(t.cost || cost || '')}"></label><label class="f">KM<input id="jt-tk" inputmode="numeric" value="${esc(g.outKm || g.inKm || '')}"></label></div>
       <p class="small muted" style="margin:0">If this is the car's latest tyre change, the car's "Last tyres" is updated too.</p></div>
-    <div id="jt-sv" class="jl-box" ${purposesOf(g).some(p => /^(Oil change|Service)$/.test(p)) ? '' : 'hidden'}><label class="check"><input type="checkbox" id="jt-svd" ${g.serviceDone ? 'checked' : ''}> <span>Count this as the car's last service (${esc(fmtDate(String(g.outAt || g.inAt).slice(0, 10)))}${g.outKm || g.inKm ? ', ' + money0(g.outKm || g.inKm) + ' km' : ''})</span></label></div>
-    <label class="f">Description — what to do / what was found<textarea id="jt-rem" rows="3">${esc(g.remarks || '')}</textarea></label>
+    <div id="jt-sv" class="jl-box" ${itemsOf(g).some(x => /^(Oil change|Service)$/.test(x.p)) ? '' : 'hidden'}><label class="check"><input type="checkbox" id="jt-svd" ${g.serviceDone ? 'checked' : ''}> <span>Count this as the car's last service (${esc(fmtDate(String(g.outAt || g.inAt).slice(0, 10)))}${g.outKm || g.inKm ? ', ' + money0(g.outKm || g.inKm) + ' km' : ''})</span></label></div>
+    <label class="f">General notes — optional<textarea id="jt-rem" rows="2">${esc(g.remarks || '')}</textarea></label>
     <p class="err" id="jt-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="jt-save">Save</button></div>`);
-  const o = document.querySelector('#overlay') || document; let purs = [...purposesOf(g)].filter(p => PURPOSES.includes(p)), rts = [...repairTypesOf(g)];
-  o.querySelectorAll('#jt-p .gi-wb').forEach(b => b.onclick = () => { b.classList.toggle('on'); purs = [...o.querySelectorAll('#jt-p .gi-wb.on')].map(x => x.dataset.v); $('#jt-rep').hidden = !purs.includes('Repair'); $('#jt-ty').hidden = !purs.includes('Tyres'); $('#jt-sv').hidden = !purs.some(p => /^(Oil change|Service)$/.test(p)); });
-  o.querySelectorAll('#jt-rt .gi-wb').forEach(b => b.onclick = () => { b.classList.toggle('on'); rts = [...o.querySelectorAll('#jt-rt .gi-wb.on')].map(x => x.dataset.r); });
+  const o = $('#overlay') || document; let purs = [], rts = [];
+  const sync = () => { const it = readItems(o, 'jt'); purs = [...new Set(it.map(x => x.p))]; rts = [...new Set(it.filter(x => x.p === 'Repair').map(x => x.r))]; $('#jt-ty').hidden = !purs.includes('Tyres'); $('#jt-sv').hidden = !purs.some(p => /^(Oil change|Service)$/.test(p)); };
+  wireItems(o, 'jt', sync); sync();
   $('#jt-save').onclick = async ev => {
-    if (!purs.length) { $('#jt-err').textContent = 'Choose at least one item.'; return; }
-    if (purs.includes('Repair') && !rts.length) { $('#jt-err').textContent = 'Choose what kind of repair.'; return; }
+    sync(); if (!purs.length) { $('#jt-err').textContent = 'Add at least one item.'; return; }
     const rk = purs.includes('Repair') ? rts : [], pur = purposeText(purs, rk);
-    const upd = { purpose: pur, purposes: purs, repairTypes: rk.length ? rk : FV.delete(), repairType: rk.length ? rk[0] : FV.delete(), remarks: $('#jt-rem').value.trim(), editedBy: S.me.name, editedAt: nowLocal() };
+    const upd = { purpose: pur, purposes: purs, items: readItems(o, 'jt'), repairTypes: rk.length ? rk : FV.delete(), repairType: rk.length ? rk[0] : FV.delete(), remarks: $('#jt-rem').value.trim(), editedBy: S.me.name, editedAt: nowLocal() };
     const car = S.cars.find(x => x.id === g.carId), v = S.svc.get(g.carId) || {}, day = String(g.outAt || g.inAt).slice(0, 10), svcUp = {};
     if (purs.includes('Tyres')) {
       const ty = { qty: +$('#jt-tq').value, size: $('#jt-ts').value.trim(), brand: $('#jt-tb').value.trim(), cost: r2(parseFloat($('#jt-tc').value) || 0), garage: g.garage || '' }, tk = parseInt(($('#jt-tk').value || '').replace(/[^\d]/g, ''), 10) || 0;
@@ -9277,7 +9320,9 @@ ACT['job-type'] = ({ id }) => {
       await db.doc('garage/' + g.id).update(upd);
       if (Object.keys(svcUp).length && car) await db.doc('carSvc/' + g.carId).set({ plate: car.plate, ...Object.fromEntries(Object.entries(svcUp).map(([k, x]) => [k, x == null ? FV.delete() : x])) }, { merge: true });
       if (Object.keys(svcUp).length) { const l = { ...v }; Object.entries(svcUp).forEach(([k, x]) => { if (x == null) delete l[k]; else l[k] = x; }); S.svc.set(g.carId, l); }
-      Object.assign(g, { ...upd, repairTypes: rk.length ? rk : undefined, repairType: rk[0] });
+      const loc = { ...upd, repairTypes: rk.length ? rk : undefined, repairType: rk[0] }; Object.assign(g, loc);
+      if (S.job && S.job.id === g.id && S.job !== g) Object.assign(S.job, loc);
+      const hg = S.hist && S.hist.garage && S.hist.garage.find(x => x.id === g.id); if (hg && hg !== g) Object.assign(hg, loc);
       closeSheet(); toast('Garage visit updated.', 'ok'); render();
     } catch (e) { ev.target.disabled = false; $('#jt-err').textContent = friendlyError(e); }
   };
