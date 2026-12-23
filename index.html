@@ -1206,6 +1206,10 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .jl-vat{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:3px;white-space:nowrap}
 @media (max-width:560px){.jl-row{grid-template-columns:1fr 92px auto auto}.jl-row .jl-desc{grid-column:1/-1;order:5}}
 .tyre-pos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tyre-pos label{font-size:14px;display:flex;gap:4px;align-items:center}
+.km-left{display:block;color:#C8102E;font-weight:800;font-size:14px;margin-top:1px}
+.svn{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);margin-left:auto;margin-right:10px;flex-wrap:wrap}
+.svn input{width:92px;padding:4px 7px;border:1px solid #D5DAE1;border-radius:7px;font:600 12.5px inherit;background:#fff}.svn input[type=date]{width:132px}.svn .btn{padding:3px 10px;min-height:0}
+@media (max-width:700px){.svn{margin:6px 0 0;width:100%}}
 .car-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
 .car-kpi .ck{background:#F6F8FB;border:1px solid #E6EAF0;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:inherit;min-width:0}
 .car-kpi button.ck{cursor:pointer}.car-kpi button.ck:hover{border-color:#9DB4CF;background:#EEF4FA}
@@ -1821,7 +1825,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.72-2026';
+const APP_VERSION = '4.73-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -8661,7 +8665,7 @@ ACT.garageout = ({ car }) => {
       await db.doc('garage/' + g.id).update({ status: 'closed', outAt, outDate, outKm: km, invoiceNo: $('#go-inv').value.trim(), lines: bill.lines, net: bill.net, vatAmt: bill.vat, actualCost: bill.total,
         ...(tyres ? { tyres } : {}), serviceDone: !!svcDone, daysOff: Math.max(0, dayDiff(g.inAt.slice(0, 10), outDate)), outNotes: $('#go-notes').value.trim(), closedBy: S.me.name });
       const upd = {};
-      if (svcDone) Object.assign(upd, { lastServiceKm: +km, lastServiceDate: outDate, lastServiceJob: g.no, nextServiceKm: FV.delete(), lastServiceNote: [g.purpose, g.garage, ...(bill.lines || []).map(l => l.desc)].filter(Boolean).join(', ').slice(0, 160) });
+      if (svcDone) Object.assign(upd, { lastServiceKm: +km, lastServiceDate: outDate, lastServiceJob: g.no, nextServiceKm: FV.delete(), nextServiceDate: FV.delete(), lastServiceNote: [g.purpose, g.garage, ...(bill.lines || []).map(l => l.desc)].filter(Boolean).join(', ').slice(0, 160) });
       if (tyres) { const tl = (bill.lines || []).filter(l => /tyre|tire|alignment|balanc/i.test((l.cat || '') + ' ' + (l.desc || ''))), tc = tl.length ? r2(tl.reduce((a, l) => a + (+l.amount || 0) * (l.vat === false ? 1 : 1.05), 0)) : bill.total;
         Object.assign(upd, { lastTyreKm: +km, lastTyreDate: outDate, lastTyreJob: g.no, lastTyres: { ...tyres, cost: tc, garage: g.garage || '' }, lastTyreCost: tc }); }
       if (Object.keys(upd).length) await db.doc('carSvc/' + g.carId).set({ plate: g.plate, ...upd }, { merge: true });
@@ -8709,11 +8713,13 @@ function svcState(c) {
   /* 4.58 — next service KM (same rule as the Reporting System): 1) the KM set by hand ("Next service at", e.g. 55,000),
      2) last service KM + interval, 3) no record yet → the next round figure of the interval above the current KM (38,173 → 40,000) */
   const set = +v.nextServiceKm || 0;
-  if (!set && !v.lastServiceKm && !v.lastServiceDate && !v.km) return { k: 'unset', v, every };
+  if (!set && !v.nextServiceDate && !v.lastServiceKm && !v.lastServiceDate && !v.km) return { k: 'unset', v, every };
   const nextKm = set || (v.lastServiceKm ? +v.lastServiceKm + every : v.km ? Math.ceil(+v.km / every) * every : null), left = nextKm && v.km ? nextKm - v.km : null;
-  const src = set ? 'set' : v.lastServiceKm ? 'last' : 'round';
-  const nextDate = v.lastServiceDate && months ? addDays(v.lastServiceDate, Math.round(months * 30.4)) : null;
-  const dateDue = nextDate && nextDate <= todayStr();
+  const src = set || v.nextServiceDate ? 'set' : v.lastServiceKm ? 'last' : 'round';
+  /* 4.73: a next-service date written by hand (e.g. after a late service) wins over last service date + months */
+  const nextDate = v.nextServiceDate || (v.lastServiceDate && months ? addDays(v.lastServiceDate, Math.round(months * 30.4)) : null);
+  /* 4.73: the KM decides. The months rule only counts when the car's KM is not known, or a date was set by hand */
+  const dateDue = !!(nextDate && nextDate <= todayStr() && (v.nextServiceDate || left == null));
   const k = (left != null && left <= 0) || dateDue ? 'due' : left != null && left <= d.warn ? 'soon' : 'ok';
   return { k, v, every, nextKm, left, nextDate, dateDue, src };
 }
@@ -8736,6 +8742,14 @@ function svcPopup() {
     <div class="btnrow"><a class="btn" href="#/service" data-act="close">Open service list</a><button class="btn primary" data-act="close">OK</button></div>`);
 }
 /* 4.72: Service & Repair — one window: cars in the garage, then service due / due soon */
+ACT['svn-save'] = async ({ car }) => {
+  const c = S.cars.find(x => x.id === car), km = parseInt((document.querySelector(`.svn-km[data-car="${car}"]`).value || '').replace(/[^\d]/g, ''), 10) || 0, d = document.querySelector(`.svn-d[data-car="${car}"]`).value, v = S.svc.get(car) || {};
+  if (!km && !d) return toast('Write the next service KM, or a date.');
+  if (km && v.km && km <= +v.km) return toast(`Next service KM must be more than the current ${money0(v.km)} km.`);
+  try { await db.doc('carSvc/' + car).set({ plate: c.plate, nextServiceKm: km || FV.delete(), nextServiceDate: d || FV.delete() }, { merge: true });
+    const l = { ...v }; if (km) l.nextServiceKm = km; else delete l.nextServiceKm; if (d) l.nextServiceDate = d; else delete l.nextServiceDate; S.svc.set(car, l); toast(`Next service for ${c.plate} set${km ? ' at ' + money0(km) + ' km' : ''}${d ? (km ? ' or ' : ' ') + 'by ' + fmtDate(d) : ''}.`, 'ok'); render(); } catch (e) { toast(friendlyError(e)); }
+};
+ACT['svn-clear'] = async ({ car }) => { const v = { ...(S.svc.get(car) || {}) }; try { await db.doc('carSvc/' + car).set({ nextServiceKm: FV.delete(), nextServiceDate: FV.delete() }, { merge: true }); delete v.nextServiceKm; delete v.nextServiceDate; S.svc.set(car, v); toast('Back to automatic: last service + interval.', 'ok'); render(); } catch (e) { toast(friendlyError(e)); } };
 ACT['svc-hub'] = () => {
   const gar = [...S.garage.values()].filter(g => !isNrm(g)).sort((a, b) => String(a.inAt).localeCompare(String(b.inAt))), due = svcDue(), t = todayStr();
   openSheet(`<h2>🔧 Service &amp; Repair</h2>
@@ -8756,7 +8770,14 @@ ACT['svc-done'] = async ({ car }) => {
     <div class="grid2"><label class="f">Type<select id="sdn-t"><option>Oil change</option><option>Service</option></select></label><label class="f">Garage<select id="sdn-g"><option value="">— Not recorded —</option>${(S.garages || []).filter(g => g.active !== false).map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select></label></div>
     <label class="f">Work done — what, invoice no.<input id="sdn-n" placeholder="Oil + filter, invoice 1234"></label>
     <label class="f">Cost incl. VAT (AED) — optional<input id="sdn-c" type="number" inputmode="decimal" min="0" step="0.01"></label>
+    <div class="grid2"><label class="f">Next service at (KM)<input id="sdn-nk" inputmode="numeric" placeholder="KM at service + ${money0(+(v.intervalKm || svcDef().km))}"></label><label class="f">or by date — optional<input type="date" id="sdn-nd"></label></div>
+    <p class="small muted" style="margin:0">The KM is filled in for you (KM at service + interval). Change it if this service was late or you want a different next service — after that service is done, the system carries on as normal.</p>
     <p class="err" id="sdn-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="sdn-save">Save service</button></div>`);
+  const every = +(v.intervalKm || svcDef().km), mon = +(v.intervalMonths ?? svcDef().months);
+  let nkTouched = false, ndTouched = false; $('#sdn-nk').oninput = () => nkTouched = true; $('#sdn-nd').oninput = () => ndTouched = true;
+  const fillNext = () => { const km = parseInt(($('#sdn-km').value || '').replace(/[^\d]/g, ''), 10) || 0, d = $('#sdn-d').value;
+    if (!nkTouched) $('#sdn-nk').value = km ? money0(km + every) : ''; };
+  $('#sdn-km').addEventListener('input', fillNext); $('#sdn-d').addEventListener('change', fillNext); fillNext();
   $('#sdn-save').onclick = async ev => {
     const d = $('#sdn-d').value, km = parseInt(($('#sdn-km').value || '').replace(/[^\d]/g, ''), 10) || 0, note = $('#sdn-n').value.trim(), cost = r2(parseFloat($('#sdn-c').value) || 0), pur = $('#sdn-t').value;
     const gg = (S.garages || []).find(x => x.id === $('#sdn-g').value);
@@ -8767,10 +8788,12 @@ ACT['svc-done'] = async ({ car }) => {
       const no = await nextNo('GRG', true), at = d + 'T12:00';
       await db.collection('garage').add({ no, carId: c.id, plate: c.plate, carName: carTitle(c), garage: gg ? gg.name : '', garageId: gg ? gg.id : '', purpose: pur, inAt: at, inDate: d, outAt: at, outDate: d, inKm: km, outKm: km, estCost: 0, actualCost: cost,
         remarks: note, status: 'closed', serviceDone: true, quick: true, daysOff: 0, createdBy: S.me.name, closedBy: S.me.name, createdAt: FV.serverTimestamp() });
-      const up = { plate: c.plate, lastServiceKm: km, lastServiceDate: d, lastServiceNote: [pur, gg && gg.name, note].filter(Boolean).join(', '), nextServiceKm: FV.delete(), ...(!v.km || km > +v.km ? { km, kmAt: nowLocal(), kmSrc: 'service' } : {}) };
+      const nk = parseInt(($('#sdn-nk').value || '').replace(/[^\d]/g, ''), 10) || 0, nd = $('#sdn-nd').value, autoD = d && mon ? addDays(d, Math.round(mon * 30.4)) : '';
+      const up = { plate: c.plate, lastServiceKm: km, lastServiceDate: d, lastServiceNote: [pur, gg && gg.name, note].filter(Boolean).join(', '), nextServiceKm: nk && nk !== km + every ? nk : FV.delete(), nextServiceDate: nd && nd !== autoD ? nd : FV.delete(), ...(!v.km || km > +v.km ? { km, kmAt: nowLocal(), kmSrc: 'service' } : {}) };
       await db.doc('carSvc/' + car).set(up, { merge: true });
-      const local = { ...v, lastServiceKm: km, lastServiceDate: d, lastServiceNote: up.lastServiceNote }; delete local.nextServiceKm; if (up.km) local.km = km; S.svc.set(car, local);
-      closeSheet(); toast(`Service saved for ${c.plate}. Next service at ${money0(km + +(v.intervalKm || svcDef().km))} km.`, 'ok'); render();
+      const local = { ...v, lastServiceKm: km, lastServiceDate: d, lastServiceNote: up.lastServiceNote }; delete local.nextServiceKm; delete local.nextServiceDate;
+      if (nk && nk !== km + every) local.nextServiceKm = nk; if (nd && nd !== autoD) local.nextServiceDate = nd; if (up.km) local.km = km; S.svc.set(car, local);
+      closeSheet(); toast(`Service saved for ${c.plate}. Next service at ${money0(nk || km + every)} km.`, 'ok'); render();
     } catch (e) { ev.target.disabled = false; $('#sdn-err').textContent = friendlyError(e); }
   };
 };
@@ -8786,13 +8809,14 @@ function viewService() {
   const all = svcCars().map(c => svcState(c)), n = k => all.filter(x => x.k === k).length;
   const chip = st => `<span class="chip ${st.k === 'due' ? 'late' : st.k === 'soon' ? 'pickup' : st.k === 'ok' ? 'done' : 'cancelled'}">${st.k === 'due' ? 'Due' : st.k === 'soon' ? 'Soon' : st.k === 'ok' ? 'OK' : st.k === 'off' ? 'Off' : 'Not set'}</span>`;
   const html = `${S.svcErr ? '<p class="warn">Service data is blocked by the database rules. The admin needs to publish the new Firestore rules (3.62), then reopen the app.</p>' : ''}
-    <p class="small muted" style="margin:4px 0 10px">KM is updated from every delivery, return, garage job and NRM. Default: service every <strong>${money0(d.km)} km</strong> or <strong>${d.months} months</strong>, reminder ${money0(d.warn)} km before. Each car can have its own interval.</p>
+    <p class="small muted" style="margin:4px 0 10px">KM is updated from every delivery, return, garage job and NRM. Default: service every <strong>${money0(d.km)} km</strong>, reminder ${money0(d.warn)} km before. The KM decides; ${d.months} months is used only when a car's KM is not known, or when you set a date by hand. Use <b>Next service at</b> on a car after a late service.</p>
     <div class="toolbar">${isAdmin() ? '<button class="btn" data-act="svc-defaults">Default interval</button>' : ''}<button class="btn" data-act="svc-import">Import old records</button><a class="btn" href="#/garages">Garages</a></div>
     <div class="seg left" role="group" aria-label="Show">${[['all', `All ${all.length}`], ['due', `Due ${n('due')}`], ['soon', `Soon ${n('soon')}`], ['unset', `Not set ${n('unset')}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="svctab" data-t="${k}">${l}</button>`).join('')}</div>
     <label class="f">Search by plate or car<input id="svc-q" type="search" value="${esc(S.svcQ || '')}" placeholder="9185"></label>
-    ${rows.length ? rows.map(({ c, st }) => `<div class="list-row svc-row ${st.k === 'due' ? 'late-row' : ''}"><div class="lr-top"><span><span class="plate">${esc(c.plate)}</span> <strong>${esc(carTitle(c))}</strong></span>${chip(st)}</div>
+    ${rows.length ? rows.map(({ c, st }) => `<div class="list-row svc-row ${st.k === 'due' ? 'late-row' : ''}"><div class="lr-top"><span><span class="plate">${esc(c.plate)}</span> <strong>${esc(carTitle(c))}</strong></span>
+      <span class="svn" title="Set the next service by hand — e.g. after a late service. The system carries on normally after that service is done.">Next service at <input class="svn-km" data-car="${c.id}" inputmode="numeric" value="${st.v.nextServiceKm ? money0(st.v.nextServiceKm) : ''}" placeholder="${st.nextKm ? money0(st.nextKm) : 'KM'}"> km <span class="muted">or by</span> <input type="date" class="svn-d" data-car="${c.id}" value="${esc(st.v.nextServiceDate || '')}"><button class="btn sm" data-act="svn-save" data-car="${c.id}">Set</button>${st.v.nextServiceKm || st.v.nextServiceDate ? `<button class="btn sm" data-act="svn-clear" data-car="${c.id}" title="Back to automatic">↺</button>` : ''}</span>${chip(st)}</div>
       <div class="svc-grid"><div><span>Current KM</span><strong>${st.v.km ? money0(st.v.km) : '—'}</strong></div><div><span>Last service</span><strong>${st.v.lastServiceKm ? money0(st.v.lastServiceKm) + ' km' : '—'}</strong><em>${st.v.lastServiceDate ? esc(fmtDate(st.v.lastServiceDate)) : ''}${st.v.lastServiceNote ? ` · ${esc(st.v.lastServiceNote)}` : ''}</em></div>
-        <div><span>Next service</span><strong>${st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '—'}</strong><em>${st.k === 'due' || st.k === 'soon' ? esc(svcText(st)) : st.src === 'set' ? 'set by hand' : st.src === 'round' ? 'round figure · no service record' : st.every ? 'every ' + money0(st.every) + ' km' : ''}</em></div>
+        <div><span>Next service</span><strong>${st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '—'}</strong>${st.left != null ? `<b class="km-left">${st.left > 0 ? money0(st.left) + ' km left' : money0(-st.left) + ' km over'}</b>` : ''}<em>${st.left != null && (st.k === 'due' || st.k === 'soon') ? '' : st.k === 'due' || st.k === 'soon' ? esc(svcText(st)) : st.src === 'set' ? 'set by hand' : st.src === 'round' ? 'round figure · no service record' : st.every ? 'every ' + money0(st.every) + ' km' : ''}</em></div>
         <div><span>Last tyres</span><strong>${st.v.lastTyreDate ? esc(fmtDate(st.v.lastTyreDate)) : '—'}</strong><em>${st.v.lastTyreKm ? money0(st.v.lastTyreKm) + ' km' : ''}</em></div></div>
       <div class="t-actions"><button class="btn sm" data-act="svc-edit" data-car="${c.id}">Update KM / set up</button>${inGarage(c.id) ? '<span class="chip pickup">In garage</span>' : `<button class="btn sm ${st.k === 'due' ? 'primary' : ''}" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Service done</button><a class="btn sm" href="#/car/${c.id}">History</a></div></div>`).join('') : `<div class="empty"><h3>${tab === 'due' ? 'No car is due for service' : 'No cars here'}</h3></div>`}`;
   const mount = () => { let t; $('#svc-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.svcQ = e.target.value; render(); const i = $('#svc-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); }); };
@@ -8812,7 +8836,7 @@ ACT['svc-edit'] = ({ car }) => {
         <div class="grid2"><label class="f">Date<input type="date" id="se-ld" value="${esc(v.lastServiceDate || '')}"></label><label class="f">KM<input id="se-lkm" inputmode="numeric" value="${esc(v.lastServiceKm || '')}" placeholder="40000"></label></div>
         <label class="f">Work done — what, where, invoice<textarea id="se-note" rows="2" placeholder="Oil + filter, AL HABTOOR, invoice 1234">${esc(v.lastServiceNote || '')}</textarea></label></fieldset>
       <fieldset class="sf-sec"><legend>③ Next service</legend>
-        <label class="f">Next service at (KM)<input id="se-next" inputmode="numeric" value="${esc(v.nextServiceKm || '')}" placeholder="${esc(ph)}"></label>
+        <div class="grid2"><label class="f">Next service at (KM)<input id="se-next" inputmode="numeric" value="${esc(v.nextServiceKm || '')}" placeholder="${esc(ph)}"></label><label class="f">or by date<input type="date" id="se-nd" value="${esc(v.nextServiceDate || '')}"></label></div>
         <p class="small muted" style="margin:0">Optional. Leave empty to use last service + interval (shown greyed: ${money0(+ph)} km). Cleared automatically when a service is done.</p></fieldset>
       <fieldset class="sf-sec"><legend>④ Last tyre change</legend>
         <div class="grid2"><label class="f">Date<input type="date" id="se-td" value="${esc(v.lastTyreDate || '')}"></label><label class="f">KM<input id="se-tkm" inputmode="numeric" value="${esc(v.lastTyreKm || '')}"></label></div>
@@ -8827,7 +8851,7 @@ ACT['svc-edit'] = ({ car }) => {
     if (tkm && km && tkm > km) { $('#se-err').textContent = 'Tyre change KM can\'t be more than the current KM.'; return; }
     const tq = +$('#se-tq').value, ts = $('#se-ts').value.trim(), tb = $('#se-tb').value.trim(), tc = r2(parseFloat($('#se-tc').value) || 0), tg = $('#se-tg').value.trim(), td = $('#se-td').value;
     const tyres = tq || ts || tb || tc || tg ? { ...(v.lastTyres || {}), qty: tq || '', size: ts, brand: tb, cost: tc || '', garage: tg } : null;
-    const plain = { plate: c.plate, ...(km ? { km, kmAt: nowLocal(), kmSrc: 'manual' } : {}), intervalKm: +$('#se-int').value, intervalMonths: +$('#se-mon').value, lastServiceKm: lkm || null, lastServiceDate: $('#se-ld').value || null, nextServiceKm: num('se-next') || null, lastServiceNote: $('#se-note').value.trim() || null, svcOff: !!$('#se-off').value,
+    const plain = { plate: c.plate, ...(km ? { km, kmAt: nowLocal(), kmSrc: 'manual' } : {}), intervalKm: +$('#se-int').value, intervalMonths: +$('#se-mon').value, lastServiceKm: lkm || null, lastServiceDate: $('#se-ld').value || null, nextServiceKm: num('se-next') || null, nextServiceDate: $('#se-nd').value || null, lastServiceNote: $('#se-note').value.trim() || null, svcOff: !!$('#se-off').value,
       lastTyreDate: td || null, lastTyreKm: tkm || null, lastTyres: tyres, lastTyreCost: tc || null };
     const doc = Object.fromEntries(Object.entries(plain).map(([k, x]) => [k, x == null ? FV.delete() : x]));
     ev.target.disabled = true;
@@ -9009,7 +9033,7 @@ function svcCard(c) {
   return `<section class="card sv-card"><div class="sv-hd"><div><h2 style="margin:0">Service and repairs</h2><span class="small muted">${esc(c.plate)} · ${esc(carTitle(c))}</span></div><span class="chip ${chip}">${stTxt}</span></div>
     <div class="sv-grid">
       <div class="sv-box"><h4>Odometer</h4>${row('Current KM', v.km ? money0(v.km) + ' km' : '', v.kmAt ? 'Updated ' + esc(fmtDate(String(v.kmAt).slice(0, 10))) : '')}${row('Service every', st.every ? money0(st.every) + ' km' : '', '')}</div>
-      <div class="sv-box"><h4>Next service</h4>${row('Due at', st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '', st.left != null ? (st.left > 0 ? money0(st.left) + ' km to go' : money0(-st.left) + ' km overdue') : '')}
+      <div class="sv-box"><h4>Next service</h4>${row('Due at', st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '', '')}${st.left != null ? `<b class="km-left">${st.left > 0 ? money0(st.left) + ' km left' : money0(-st.left) + ' km over'}</b>` : ''}
         ${st.nextKm && v.km ? `<div class="sv-bar"><i class="${chip}" style="width:${pct.toFixed(0)}%"></i></div>` : ''}${st.nextDate ? `<div class="small muted">or by ${esc(fmtDate(st.nextDate))}</div>` : ''}</div>
       <div class="sv-box"><h4>Last service</h4>${row('Date / KM', [v.lastServiceDate ? esc(fmtDate(v.lastServiceDate)) : '', v.lastServiceKm ? money0(v.lastServiceKm) + ' km' : ''].filter(Boolean).join(' · '), v.lastServiceNote ? esc(v.lastServiceNote) : '')}</div>
       <div class="sv-box"><h4>Last tyres</h4>${row('Changed', [v.lastTyreDate ? esc(fmtDate(v.lastTyreDate)) : '', v.lastTyreKm ? money0(v.lastTyreKm) + ' km' : ''].filter(Boolean).join(' · '), [lt.qty ? lt.qty + ' tyres' : '', lt.brand, lt.size, (lt.cost || v.lastTyreCost) ? 'AED ' + money(lt.cost || v.lastTyreCost) : ''].filter(Boolean).map(esc).join(' · '))}</div>
