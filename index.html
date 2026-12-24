@@ -1218,6 +1218,7 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .svl tbody tr.svl-due td{background:#FDE2EA!important;animation:svlBlink 1.6s ease-in-out infinite}
 .svl tbody tr.svl-due:hover td{background:#FBCFDC!important;animation:none}
 @keyframes svlBlink{0%,100%{background:#FDE2EA}50%{background:#F9B9CB}}
+.exp-expired{color:#C8102E!important;font-weight:700}.exp-soon{color:#B45309!important;font-weight:700}.exp-ok{color:#1F7A4D!important}
 .svl tbody tr.svl-zz td{background:#F1F0FA!important}.svl-zz td:first-child{box-shadow:inset 4px 0 0 #7C6FC4}
 .svl tbody tr.svl-soon td{background:#FFF4D6!important}.svl-soon td:first-child{box-shadow:inset 4px 0 0 #D97706}.svl tbody tr.svl-soon:hover td{background:#FFEAB0!important}
 .svl-soon .svl-left{color:#B45309}
@@ -1862,7 +1863,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.85-2026';
+const APP_VERSION = '4.86-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -9941,21 +9942,92 @@ function showExpirySheet() {
   o.addEventListener('click', ev => { if (ev.target === o) ack1(); });
 }
 function viewExpiry() {
-  const f = S.expF || 'due';
+  const f = S.expF || 'all';
   const cars = S.cars.filter(c => c.active !== false && !isSub(c)).map(c => ({ c, r: expState(c.regExpiry), i: expState(c.insExpiry) }));
   const rank = x => Math.min(x.r ? x.r.n : 9999, x.i ? x.i.n : 9999);
-  const list = cars.filter(x => f === 'all' ? true : f === 'missing' ? !x.r || !x.i : [x.r, x.i].some(s => s && s.k !== 'ok')).sort((a, b) => rank(a) - rank(b));
-  const cell = (label, s, d) => `<span class="exp-cell ${s ? s.k : 'none'}">${label}: <strong>${d ? esc(fmtDate(d)) : 'not set'}</strong>${s && s.k !== 'ok' ? ` <em>${esc(expText(s))}</em>` : ''}</span>`;
-  const html = `<p class="small muted" style="margin:4px 0 10px">Own and investor cars. Reminders start ${expDays()} days before expiry${isAdmin() ? '. Change this and the reminder time in Company and VAT settings' : ''}.</p>
-    <div class="seg left" role="group" aria-label="Show">${[['due', `Due or expired ${cars.filter(x => [x.r, x.i].some(s => s && s.k !== 'ok')).length}`], ['missing', `Dates missing ${cars.filter(x => !x.r || !x.i).length}`], ['all', `All ${cars.length}`]].map(([k, l]) => `<button class="${f === k ? 'on' : ''}" data-act="expf" data-f="${k}">${l}</button>`).join('')}</div>
-    ${list.length ? list.map(x => `<div class="list-row"><div class="lr-top"><span><span class="plate big">${esc(x.c.plate)}</span> <strong>${esc(carTitle(x.c))}</strong></span>${expChip(x.c)}</div>
-      <div class="exp-cells">${cell('Registration', x.r, x.c.regExpiry)}${cell('Insurance', x.i, x.c.insExpiry)}</div>
-      ${x.c.insurer || x.c.policyNo ? `<div class="lr-sub">${esc([x.c.insurer, x.c.policyNo ? 'Policy ' + x.c.policyNo : ''].filter(Boolean).join(', '))}</div>` : ''}
-      <div class="t-actions">${canRenew() ? `<button class="btn sm ${x.r && x.r.k !== 'ok' ? 'primary' : ''}" data-act="renew" data-car="${x.c.id}" data-what="Registration">Renew registration</button><button class="btn sm ${x.i && x.i.k !== 'ok' ? 'primary' : ''}" data-act="renew" data-car="${x.c.id}" data-what="Insurance">Renew insurance</button>` : ''}<a class="btn sm" href="#/car/${x.c.id}">Car history</a></div></div>`).join('')
-      : `<div class="empty"><h3>${f === 'due' ? 'Nothing due in the next ' + expDays() + ' days' : f === 'missing' ? 'All cars have both dates' : 'No cars yet'}</h3></div>`}`;
-  return { title: 'Registration and insurance', back: '#/more', html };
+  const q = (S.expQ || '').trim().toUpperCase().replace(/\s+/g, '');
+  const list = cars.filter(x => f === 'all' ? true : f === 'missing' ? !x.r || !x.i : [x.r, x.i].some(s => s && s.k !== 'ok'))
+    .filter(x => !q || (x.c.plate + carTitle(x.c)).toUpperCase().replace(/\s+/g, '').includes(q)).sort((a, b) => rank(a) - rank(b));
+  /* 4.86: one professional table, grouped Luxury → Economy → Small like the Service page */
+  const dcell = (s, d) => d ? `<b>${esc(fmtDate(d))}</b><small class="exp-${s.k}">${s.k === 'ok' ? `${s.n} days left` : esc(expText(s))}</small>` : '<span class="muted">not set</span>';
+  const worst = x => [x.r, x.i].some(s => s && s.k === 'expired') ? 'expired' : [x.r, x.i].some(s => s && s.k === 'soon') ? 'soon' : !x.r || !x.i ? 'missing' : 'ok';
+  const stChip = w => ({ expired: '<span class="chip late">Expired</span>', soon: '<span class="chip pickup">Due soon</span>', missing: '<span class="chip cancel">Date missing</span>', ok: '<span class="chip done">OK</span>' })[w];
+  const row = x => { const w = worst(x); return `<tr class="${w === 'expired' ? 'svl-due' : w === 'soon' ? 'svl-soon' : ''}">
+      <td><a href="#/car/${x.c.id}" class="svl-car"><span class="plate">${esc(x.c.plate)}</span><span>${esc(carTitle(x.c))}</span></a></td>
+      <td>${dcell(x.r, x.c.regExpiry)}</td><td>${dcell(x.i, x.c.insExpiry)}</td>
+      <td>${x.c.insurer || x.c.policyNo ? `<b>${esc(x.c.insurer || '—')}</b><small>${x.c.policyNo ? 'Policy ' + esc(x.c.policyNo) : ''}</small>` : '<span class="muted">—</span>'}</td>
+      <td>${stChip(w)}</td>
+      <td class="r svl-act">${canRenew() ? `<button class="btn sm ${x.r && x.r.k !== 'ok' || !x.r ? 'primary' : ''}" data-act="renew" data-car="${x.c.id}" data-what="Registration">Registration</button><button class="btn sm ${x.i && x.i.k !== 'ok' || !x.i ? 'primary' : ''}" data-act="renew" data-car="${x.c.id}" data-what="Insurance">Insurance</button>` : ''}<a class="btn sm" href="#/car/${x.c.id}" title="Car history">History</a></td></tr>`; };
+  const groups = {}; list.forEach(x => { const k = x.c.category || 'Other'; (groups[k] = groups[k] || []).push(x); });
+  const body = Object.keys(groups).sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b)).map(cat => { const g = groups[cat], bad = g.filter(x => ['expired', 'soon'].includes(worst(x))).length;
+    return `<tr class="svl-cat"><td colspan="6"><span class="dot" style="background:${catColor(cat)}"></span>${esc(cat)} <span class="muted small">${g.length}</span>${bad ? ` <span class="chip late" style="margin-left:6px">${bad} due</span>` : ''}</td></tr>` + g.map(row).join(''); }).join('');
+  const html = `<p class="small muted" style="margin:4px 0 10px">Own and investor cars. Reminders start ${expDays()} days before expiry${isAdmin() ? '. Change this and the reminder time in Company and VAT settings' : ''}. Tap <b>Registration</b> or <b>Insurance</b> to renew or set the date.</p>
+    ${canRenew() ? `<div class="btnrow left" style="margin:0 0 10px;justify-content:flex-start"><button class="btn" data-act="exp-import">⬆ Import dates from Excel</button></div>` : ''}
+    <div class="seg left" role="group" aria-label="Show">${[['all', `All ${cars.length}`], ['due', `Due or expired ${cars.filter(x => [x.r, x.i].some(s => s && s.k !== 'ok')).length}`], ['missing', `Dates missing ${cars.filter(x => !x.r || !x.i).length}`]].map(([k, l]) => `<button class="${f === k ? 'on' : ''}" data-act="expf" data-f="${k}">${l}</button>`).join('')}</div>
+    <label class="f">Search by plate or car<input id="exp-q" value="${esc(S.expQ || '')}" placeholder="9185" autocomplete="off"></label>
+    ${list.length ? `<div class="svl-wrap"><table class="svl"><colgroup><col style="width:24%"><col style="width:15%"><col style="width:15%"><col style="width:17%"><col style="width:9%"><col style="width:20%"></colgroup>
+      <thead><tr><th>Car</th><th>Registration expiry</th><th>Insurance expiry</th><th>Insurer / policy</th><th>Status</th><th class="r">Renew</th></tr></thead><tbody>${body}</tbody></table></div>`
+      : `<div class="empty"><h3>${f === 'due' ? 'Nothing due in the next ' + expDays() + ' days' : f === 'missing' ? 'All cars have both dates' : 'No cars found'}</h3></div>`}`;
+  const fit = () => { const w = document.querySelector('.svl-wrap'); if (!w) return; const nav = document.querySelector('nav.nav'); w.style.maxHeight = Math.max(280, innerHeight - w.getBoundingClientRect().top - (nav ? nav.getBoundingClientRect().height : 0) - 14) + 'px'; };
+  const mount = () => { fit(); setTimeout(fit, 120); let t; const qi = $('#exp-q'); if (qi) qi.oninput = () => { clearTimeout(t); t = setTimeout(() => { S.expQ = qi.value; render(); const n = $('#exp-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); }; };
+  return { title: 'Registration and insurance', back: '#/more', html, mount };
 }
 ACT.expf = ({ f }) => { S.expF = f; render(); };
+/* 4.86: import registration / insurance expiry dates from Excel (file or paste) */
+ACT['exp-import'] = () => {
+  if (!canRenew()) return;
+  openSheet(`<h2>Import expiry dates</h2>
+    <p class="small muted" style="margin:4px 0 0">Upload the Excel / CSV file, or copy the rows from Excel <b>with the heading row</b> and paste below. Columns (any order, extra columns are ignored):</p>
+    <div class="calc small" style="margin-top:8px"><b>Plate</b> · <b>Registration expiry</b> · <b>Insurance expiry</b> · Insurer · Policy no.</div>
+    <label class="f">Excel or CSV file<input type="file" id="ei-file" accept=".xlsx,.xls,.csv"></label>
+    <label class="f">…or paste here<textarea id="ei-text" rows="7" placeholder="Plate&#9;Registration expiry&#9;Insurance expiry&#9;Insurer&#9;Policy no."></textarea></label>
+    <div id="ei-prev" class="small"></div><p class="err" id="ei-err"></p>
+    <div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn" id="ei-check">Check</button><button class="btn primary" id="ei-save" disabled>Update dates</button></div>`);
+  let parsed = null;
+  const dateOf = v => { if (v instanceof Date && !isNaN(v)) return `${v.getFullYear()}-${pad(v.getMonth() + 1)}-${pad(v.getDate())}`;
+    if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 864e5)); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; }
+    v = String(v || '').trim(); let m; if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+    if ((m = v.match(/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{2,4})$/))) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad(+m[2])}-${pad(+m[1])}`;
+    const MO = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+    if ((m = v.match(/^(\d{1,2})[\s\-\/]+([a-z]{3})[a-z]*[\s\-\/,]+(\d{2,4})$/i)) && MO[m[2].toLowerCase()]) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad(MO[m[2].toLowerCase()])}-${pad(+m[1])}`;
+    return ''; };
+  const check = rows => {
+    rows = rows.filter(r => r.some(x => String(x).trim())); if (rows.length < 2) { $('#ei-err').textContent = 'Need the heading row and at least one car.'; return; }
+    const head = rows[0].map(h => String(h).trim().toLowerCase()), col = re => head.findIndex(h => re.test(h));
+    const ip = col(/plate|reg.*no|vehicle no/), ir = col(/reg.*(exp|valid|due)|mulkiya|registration/), ii = col(/ins.*(exp|valid|due)|insurance(?!.*(company|co\b|name))/), ico = col(/insurer|insurance co|company/), ipo = col(/policy/);
+    if (ip < 0) { $('#ei-err').textContent = 'No "Plate" column found in the heading row.'; return; }
+    if (ir < 0 && ii < 0) { $('#ei-err').textContent = 'No "Registration expiry" or "Insurance expiry" column found.'; return; }
+    const out = [], bad = [];
+    rows.slice(1).forEach((c, i) => { const pl = String(c[ip] || '').trim(); if (!pl) return;
+      const car = S.cars.find(x => plateKey(x.plate) === plateKey(pl)) || plateMatches(pl)[0];
+      if (!car) { bad.push(`Row ${i + 2}: plate ${esc(pl)} not found`); return; }
+      const r = ir >= 0 ? dateOf(c[ir]) : '', n = ii >= 0 ? dateOf(c[ii]) : '';
+      if ((ir >= 0 && String(c[ir]).trim() && !r) || (ii >= 0 && String(c[ii]).trim() && !n)) bad.push(`Row ${i + 2} (${esc(pl)}): a date was not understood`);
+      if (!r && !n) return;
+      out.push({ car, r, n, co: ico >= 0 ? String(c[ico] || '').trim() : '', po: ipo >= 0 ? String(c[ipo] || '').trim() : '' }); });
+    parsed = out;
+    $('#ei-prev').innerHTML = `<p style="margin:8px 0 4px"><b>${out.length}</b> car${out.length === 1 ? '' : 's'} ready${bad.length ? `, <span style="color:var(--late)">${bad.length} problem${bad.length === 1 ? '' : 's'}</span>` : ''}</p>
+      ${out.length ? `<div class="svl-wrap" style="max-height:220px;min-height:0"><table class="svl" style="min-width:0;table-layout:auto"><thead><tr><th>Car</th><th>Registration</th><th>Insurance</th><th>Insurer / policy</th></tr></thead><tbody>${out.map(x => `<tr><td><span class="plate">${esc(x.car.plate)}</span> ${esc(carTitle(x.car))}</td><td>${x.r ? `<b>${esc(fmtDate(x.r))}</b>${x.car.regExpiry && x.car.regExpiry !== x.r ? `<small>was ${esc(fmtDate(x.car.regExpiry))}</small>` : ''}` : '—'}</td><td>${x.n ? `<b>${esc(fmtDate(x.n))}</b>${x.car.insExpiry && x.car.insExpiry !== x.n ? `<small>was ${esc(fmtDate(x.car.insExpiry))}</small>` : ''}` : '—'}</td><td>${esc([x.co, x.po].filter(Boolean).join(' · ') || '—')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      ${bad.length ? `<p style="color:var(--late);margin:6px 0 0">${bad.slice(0, 8).join('<br>')}${bad.length > 8 ? '<br>…' : ''}</p>` : ''}`;
+    $('#ei-err').textContent = ''; $('#ei-save').disabled = !out.length;
+  };
+  $('#ei-check').onclick = () => check($('#ei-text').value.split(/\r?\n/).map(l => l.split('\t')));
+  $('#ei-file').onchange = async () => { const f = $('#ei-file').files[0]; if (!f) return; try { check(await readFileRows(f)); } catch (e) { $('#ei-err').textContent = 'Could not read the file: ' + friendlyError(e); } };
+  $('#ei-save').onclick = async ev => {
+    if (!parsed || !parsed.length) return; ev.target.disabled = true; let n = 0;
+    try {
+      for (const x of parsed) { const d = {}, hist = [];
+        if (x.r && x.r !== x.car.regExpiry) { d.regExpiry = x.r; hist.push({ what: 'Registration', from: x.car.regExpiry || '', to: x.r, at: nowLocal(), by: S.me.name, src: 'import' }); }
+        if (x.n && x.n !== x.car.insExpiry) { d.insExpiry = x.n; hist.push({ what: 'Insurance', from: x.car.insExpiry || '', to: x.n, at: nowLocal(), by: S.me.name, src: 'import' }); }
+        if (x.co) d.insurer = x.co; if (x.po) d.policyNo = x.po;
+        if (!Object.keys(d).length) continue;
+        if (hist.length) d.renewals = FV.arrayUnion(...hist);
+        await db.doc('cars/' + x.car.id).update(d); const loc = { ...d }; delete loc.renewals; Object.assign(x.car, loc); n++;
+      }
+      closeSheet(); toast(`Expiry dates updated for ${n} car${n === 1 ? '' : 's'}.`, 'ok'); render();
+    } catch (e) { ev.target.disabled = false; $('#ei-err').textContent = friendlyError(e) + (n ? ` (${n} saved before the error)` : ''); }
+  };
+};
 
 
 /* Renew: new expiry pre-filled one year after the old one */
