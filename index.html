@@ -1224,7 +1224,8 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .svl-soon .svl-left{color:#B45309}
 @media (prefers-reduced-motion:reduce){.svl tbody tr.svl-due td{animation:none}}.svl-left{color:#C8102E;font-weight:800;font-size:14px}.svl-left.over{background:#FDECEC;border-radius:6px;padding:1px 6px;display:inline-block}
 .svl-cat td{position:sticky;top:34px;z-index:1;background:#F8F3E8!important;font-weight:800;font-size:12.5px;padding:6px 10px;border-bottom:1px solid #EADFC6;border-right:0}.svl-cat .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
-.svl-old{color:#B45309;font-weight:700}.svl-act{white-space:nowrap}.svl-act .btn{padding:3px 9px;min-height:0;margin-left:3px;font-size:12px}
+.svl-old{color:#B45309;font-weight:700}.svl-act{white-space:nowrap}.svl-act .btn:disabled{opacity:.4;cursor:not-allowed;background:#F1F3F6;border-color:#E3E7ED;color:#8A94A3}
+.svl-act .btn{padding:3px 9px;min-height:0;margin-left:3px;font-size:12px}
 .it-ed{border:1px solid #E3E7ED;border-radius:10px;padding:8px;margin-top:6px;background:#FBFCFD}
 .it-hd{display:grid;grid-template-columns:24px 42% 1fr 30px;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0 2px 4px}
 #gi-items,#jt-items{counter-reset:it}.it-row{display:grid;grid-template-columns:24px 42% 1fr 30px;gap:6px;align-items:center;margin-bottom:6px;counter-increment:it}
@@ -1863,7 +1864,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.86-2026';
+const APP_VERSION = '4.87-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -9957,7 +9958,7 @@ function viewExpiry() {
       <td>${dcell(x.r, x.c.regExpiry)}</td><td>${dcell(x.i, x.c.insExpiry)}</td>
       <td>${x.c.insurer || x.c.policyNo ? `<b>${esc(x.c.insurer || '—')}</b><small>${x.c.policyNo ? 'Policy ' + esc(x.c.policyNo) : ''}</small>` : '<span class="muted">—</span>'}</td>
       <td>${stChip(w)}</td>
-      <td class="r svl-act">${canRenew() ? `<button class="btn sm ${x.r && x.r.k !== 'ok' || !x.r ? 'primary' : ''}" data-act="renew" data-car="${x.c.id}" data-what="Registration">Registration</button><button class="btn sm ${x.i && x.i.k !== 'ok' || !x.i ? 'primary' : ''}" data-act="renew" data-car="${x.c.id}" data-what="Insurance">Insurance</button>` : ''}<a class="btn sm" href="#/car/${x.c.id}" title="Car history">History</a></td></tr>`; };
+      <td class="r svl-act">${canRenew() ? [['Registration', x.r], ['Insurance', x.i]].map(([w, st]) => st && st.k === 'ok' ? `<button class="btn sm" disabled title="Valid till ${esc(fmtDate(w === 'Insurance' ? x.c.insExpiry : x.c.regExpiry))} — not due yet">${w}</button>` : `<button class="btn sm primary" data-act="renew" data-car="${x.c.id}" data-what="${w}">${st ? w : 'Set ' + w.toLowerCase()}</button>`).join('') : ''}<button class="btn sm" data-act="exp-menu" data-car="${x.c.id}" aria-label="More for ${esc(x.c.plate)}">⋯</button></td></tr>`; };
   const groups = {}; list.forEach(x => { const k = x.c.category || 'Other'; (groups[k] = groups[k] || []).push(x); });
   const body = Object.keys(groups).sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b)).map(cat => { const g = groups[cat], bad = g.filter(x => ['expired', 'soon'].includes(worst(x))).length;
     return `<tr class="svl-cat"><td colspan="6"><span class="dot" style="background:${catColor(cat)}"></span>${esc(cat)} <span class="muted small">${g.length}</span>${bad ? ` <span class="chip late" style="margin-left:6px">${bad} due</span>` : ''}</td></tr>` + g.map(row).join(''); }).join('');
@@ -9973,6 +9974,37 @@ function viewExpiry() {
   return { title: 'Registration and insurance', back: '#/more', html, mount };
 }
 ACT.expf = ({ f }) => { S.expF = f; render(); };
+/* 4.87: renew buttons only when due; admin can correct a date from ⋯ */
+ACT['exp-menu'] = ({ car }) => {
+  const c = S.cars.find(x => x.id === car); if (!c) return;
+  const it = (act, ico, t, sub, extra = '') => `<button class="tm-item" data-act="${act}" data-car="${c.id}" ${extra}><span><strong>${ico} ${t}</strong><small>${sub}</small></span><span class="st-chev">›</span></button>`;
+  const hist = (c.renewals || []).slice(-6).reverse();
+  openSheet(`<h2><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}</h2>
+    <p class="small muted" style="margin:4px 0 0">Registration: <b>${c.regExpiry ? esc(fmtDate(c.regExpiry)) : 'not set'}</b> · Insurance: <b>${c.insExpiry ? esc(fmtDate(c.insExpiry)) : 'not set'}</b>${c.insurer ? ' · ' + esc(c.insurer) : ''}</p>
+    <div class="tm-list" style="margin-top:10px">
+      ${isAdmin() ? it('exp-fix', '✎', 'Correct registration date', 'Change the date if it was entered wrong', 'data-what="Registration"') + it('exp-fix', '✎', 'Correct insurance date / details', 'Date, insurer and policy no.', 'data-what="Insurance"') : ''}
+      ${canRenew() ? it('renew', '↻', 'Renew registration early', 'Before it is due', 'data-what="Registration"') + it('renew', '↻', 'Renew insurance early', 'Before it is due', 'data-what="Insurance"') : ''}
+    </div>
+    ${hist.length ? `<h3 class="sub-h" style="margin:14px 0 6px">Recent changes</h3>${hist.map(h => `<div class="small" style="padding:4px 0;border-bottom:1px solid #EEF1F4">${esc(h.what)}: ${h.from ? esc(fmtDate(h.from)) + ' → ' : ''}<b>${esc(fmtDate(h.to))}</b> <span class="muted">· ${esc(h.fix ? 'corrected' : h.src === 'import' ? 'import' : 'renewed')} by ${esc(h.by || '')} ${esc(fmtDate(String(h.at || '').slice(0, 10)))}${h.why ? ' — ' + esc(h.why) : ''}</span></div>`).join('')}` : ''}
+    <div class="btnrow"><a class="btn" href="#/car/${c.id}" data-act="close">Car history</a><button class="btn primary" data-act="close">Close</button></div>`);
+};
+ACT['exp-fix'] = ({ car, what }) => {
+  if (!isAdmin()) return toast('Only the admin can correct a date.');
+  const c = S.cars.find(x => x.id === car); if (!c) return; const ins = what === 'Insurance', old = ins ? c.insExpiry : c.regExpiry;
+  openSheet(`<h2>✎ Correct ${ins ? 'insurance' : 'registration'}</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))} · now <b>${old ? esc(fmtDate(old)) : 'not set'}</b></p>
+    <label class="f">Correct expiry date<input type="date" id="xf-d" value="${esc(old || '')}"></label>
+    ${ins ? `<div class="grid2"><label class="f">Insurance company<input id="xf-co" value="${esc(c.insurer || '')}"></label><label class="f">Policy no.<input id="xf-po" value="${esc(c.policyNo || '')}"></label></div>` : ''}
+    <label class="f">Reason<input id="xf-r" placeholder="e.g. wrong date entered"></label>
+    <p class="err" id="xf-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="xf-save">Save correction</button></div>`);
+  $('#xf-save').onclick = async ev => {
+    const nd = $('#xf-d').value; if (!nd) { $('#xf-err').textContent = 'Choose the date.'; return; }
+    const d = ins ? { insExpiry: nd, insurer: $('#xf-co').value.trim(), policyNo: $('#xf-po').value.trim() } : { regExpiry: nd };
+    if (nd !== old) d.renewals = FV.arrayUnion({ what, from: old || '', to: nd, at: nowLocal(), by: S.me.name, fix: true, why: $('#xf-r').value.trim() });
+    ev.target.disabled = true;
+    try { await db.doc('cars/' + car).update(d); const loc = { ...d }; delete loc.renewals; Object.assign(c, loc); if (d.renewals) c.renewals = [...(c.renewals || []), { what, from: old || '', to: nd, at: nowLocal(), by: S.me.name, fix: true, why: $('#xf-r').value.trim() }];
+      closeSheet(); toast(`${what} corrected for ${c.plate}.`, 'ok'); render(); } catch (e) { ev.target.disabled = false; $('#xf-err').textContent = friendlyError(e); }
+  };
+};
 /* 4.86: import registration / insurance expiry dates from Excel (file or paste) */
 ACT['exp-import'] = () => {
   if (!canRenew()) return;
