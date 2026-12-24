@@ -1239,7 +1239,7 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .pv-wrap{background:#E9EDF2;border-radius:10px;padding:12px;margin-top:10px;max-height:calc(100vh - 210px);overflow:auto;display:flex;justify-content:center}
 .pv-scale{position:relative;flex:0 0 auto}.pv-doc{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.15);padding:18px 20px;transform-origin:top left;position:absolute;top:0;left:0}
 .pdf-spin.sm{display:inline-block;width:12px;height:12px;border-width:2px;vertical-align:-2px;margin:0 4px 0 0}
-.rc-page2{padding:0 2px}.rc-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 12px}
+.rc-page2{padding:0 2px}.rn-t tbody tr{cursor:pointer}.rn-t td small{display:block;color:var(--muted);font-size:11px}.rn-list{max-height:52vh;overflow:auto;margin-top:8px;border:1px solid #E3E7ED;border-radius:10px}.rc-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 12px}
 .rc-bar select,.rc-bar input[type=date],.rc-bar input[type=search]{padding:8px 10px;border:1px solid #D5DAE1;border-radius:9px;font:inherit;font-size:14px;background:#fff}
 .rc-bar input[type=search]{flex:1 1 260px;min-width:200px}.rc-sv{margin:0;font-size:13px}
 .rc-kpi{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:10px;margin-bottom:10px}
@@ -1877,7 +1877,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.93-2026';
+const APP_VERSION = '4.94-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2652,7 +2652,8 @@ ACT.quick = () => {
     ['garagein', 'Send to garage', 'Repair, oil change, service', 'more'],
     ['nrmstart', 'Start NRM', 'Car used by staff, no revenue', 'car'],
     ['sub-edit', 'Add external car', 'Sub-lease car from another company', 'plus'],
-    ...(isAdmin() ? [['quote', 'Quote cars and prices', 'Free cars for dates, price list for a client', 'list']] : [])
+    ...(isAdmin() ? [['quote', 'Quote cars and prices', 'Free cars for dates, price list for a client', 'list']] : []),
+    ...(isStaff() ? [['rcpt-new', 'New receipt', 'Payment from a client — link the RA# / booking', 'list']] : [])
   ];
   openSheet(`<h2>What do you want to do?</h2><div class="quick-grid">${acts.map(([a, t, d]) => `<button class="quick-tile" data-act="${a}"><strong>${t}</strong><span>${d}</span></button>`).join('')}</div>
     <div class="btnrow"><button class="btn" data-act="close">Close</button></div>`);
@@ -3945,6 +3946,30 @@ async function rcptNext() {
   const n = await db.runTransaction(async tx => { const d = await tx.get(ref); const next = d.exists && d.data()[k] ? +d.data()[k] : 1; tx.set(ref, { [k]: next + 1 }, { merge: true }); return next; });
   return `Rcpt-${yr}-${String(n).padStart(3, '0')}`;
 }
+/* 4.94: New receipt from anywhere — pick the agreement (RA#, client or plate), then the usual receipt form */
+ACT['rcpt-new'] = async () => {
+  const o = openSheet(`<h2>🧾 New receipt</h2><p class="small muted" style="margin:4px 0 0">Find the agreement or booking the payment is for. Every receipt is linked to an RA# / booking and its client.</p>
+    <label class="f">RA#, client name, plate or booking no.<input id="rn-q" autocomplete="off" name="rn-find" placeholder="15930, Top Elegant, 9185-G…"></label>
+    <div id="rn-list" class="rn-list"><p class="small muted">Loading agreements…</p></div>
+    <div class="btnrow"><button class="btn" data-act="close">Cancel</button></div>`, { wide: true });
+  if (!S.rnPool || S.rnPoolAt !== todayStr()) {
+    try { const sn = await db.collection('bookings').where('closedAt', '>=', addDays(todayStr(), -150)).get(); S.rnClosed = sn.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { S.rnClosed = S.rnClosed || []; }
+    S.rnPoolAt = todayStr();
+  }
+  const pool = () => { const m = new Map(); [...S.active.values(), ...(S.rnClosed || [])].forEach(b => { if (b && b.status !== 'cancelled') m.set(b.id, b); }); return [...m.values()]; };
+  const st = b => b.status === 'onrent' ? '<span class="chip done">On rent</span>' : b.status === 'booked' ? '<span class="chip pickup">Booked</span>' : '<span class="chip cancel">Closed</span>';
+  const draw = async () => {
+    const q = ($('#rn-q').value || '').trim().toLowerCase(), box = $('#rn-list'); if (!box) return;
+    let list = pool().filter(b => !q || [b.oldRef, b.ref, b.clientName, b.plate, b.clientPhone].join(' ').toLowerCase().includes(q));
+    if (q.length >= 3 && !list.length) { try { const sn = await db.collection('bookings').where('oldRef', '==', $('#rn-q').value.trim()).get(); sn.docs.forEach(d => { const b = { id: d.id, ...d.data() }; (S.rnClosed = S.rnClosed || []).push(b); }); list = pool().filter(b => [b.oldRef, b.ref, b.clientName, b.plate].join(' ').toLowerCase().includes(q)); } catch (e) { } }
+    list.sort((a, b) => (a.status === 'onrent' ? 0 : a.status === 'closed' ? 1 : 2) - (b.status === 'onrent' ? 0 : b.status === 'closed' ? 1 : 2) || String(b.deliveredAt || b.deliveryAt).localeCompare(String(a.deliveredAt || a.deliveryAt)));
+    box.innerHTML = list.length ? `<table class="svl rn-t" style="min-width:0;table-layout:auto"><thead><tr><th>RA# / booking</th><th>Client</th><th>Car</th><th>Period</th><th>Status</th><th></th></tr></thead><tbody>${list.slice(0, 40).map(b => `<tr data-pick="${esc(b.id)}"><td><b>${esc(b.oldRef ? 'RA# ' + b.oldRef : b.ref)}</b>${b.oldRef ? `<small>${esc(b.ref)}</small>` : ''}</td><td><b>${esc(b.clientName || '')}</b><small>${esc(b.clientPhone || '')}</small></td><td class="nw"><span class="plate">${esc(b.plate || '')}</span></td><td class="nw">${esc(fmtDate(String(b.deliveredAt || b.deliveryAt || '').slice(0, 10)))} – ${esc(fmtDate(String(b.pickedUpAt || b.pickupAt || '').slice(0, 10)))}</td><td>${st(b)}</td><td class="r"><button class="btn sm primary">Select</button></td></tr>`).join('')}</tbody></table>${list.length > 40 ? `<p class="small muted">Showing 40 of ${list.length} — type more to narrow it.</p>` : ''}`
+      : `<p class="small muted">${q ? 'No agreement found for “' + esc(q) + '”. Check the RA# or name.' : 'No agreements.'}</p>`;
+  };
+  let t; $('#rn-q').oninput = () => { clearTimeout(t); t = setTimeout(draw, 200); }; setTimeout(() => $('#rn-q') && $('#rn-q').focus(), 60);
+  o.addEventListener('click', e => { const tr = e.target.closest('tr[data-pick]'); if (!tr) return; const b = pool().find(x => x.id === tr.dataset.pick); if (!b) return; S.cache.set(b.id, b); ACT.addpay({ id: b.id }); });
+  draw();
+};
 ACT.addpay = async ({ id }) => {
   const b = getB(id); if (!b) return;
   let f = S.fin.get(id); if (!f) { try { const d = await db.doc('finance/' + id).get(); f = d.exists ? d.data() : {}; } catch (e) { f = {}; } }
@@ -3954,7 +3979,7 @@ ACT.addpay = async ({ id }) => {
     <div class="grid2"><label class="f">Amount (AED)<input id="ap-a" type="number" inputmode="decimal" step="0.01" value="${due > 0 ? due : ''}"></label><label class="f">Date<input id="ap-d" type="date" value="${now.slice(0, 10)}" max="${now.slice(0, 10)}"></label></div>
     <div class="grid2"><label class="f">Method<select id="ap-m"><option value="cash">Cash</option><option value="card">Card</option><option value="bank">Bank transfer</option><option value="cheque">Cheque</option></select></label>
       <label class="f">Receipt no.<input id="ap-r" placeholder="Rcpt-${new Date().getFullYear()}-… (automatic)"><span class="small muted">Leave empty for the next number</span></label></div>
-    <label class="f">Note <input id="ap-n" placeholder="e.g. rent advance, deposit, cheque no."></label>
+    <label class="f">Description <input id="ap-n" placeholder="e.g. rent for Dec, security deposit, traffic fine, cheque no. 123456"></label>
     <p class="err" id="ap-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ap-ok">Save receipt</button></div>`);
   o.querySelector('#ap-ok').onclick = async ev => {
     const a = r2(parseFloat(o.querySelector('#ap-a').value) || 0); if (!(a > 0)) { o.querySelector('#ap-err').textContent = 'Enter the amount received.'; return; }
@@ -5259,9 +5284,9 @@ function viewReceipts() {
       <input id="rc-d" type="date" value="${esc(day)}" min="${m}-01" max="${m}-31" title="One day only (cash check)">${day ? '<button class="btn sm" data-act="rc-allm">Whole month</button>' : `<button class="btn sm" data-act="rc-today">Today</button>`}
       <select id="rc-me" aria-label="Method"><option value="">All methods</option>${Object.entries(M).map(([k, l]) => `<option value="${k}" ${meth === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <select id="rc-by" aria-label="Received by"><option value="">All staff</option>${staff.map(n => `<option ${by === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-      <input id="rc-q" type="search" value="${esc(S.rcQ || '')}" placeholder="🔍 Search client, receipt no., RA# or plate — all dates">
+      <input id="rc-q" type="search" name="rc-find" autocomplete="off" value="${esc(S.rcQ || '')}" placeholder="🔍 Search client, receipt no., RA# or plate — all dates">
       <label class="check rc-sv"><input type="checkbox" id="rc-sv" ${showV ? 'checked' : ''}> <span>Show cancelled${nVoid ? ` (${nVoid})` : ''}</span></label>
-      <button class="btn" data-act="rc-print">🖨 Print / PDF</button>
+      <button class="btn" data-act="rc-print">🖨 Print / PDF</button>${isStaff() ? '<button class="btn primary" data-act="rcpt-new">＋ New receipt</button>' : ''}
     </div>
     ${S.rcErr ? `<p class="err">${esc(S.rcErr)}</p>` : ''}
     ${S.rcList == null ? `<div class="card-pad">${loading()}</div>` : `${tiles}${list.length ? `<div class="svl-wrap">${table}</div>` : '<div class="empty"><h3>No receipts for this choice</h3></div>'}`}
@@ -7834,7 +7859,7 @@ function viewInvoices() {
   const tile = (key, cls, l, v, s) => `<button class="pi-tile ${cls}${F.rep === key ? ' on' : ''}" data-act="pi-rep" data-r="${key}" title="Open the ${l.toLowerCase()} report"><span class="pi-tl">${l}</span><b>${v}</b><em>${s}</em></button>`;
   const html = `<div class="pi-page">
     <div class="pi-head"><div><h2>Proforma Invoices</h2><p class="muted small">Shared with the Reporting System: made or changed in either app, it shows in both.</p></div>
-      <div class="pi-hb"><a class="btn" href="#/receipts">🧾 Receipts</a>${canLpo() ? '<button class="btn primary" data-act="pi-new">+ New Proforma</button>' : ''}</div></div>
+      <div class="pi-hb"><a class="btn" href="#/receipts">🧾 Receipts</a>${isStaff() ? '<button class="btn" data-act="rcpt-new">＋ New receipt</button>' : ''}${canLpo() ? '<button class="btn primary" data-act="pi-new">+ New Proforma</button>' : ''}</div></div>
     ${S.piErr ? `<p class="err">${esc(S.piErr)}</p>` : ''}
     <div class="pi-tiles">
       ${tile('total', 't', 'Total invoiced', 'AED ' + money0(K.total), `${K.count} invoice${K.count === 1 ? '' : 's'} · incl. VAT`)}
