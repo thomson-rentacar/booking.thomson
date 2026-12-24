@@ -1229,7 +1229,8 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .svl-soon .svl-left{color:#B45309}
 @media (prefers-reduced-motion:reduce){.svl tbody tr.svl-due td{animation:none}}.svl-left{color:#C8102E;font-weight:800;font-size:14px}.svl-left.over{background:#FDECEC;border-radius:6px;padding:1px 6px;display:inline-block}
 .svl-cat td{position:sticky;top:34px;z-index:1;background:#F8F3E8!important;font-weight:800;font-size:12.5px;padding:6px 10px;border-bottom:1px solid #EADFC6;border-right:0}.svl-cat .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
-.svl-old{color:#B45309;font-weight:700}.svl-act{white-space:nowrap}.svl-act .btn:disabled{opacity:.4;cursor:not-allowed;background:#F1F3F6;border-color:#E3E7ED;color:#8A94A3}
+.svl-old{color:#B45309;font-weight:700}.svl-act{white-space:nowrap}.av-row.av-held{opacity:.55;filter:grayscale(1);background:#F3F4F6}.av-row.av-held .plate{border-color:#9CA3AF}.chip.held{background:#E5E7EB;color:#374151;filter:none}
+.svl-act .btn:disabled{opacity:.4;cursor:not-allowed;background:#F1F3F6;border-color:#E3E7ED;color:#8A94A3}
 .svl-act .btn{padding:3px 9px;min-height:0;margin-left:3px;font-size:12px}
 .it-ed{border:1px solid #E3E7ED;border-radius:10px;padding:8px;margin-top:6px;background:#FBFCFD}
 .it-hd{display:grid;grid-template-columns:24px 42% 1fr 30px;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0 2px 4px}
@@ -1882,7 +1883,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.96-2026';
+const APP_VERSION = '4.97-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2786,9 +2787,14 @@ function carDayStatus(carId, D) {
   if (!later.length && covers.every(b => effEnd(b) < e)) { const last = covers.map(b => localStr(effEnd(b))).sort().pop(); return { state: 'from', at: last, b: covers[0] }; }
   return { state: 'busy', b: covers[0] };
 }
+/* 4.97: a free car that is booked to go out within the next 24 hours is "held": shown grey, not counted, not shared */
+function heldSoon(carId, D) {
+  const ref = D === todayStr() ? new Date() : parseDT(D + 'T12:00'), lim = ref.getTime() + 24 * 3600e3, e = parseDT(addDays(D, 1) + 'T00:00').getTime();
+  return [...S.active.values()].filter(b => b.carId === carId && b.status === 'booked' && parseDT(b.deliveryAt).getTime() >= Math.min(e, ref.getTime()) && parseDT(b.deliveryAt).getTime() <= lim).sort((a, b) => a.deliveryAt.localeCompare(b.deliveryAt))[0] || null;
+}
 function availableOn(D, mode) {
   return S.cars.filter(c => c.active !== false && forRent(c) && (mode === 'both' || (mode === 'sub' ? isSub(c) : !isSub(c))))
-    .map(c => ({ c, st: carDayStatus(c.id, D) })).filter(x => x.st.state !== 'busy' && x.st.state !== 'expected' && x.st.state !== 'booked');
+    .map(c => ({ c, st: carDayStatus(c.id, D) })).filter(x => x.st.state !== 'busy' && x.st.state !== 'expected' && x.st.state !== 'booked').map(x => ({ ...x, held: heldSoon(x.c.id, D) }));
 }
 function bookedOn(D, mode) {
   return S.cars.filter(c => c.active !== false && forRent(c) && (mode === 'both' || (mode === 'sub' ? isSub(c) : !isSub(c))))
@@ -2818,8 +2824,9 @@ const sortCars = list => list.sort((a, b) => categoryRank(a.c.category) - catego
 function dayWordFor(D) { const t = todayStr(); return D === t ? 'Today' : D === addDays(t, 1) ? 'Tomorrow' : parseDT(D + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
 function availRow(x) {
   const c = x.c, p = carParts(c);
-  const note = x.st.state === 'from' ? `<span class="chip pickup">Back at ${time12(tOf(x.st.at))}</span>` : x.st.state === 'until' ? `<span class="chip delivery">Free until ${time12(tOf(x.st.at))}</span>` : '';
-  return `<a class="av-row${isSub(c) && subUpcoming(c) ? ' av-up' : ''}" href="#/car/${c.id}" data-act="avpick" data-id="${c.id}"><span class="av-main"><span class="plate big">${esc(c.plate)}</span> <strong>${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</strong><span class="av-go" aria-hidden="true">›</span></span>
+  const note = (x.st.state === 'from' ? `<span class="chip pickup">Back at ${time12(tOf(x.st.at))}</span>` : x.st.state === 'until' ? `<span class="chip delivery">Free until ${time12(tOf(x.st.at))}</span>` : '')
+    + (x.held ? ` <span class="chip held">Booked · out ${esc(String(x.held.deliveryAt).slice(0, 10) === todayStr() ? 'today' : String(x.held.deliveryAt).slice(0, 10) === addDays(todayStr(), 1) ? 'tomorrow' : fmtDate(String(x.held.deliveryAt).slice(0, 10)))} ${time12(tOf(x.held.deliveryAt))} · ${esc(x.held.clientName || '')}</span>` : '');
+  return `<a class="av-row${isSub(c) && subUpcoming(c) ? ' av-up' : ''}${x.held ? ' av-held' : ''}" title="${x.held ? 'Booked within 24 hours — not shared' : ''}" href="#/car/${c.id}" data-act="avpick" data-id="${c.id}"><span class="av-main"><span class="plate big">${esc(c.plate)}</span> <strong>${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</strong><span class="av-go" aria-hidden="true">›</span></span>
     <span class="av-sub">${esc([c.color, isSub(c) ? 'External: ' + (c.supplier || '') : c.category].filter(Boolean).join(', '))} ${ownChip(c)} ${note}</span>${isSub(c) ? subAvInfo(c) : ''}</a>`;
 }
 
@@ -2907,8 +2914,9 @@ function viewHome() {
   const onrent = [...S.active.values()].filter(b => b.status === 'onrent').length;
   const mode = S.availMode;
   const avAll = sortCars(availableOn(D, mode));
-  const avCount = avAll.filter(x => x.st.state !== 'until').length;
-  const ownCount = availableOn(D, 'own').filter(x => x.st.state !== 'until').length, subCount = availableOn(D, 'sub').filter(x => x.st.state !== 'until').length;
+  avAll.sort((a, b) => (a.held ? 1 : 0) - (b.held ? 1 : 0));
+  const avCount = avAll.filter(x => x.st.state !== 'until' && !x.held).length;
+  const ownCount = availableOn(D, 'own').filter(x => x.st.state !== 'until' && !x.held).length, subCount = availableOn(D, 'sub').filter(x => !x.held && x.st.state !== 'until').length;
   const dayWord = dayWordFor(D).toLowerCase().startsWith('to') ? dayWordFor(D).toLowerCase() : 'this day';
   const tab = S.homeTab;
   const head = `<section class="hero home">${SKYLINE}${evRibbon()}<div class="hero-in">
@@ -3029,7 +3037,7 @@ ACT.avbook = ({ id }) => {
 };
 ACT.avhist = ({ id }) => go('#/car/' + id);
 function availMessage(D, mode, P) {
-  const list = sortCars(availableOn(D, mode)).filter(x => x.st.state !== 'until');
+  const list = sortCars(availableOn(D, mode)).filter(x => x.st.state !== 'until' && !x.held);
   const name = S.settings.shareName || BR.name, em = waStyle() === 'emoji';
   const nums = contactNumbers(), rows = groupCars(list);
   const numLine = nums.length ? '\n' + nums.join('; ') : '';
