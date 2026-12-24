@@ -1239,6 +1239,19 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .pv-wrap{background:#E9EDF2;border-radius:10px;padding:12px;margin-top:10px;max-height:calc(100vh - 210px);overflow:auto;display:flex;justify-content:center}
 .pv-scale{position:relative;flex:0 0 auto}.pv-doc{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.15);padding:18px 20px;transform-origin:top left;position:absolute;top:0;left:0}
 .pdf-spin.sm{display:inline-block;width:12px;height:12px;border-width:2px;vertical-align:-2px;margin:0 4px 0 0}
+.rc-page2{padding:0 2px}.rc-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 12px}
+.rc-bar select,.rc-bar input[type=date],.rc-bar input[type=search]{padding:8px 10px;border:1px solid #D5DAE1;border-radius:9px;font:inherit;font-size:14px;background:#fff}
+.rc-bar input[type=search]{flex:1 1 260px;min-width:200px}.rc-sv{margin:0;font-size:13px}
+.rc-kpi{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:10px;margin-bottom:10px}
+.rc-k{background:#fff;border:1px solid #E3E7ED;border-radius:12px;padding:10px 14px;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:2px}
+button.rc-k{cursor:pointer}button.rc-k:hover{border-color:#9DB4CF}.rc-k.on{border-color:#16324F;box-shadow:inset 0 0 0 1px #16324F}
+.rc-k span{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}.rc-k b{font-size:19px}.rc-k i{font-style:normal;font-size:12px;color:var(--muted)}
+.rc-k.main{background:#EEF8F1;border-color:#BFE3CC}.rc-k.main b{color:#1F7A4D;font-size:22px}
+.rc-tbl td small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-tbl tfoot td{position:sticky;bottom:0;background:#F8F3E8;font-weight:800;border-top:2px solid #16324F;padding:8px 10px}
+.rc-tbl tr.rc-void td{color:#9AA3AF}.rc-tbl tr.rc-void td b,.rc-tbl tr.rc-void .rcpt-no{text-decoration:line-through}
+.svl-act .btn.danger-t{color:#B42318}
+@media (max-width:900px){.rc-kpi{grid-template-columns:1fr 1fr}}
 .km-box{border:1px solid #E6EAF0;border-radius:12px;padding:10px 12px;margin-top:10px;background:#FBFCFD}.km-box h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#0B3D6E}
 .km-t{width:100%;border-collapse:collapse;font-size:13px}.km-t th{text-align:left;font-size:11px;color:var(--muted);padding:4px 6px;border-bottom:1px solid #E3E7ED}.km-t td{padding:5px 6px;border-bottom:1px solid #EEF1F4}.km-t .r{text-align:right}.km-t .tot td{font-weight:800;background:#F8F3E8}
 .km-alert{margin-top:8px;padding:9px 12px;border-radius:10px;background:#FDECEC;border:1.5px solid #C8102E;color:#C8102E;font-weight:800;font-size:15px;letter-spacing:.02em}
@@ -1864,7 +1877,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.90-2026';
+const APP_VERSION = '4.91-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2906,6 +2919,9 @@ function viewHome() {
   ${(() => { const minis = [
       `<button class="stat mini s-f" data-act="tab" data-t="a"><span class="st-i">${stIco('car')}</span><strong class="num">${ownCount}${subCount ? `<small>+${subCount}</small>` : ''}</strong><span>Cars available</span><em>${subCount ? `${ownCount} own, ${subCount} external` : 'Own cars'}</em></button>`,
       `<a class="stat mini s-r s-agr" href="#/agreements" title="Open the Agreements list"><span class="st-i">${stIco('key')}</span><strong class="num">${onrent}</strong><span>Open agreements</span><em>${dispOpenList().length ? `<b style="color:var(--late)">${dispOpenList().length} disputed</b> · ` : 'Cars with clients · '}<b>View all ›</b></em></a>`,
+      /* 4.91: Receipts on the dashboard — today's total */
+      (() => { const t = todayStr(); if (S.rcTodayD !== t && !S.rcTodayL) { S.rcTodayL = true; db.collection('receipts').where('date', '==', t).get().then(sn => { const l = sn.docs.map(d => d.data()).filter(r => !r.void); S.rcToday = { n: l.length, a: r2(l.reduce((x, r) => x + (+r.amount || 0), 0)) }; S.rcTodayD = t; S.rcTodayL = false; if (S.route === 'dash' || S.route === 'dashboard' || !S.route) render(); }).catch(() => { S.rcTodayL = false; S.rcTodayD = t; }); }
+        const v = S.rcToday || { n: 0, a: 0 }; return isStaff() ? `<a class="stat mini s-r" href="#/receipts"><span class="st-i">${stIco('doc')}</span><strong class="num">${money0(v.a)}</strong><span>Receipts today</span><em>${v.n} receipt${v.n === 1 ? '' : 's'} · <b>View all ›</b></em></a>` : ''; })(),
       /* 4.72: one Service & Repair box — cars in the garage + service due / due soon */
       moveCount('garage') || svcDue().length ? `<button class="stat mini s-s ${svcDue().some(x => x.st.k === 'due') ? 'alert' : ''}" data-act="svc-hub"><span class="st-i">${stIco('wrench')}</span><strong class="num">${moveCount('garage')}<small> · ${svcDue().length}</small></strong><span>Service &amp; Repair</span><em>In garage ${moveCount('garage')} · Service due ${svcDue().length} ›</em></button>` : ''].filter(Boolean);
     return `<div class="stats wide m${minis.length}">
@@ -3948,7 +3964,7 @@ ACT.addpay = async ({ id }) => {
       const rcpt = o.querySelector('#ap-r').value.trim() || await rcptNext();
       const p = { id: 'rc' + Date.now().toString(36), amount: a, method: o.querySelector('#ap-m').value, stage: 'receipt', by: S.me.name || '', at: d + 'T' + (d === now.slice(0, 10) ? now.slice(11, 16) : '12:00'), rcpt, note: o.querySelector('#ap-n').value.trim() };
       await db.doc('finance/' + id).set({ payments: FV.arrayUnion(p) }, { merge: true });
-      await rcptSave(b, id, p); S.rcAll = null; S.rcFor = null;
+      await rcptSave(b, id, p); S.rcAll = null; S.rcFor = null; S.rcTodayD = null;
       try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${rcpt}: AED ${money(a)} ${p.method}` }) }); } catch (x) { }
       closeSheet(); toast(`✓ ${rcpt} saved · AED ${money(a)}`, 'ok');
       if (await ask({ title: `Receipt ${esc(rcpt)}`, text: 'Print it or send it to the client now?', ok: '🧾 Open receipt' })) ACT['rcpt-view']({ id, r: rcpt });
@@ -3958,11 +3974,14 @@ ACT.addpay = async ({ id }) => {
 ACT['rcpt-view'] = async ({ id, r }) => {
   const b = getB(id); if (!b) return;
   let f = S.fin.get(id); if (!f) { try { const d = await db.doc('finance/' + id).get(); f = d.exists ? d.data() : {}; } catch (e) { f = {}; } }
-  const p = (f.payments || []).find(x => x.rcpt === r); if (!p) return toast('Receipt not found.');
+  const p = (f.payments || []).find(x => x.rcpt === r) || (f.voidPayments || []).find(x => x.rcpt === r); if (!p) return toast('Receipt not found.');
   const M = { cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' }, tot = r2(estimate(b, f).gross + chargesGross(f)), paid = paidSoFar(f);
   const per = `${esc(fmtDate(String(b.deliveredAt || b.deliveryAt || '').slice(0, 10)))} – ${esc(fmtDate(String(b.pickedUpAt || b.pickupAt || '').slice(0, 10)))}`, bal = Math.max(0, r2(tot - paid));
-  doPrint(`${printHeader('Payment receipt', `${p.rcpt} · ${fmtDate(String(p.at || '').slice(0, 10))}`)}
-    <style>.rv-top{display:grid;grid-template-columns:1fr 190px;gap:16px;align-items:end;margin:14px 0 14px}
+  doPrint(`${printHeader('Receipt voucher', `${p.rcpt} · ${fmtDate(String(p.at || '').slice(0, 10))}`)}
+    <style>.rv-doc{position:relative}.rv-wm{position:absolute;left:50%;top:50%;width:66%;transform:translate(-50%,-50%);opacity:.07;pointer-events:none;z-index:0}.rv-doc>*:not(.rv-wm):not(.rv-void){position:relative;z-index:1}
+    .rv-void{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-12deg);border:3px double #C8102E;color:#C8102E;font-size:28px;font-weight:900;letter-spacing:.14em;padding:4px 16px;border-radius:8px;opacity:.7;z-index:2;white-space:nowrap}
+    .rv-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 4px;font-size:12px;color:#5b6472}.rv-meta b{color:#16324F;font-size:13px}
+    .rv-top{display:grid;grid-template-columns:1fr 190px;gap:16px;align-items:end;margin:14px 0 14px}
     .rv-from{border:1px solid #DCE2EA;border-radius:8px;padding:12px 14px}.rv-from span{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7a6a45;font-weight:700}
     .rv-from b{display:block;font-size:19px;line-height:1.25;margin-top:4px;color:#16324F}.rv-from em{display:block;font-style:normal;font-size:12.5px;color:#5b6472;margin-top:3px}
     .rv-amt>span{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7a6a45;font-weight:700;margin-bottom:4px}
@@ -3970,6 +3989,8 @@ ACT['rcpt-view'] = async ({ id, r }) => {
     .rv-t{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:14px}.rv-t th{width:30%;text-align:left;font-weight:500;color:#5b6472;padding:8px 12px;border-bottom:1px solid #E6E9EE}.rv-t td{padding:8px 12px;border-bottom:1px solid #E6E9EE;font-weight:600}
     .rv-sum{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #DCE2EA;border-radius:8px;overflow:hidden;margin-bottom:24px}.rv-sum div{padding:9px 12px;border-right:1px solid #DCE2EA}.rv-sum div:last-child{border-right:0}
     .rv-sum span{display:block;font-size:10.5px;color:#5b6472}.rv-sum b{display:block;font-size:14px;margin-top:3px}.rv-h{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#16324F;margin:0 0 6px}</style>
+    <div class="rv-doc">${LOGO_URL ? `<img class="rv-wm" src="${esc(LOGO_URL)}" alt="">` : ''}${p.void ? `<div class="rv-void">CANCELLED</div>` : ''}
+    <div class="rv-meta"><span>Receipt no. <b>${esc(p.rcpt)}</b></span><span>Date <b>${esc(fmtDate(String(p.at || '').slice(0, 10)))}</b></span>${p.void ? `<span style="color:#C8102E">Cancelled ${esc(fmtDate(String(p.voidAt || '').slice(0, 10)))}${p.voidWhy ? ' — ' + esc(p.voidWhy) : ''}</span>` : ''}</div>
     <div class="rv-top"><div class="rv-from"><span>Received from</span><b>${esc(b.clientName || '')}</b>${b.clientPhone ? `<em>${esc(b.clientPhone)}</em>` : ''}</div>
       <div class="rv-amt"><span>Amount in AED</span><b>${money(p.amount)}</b></div></div>
     <p style="margin:-6px 0 12px;font-size:11.5px;color:#5b6472;text-align:right"><i>${esc(aedWords(p.amount))}</i></p>
@@ -3980,7 +4001,8 @@ ACT['rcpt-view'] = async ({ id, r }) => {
       <tr><th>Rental period</th><td>${per}</td></tr></table>
     <div class="rv-h">Payment summary</div>
     <div class="rv-sum"><div><span>Agreement total</span><b>AED ${money(tot)}</b></div><div><span>Paid so far</span><b>AED ${money(paid)}</b></div><div><span>Balance due</span><b style="color:${bal > 0 ? '#C8102E' : '#1F7A4D'}">AED ${money(bal)}</b></div></div>
-    <div class="p-sign"><div>Received by: <b>${esc(p.by || '')}</b><br><br>Client signature</div><div>For ${esc(S.settings.companyName || COMPANY)}<br><br>Authorised signature</div></div>${printFoot()}`, false, `${p.rcpt}-${(b.clientName || '').replace(/[^\w]+/g, '-').slice(0, 30)}`,
+    <div class="p-sign"><div>Received by: <b>${esc(p.by || '')}</b><br><br>Client signature</div><div>For ${esc(S.settings.companyName || COMPANY)}<br><br>Authorised signature</div></div>
+    <p style="text-align:center;font-size:10.5px;color:#7a6a45;margin:18px 0 0;letter-spacing:.04em">This is a computer-generated receipt. Thank you for your business.</p></div>${printFoot()}`, false, `${p.rcpt}-${(b.clientName || '').replace(/[^\w]+/g, '-').slice(0, 30)}`,
     false, null, { wa: `Payment receipt ${p.rcpt}: AED ${money(p.amount)} received from ${b.clientName || ''}${b.oldRef ? ` for agreement ${b.oldRef}` : ''}. Thank you — ${S.settings.companyName || COMPANY}` });
 };
 /* 4.89: amount in words — "UAE Dirhams Two Thousand Nine Hundred Twenty-Five and 50/100 Only" */
@@ -5206,45 +5228,111 @@ function viewReceipts() {
   const M = { cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' };
   /* a search looks through ALL receipts (any month), e.g. every receipt of one client */
   if (q && S.rcAll == null && !S.rcAllLoading) { S.rcAllLoading = true; db.collection('receipts').get().then(sn => { S.rcAll = sn.docs.map(d => ({ id: d.id, ...d.data() })); S.rcAllLoading = false; if (S.route === 'receipts') render(); }).catch(e => { S.rcAll = []; S.rcAllLoading = false; S.rcErr = friendlyError(e); }); }
-  const src = q ? (S.rcAll || S.rcList || []) : (S.rcList || []);
-  const all = src.filter(r => !r.void);
+  const src = q ? (S.rcAll || S.rcList || []) : (S.rcList || []), showV = !!S.rcShowV;
+  const all = src.filter(r => showV || !r.void);
   const list = all.filter(r => (q || !day || r.date === day) && (!meth || r.method === meth) && (!by || r.by === by) && (!q || [r.rcpt, r.client, r.ra, r.ref, r.plate].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => String(b.at || b.date).localeCompare(String(a.at || a.date)) || String(b.rcpt).localeCompare(String(a.rcpt)));
-  const sum = xs => r2(xs.reduce((a, r) => a + (+r.amount || 0), 0)), tot = sum(list);
-  const byM = Object.keys(M).map(k => [k, sum(list.filter(r => r.method === k)), list.filter(r => r.method === k).length]).filter(x => x[2]);
-  const staff = [...new Set(all.map(r => r.by).filter(Boolean))].sort();
-  const byS = staff.map(n => [n, sum(list.filter(r => r.by === n)), list.filter(r => r.by === n).length]).filter(x => x[2]);
+  const live = list.filter(r => !r.void), nVoid = src.filter(r => r.void).length;
+  const sum = xs => r2(xs.reduce((a, r) => a + (+r.amount || 0), 0)), tot = sum(live);
+  const byM = Object.keys(M).map(k => [k, sum(live.filter(r => r.method === k)), live.filter(r => r.method === k).length]);
+  const staff = [...new Set(src.map(r => r.by).filter(Boolean))].sort();
   const months = []; { const d = new Date(); d.setDate(1); for (let i = 0; i < 18; i++) { months.push(d.toISOString().slice(0, 7)); d.setMonth(d.getMonth() - 1); } }
-  const table = `<table class="lp-table rc-t"><thead><tr><th>Date</th><th>Receipt</th><th>Client</th><th>Agreement / booking</th><th>Car</th><th>Method</th><th>Received by</th><th class="r">Amount AED</th></tr></thead><tbody>
-    ${list.map(r => `<tr><td class="nw">${esc(fmtDate(r.date))}</td><td class="nw"><a href="#" data-act="rcpt-view" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" class="rcpt-no">🧾 ${esc(r.rcpt)}</a></td><td>${esc(r.client)}</td>
-      <td class="nw"><a href="#/booking/${esc(r.bookingId)}">${esc(r.ra || r.ref)}</a>${r.stage && r.stage !== 'receipt' ? ` <span class="ls">at ${esc(r.stage)}</span>` : ''}</td><td class="nw">${esc(r.plate)}</td><td>${esc(M[r.method] || r.method)}${r.note ? ` <span class="ls">· ${esc(r.note)}</span>` : ''}</td><td>${esc(r.by)}</td><td class="r nw"><b>${money(r.amount)}</b></td></tr>`).join('')}</tbody>
-    <tfoot><tr><td colspan="7"><b>${list.length} receipt${list.length === 1 ? '' : 's'}</b></td><td class="r"><b>${money(tot)}</b></td></tr></tfoot></table>`;
-  const tiles = `<div class="rc-tiles"><div class="rc-tile big"><span>Total received</span><b>AED ${money(tot)}</b><i>${list.length} receipts${q ? ` matching “${esc(S.rcQ)}”, all dates` : day ? ' on ' + esc(fmtDate(day)) : ' in ' + esc(fmtDate(m + '-01').replace(/^\d+\s/, ''))}</i></div>
-    ${byM.map(([k, a, n]) => `<div class="rc-tile"><span>${esc(M[k])}</span><b>${money(a)}</b><i>${n} receipt${n === 1 ? '' : 's'}</i></div>`).join('')}</div>
-    ${byS.length > 1 ? `<p class="small muted" style="margin:6px 2px 0">By staff: ${byS.map(([n, a, c]) => `<b>${esc(n)}</b> AED ${money(a)} (${c})`).join(' · ')}</p>` : ''}`;
-  S.rcPrint = () => doPrint(`${printHeader('Receipts summary', `${q ? 'Search: ' + S.rcQ : day ? fmtDate(day) : fmtDate(m + '-01').replace(/^\d+\s/, '')}${meth ? ' · ' + M[meth] : ''}${by ? ' · ' + by : ''}`)}${tiles}${table}${printFoot()}`, true, `Receipts-${day || m}`);
-  const html = `<div class="rc-page">
-    <div class="pi-head"><div><h2>🧾 Receipts</h2><p class="muted small">Every payment received — added with <b>＋ Add payment / receipt</b> on an agreement, or at delivery / return. Numbered Rcpt-YEAR-001.</p></div>
-      <div class="pi-hb"><button class="btn" data-act="rc-print">🖨 Print / PDF</button></div></div>
-    ${S.rcErr ? `<p class="err">${esc(S.rcErr)}</p>` : ''}
-    <div class="toolbar rc-f">
+  /* rows grouped by day, with a subtotal per day */
+  const days = [...new Set(list.map(r => r.date))];
+  const row = r => `<tr class="${r.void ? 'rc-void' : ''}"><td class="nw">${esc(fmtDate(r.date))}</td>
+      <td class="nw"><a href="#" data-act="rcpt-view" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" class="rcpt-no">🧾 ${esc(r.rcpt)}</a>${r.void ? ' <span class="chip late">Cancelled</span>' : r.editedBy ? ' <span class="muted small" title="Edited by ' + esc(r.editedBy) + '">✎</span>' : ''}</td>
+      <td><b>${esc(r.client)}</b>${r.void && r.voidWhy ? `<small>${esc(r.voidWhy)}</small>` : r.note ? `<small>${esc(r.note)}</small>` : ''}</td>
+      <td class="nw"><a href="#/booking/${esc(r.bookingId)}">${esc(r.ra || r.ref)}</a>${r.stage && r.stage !== 'receipt' ? `<small>at ${esc(r.stage)}</small>` : ''}</td><td class="nw">${esc(r.plate)}</td>
+      <td class="nw">${esc(M[r.method] || r.method)}${r.ref ? `<small>${esc(r.ref)}</small>` : ''}</td><td class="nw">${esc(r.by)}</td><td class="r nw"><b>${money(r.amount)}</b></td>
+      <td class="r svl-act"><button class="btn sm" data-act="rcpt-view" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" title="View / print / WhatsApp">🧾</button>${!r.void && rcCanEdit(r) ? `<button class="btn sm" data-act="rc-edit" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}">✎ Edit</button>` : ''}${!r.void && isAdmin() ? `<button class="btn sm" data-act="rc-void" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}">⊘ Cancel</button>` : ''}${isAdmin() ? `<button class="btn sm danger-t" data-act="rc-del" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" title="Delete">🗑</button>` : ''}</td></tr>`;
+  const body = days.map(d => { const g = list.filter(r => r.date === d), gl = g.filter(r => !r.void);
+    return `<tr class="svl-cat"><td colspan="9">${esc(fmtDate(d))} <span class="muted small">${gl.length} receipt${gl.length === 1 ? '' : 's'}</span><span style="float:right">AED ${money(sum(gl))}</span></td></tr>` + g.map(row).join(''); }).join('');
+  const table = `<table class="svl rc-tbl"><colgroup><col style="width:8.5%"><col style="width:13%"><col style="width:17%"><col style="width:9%"><col style="width:7.5%"><col style="width:8%"><col style="width:11%"><col style="width:8%"><col style="width:18%"></colgroup>
+    <thead><tr><th>Date</th><th>Receipt</th><th>Client</th><th>RA# / booking</th><th>Car</th><th>Method</th><th>Received by</th><th class="r">Amount AED</th><th class="r">Actions</th></tr></thead><tbody>${body}</tbody>
+    <tfoot><tr><td colspan="7">${live.length} receipt${live.length === 1 ? '' : 's'}${nVoid && showV ? ` · ${nVoid} cancelled (not counted)` : ''}</td><td class="r">${money(tot)}</td><td></td></tr></tfoot></table>`;
+  const tiles = `<div class="rc-kpi"><div class="rc-k main"><span>Total received</span><b>AED ${money(tot)}</b><i>${live.length} receipts${q ? ` · “${esc(S.rcQ)}”, all dates` : day ? ' · ' + esc(fmtDate(day)) : ' · ' + esc(fmtDate(m + '-01').replace(/^\d+\s/, ''))}</i></div>
+    ${byM.map(([k, a, n]) => `<button class="rc-k ${meth === k ? 'on' : ''}" data-act="rc-meth" data-m="${k}"><span>${esc(M[k])}</span><b>${money(a)}</b><i>${n} receipt${n === 1 ? '' : 's'}</i></button>`).join('')}</div>`;
+  const ptable = `<table class="lp-table rc-t"><thead><tr><th>Date</th><th>Receipt</th><th>Client</th><th>RA# / booking</th><th>Car</th><th>Method</th><th>Received by</th><th class="r">Amount AED</th></tr></thead><tbody>${live.map(r => `<tr><td>${esc(fmtDate(r.date))}</td><td>${esc(r.rcpt)}</td><td>${esc(r.client)}</td><td>${esc(r.ra || r.ref)}</td><td>${esc(r.plate)}</td><td>${esc(M[r.method] || r.method)}</td><td>${esc(r.by)}</td><td class="r">${money(r.amount)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="7"><b>${live.length} receipts</b></td><td class="r"><b>${money(tot)}</b></td></tr></tfoot></table>`;
+  S.rcPrint = () => doPrint(`${printHeader('Receipts summary', `${q ? 'Search: ' + S.rcQ : day ? fmtDate(day) : fmtDate(m + '-01').replace(/^\d+\s/, '')}${meth ? ' · ' + M[meth] : ''}${by ? ' · ' + by : ''}`)}${tiles.replace(/<button/g, '<div').replace(/<\/button>/g, '</div>')}${ptable}${printFoot()}`, true, `Receipts-${day || m}`);
+  const html = `<div class="rc-page2">
+    <div class="rc-bar">
       <select id="rc-m" aria-label="Month">${months.map(x => `<option value="${x}" ${x === m ? 'selected' : ''}>${esc(fmtDate(x + '-01').replace(/^\d+\s/, ''))}</option>`).join('')}</select>
       <input id="rc-d" type="date" value="${esc(day)}" min="${m}-01" max="${m}-31" title="One day only (cash check)">${day ? '<button class="btn sm" data-act="rc-allm">Whole month</button>' : `<button class="btn sm" data-act="rc-today">Today</button>`}
       <select id="rc-me" aria-label="Method"><option value="">All methods</option>${Object.entries(M).map(([k, l]) => `<option value="${k}" ${meth === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <select id="rc-by" aria-label="Received by"><option value="">All staff</option>${staff.map(n => `<option ${by === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-      <input id="rc-q" type="search" value="${esc(S.rcQ || '')}" placeholder="🔍 Search any client, receipt no., RA# or plate — all dates">
+      <input id="rc-q" type="search" value="${esc(S.rcQ || '')}" placeholder="🔍 Search client, receipt no., RA# or plate — all dates">
+      <label class="check rc-sv"><input type="checkbox" id="rc-sv" ${showV ? 'checked' : ''}> <span>Show cancelled${nVoid ? ` (${nVoid})` : ''}</span></label>
+      <button class="btn" data-act="rc-print">🖨 Print / PDF</button>
     </div>
-    ${S.rcList == null ? `<div class="card-pad">${loading()}</div>` : `${tiles}${list.length ? `<div class="sb-tw">${table}</div>` : '<p class="muted" style="padding:14px">No receipts for this choice.</p>'}`}
+    ${S.rcErr ? `<p class="err">${esc(S.rcErr)}</p>` : ''}
+    ${S.rcList == null ? `<div class="card-pad">${loading()}</div>` : `${tiles}${list.length ? `<div class="svl-wrap">${table}</div>` : '<div class="empty"><h3>No receipts for this choice</h3></div>'}`}
   </div>`;
   return { title: 'Receipts', back: '#/more', html, wide: true, mount() {
     const on = (sel, f) => { const el = $(sel); if (el) el.onchange = () => { f(el.value); render(); }; };
     on('#rc-m', v => { S.rcM = v; S.rcDay = ''; }); on('#rc-d', v => { S.rcDay = v; if (v) S.rcM = v.slice(0, 7); }); on('#rc-me', v => { S.rcMeth = v; }); on('#rc-by', v => { S.rcBy = v; });
     const qi = $('#rc-q'); if (qi) { let t; qi.oninput = () => { clearTimeout(t); t = setTimeout(() => { S.rcQ = qi.value; render(); const i = $('#rc-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); }; }
+    const sv = $('#rc-sv'); if (sv) sv.onchange = () => { S.rcShowV = sv.checked; render(); };
+    const fit = () => { const w = document.querySelector('.rc-page2 .svl-wrap'); if (!w) return; const nav = document.querySelector('nav.nav'); w.style.maxHeight = Math.max(260, innerHeight - w.getBoundingClientRect().top - (nav ? nav.getBoundingClientRect().height : 0) - 14) + 'px'; };
+    fit(); setTimeout(fit, 120);
   } };
 }
 ACT['rc-print'] = () => S.rcPrint && S.rcPrint();
+/* 4.91: receipt edit / cancel / delete */
+const rcDocId = r => 'receipts/' + String(r).replace(/[\/#?]/g, '-');
+const rcCanEdit = r => isAdmin() || (r && r.by === S.me.name && String(r.date || r.at || '').slice(0, 10) === todayStr());
+async function rcFin(bookingId) { const d = await db.doc('finance/' + bookingId).get(); return d.exists ? d.data() : {}; }
+function rcAfter() { S.rcAll = null; S.rcFor = null; S.rcTodayD = null; S.fin && S.fin.clear && S.fin.clear(); closeSheet(); render(); }
+ACT['rc-edit'] = async ({ id, r }) => {
+  const f = await rcFin(id), p = (f.payments || []).find(x => x.rcpt === r); if (!p) return toast('Receipt not found (it may be cancelled).');
+  const row = { by: p.by, date: String(p.at || '').slice(0, 10) }; if (!rcCanEdit(row)) return toast('Only the admin can change this receipt (staff can edit their own receipts on the same day).');
+  const M = { cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' };
+  openSheet(`<h2>✎ Edit receipt ${esc(r)}</h2><p class="small muted" style="margin:4px 0 0">Received by ${esc(p.by || '')} · ${esc(fmtDT(p.at))}</p>
+    <div class="grid2"><label class="f">Amount (AED)<input id="re-a" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(String(p.amount))}"></label><label class="f">Date<input id="re-d" type="date" value="${esc(String(p.at || '').slice(0, 10))}"></label></div>
+    <div class="grid2"><label class="f">Method<select id="re-m">${Object.entries(M).map(([k, l]) => `<option value="${k}" ${p.method === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="f">Reference (card / cheque / transfer)<input id="re-r" value="${esc(p.ref || '')}"></label></div>
+    <label class="f">Description<input id="re-n" value="${esc(p.note || '')}" placeholder="Rental charges"></label>
+    <label class="f">Reason for the change<input id="re-w" placeholder="e.g. wrong amount typed"></label>
+    <p class="err" id="re-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="re-save">Save changes</button></div>`);
+  $('#re-save').onclick = async ev => {
+    const a = r2(parseFloat($('#re-a').value) || 0), d = $('#re-d').value; if (!a) { $('#re-err').textContent = 'Enter the amount.'; return; } if (!d) { $('#re-err').textContent = 'Enter the date.'; return; }
+    ev.target.disabled = true;
+    try {
+      const f2 = await rcFin(id), list = (f2.payments || []).map(x => x.rcpt !== r ? x : { ...x, amount: a, method: $('#re-m').value, ref: $('#re-r').value.trim(), note: $('#re-n').value.trim(), at: d + String(x.at || 'T12:00').slice(10) || d + 'T12:00',
+        edits: [...(x.edits || []), { at: nowLocal(), by: S.me.name, from: { amount: x.amount, method: x.method, at: x.at }, why: $('#re-w').value.trim() }] });
+      await db.doc('finance/' + id).update({ payments: list });
+      const np = list.find(x => x.rcpt === r);
+      await db.doc(rcDocId(r)).set({ amount: a, method: np.method, ref: np.ref, note: np.note, date: d, at: np.at, editedBy: S.me.name, editedAt: nowLocal() }, { merge: true });
+      try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${r} changed: AED ${money(p.amount)} → ${money(a)}` }) }); } catch (x) { }
+      toast(`${r} updated.`, 'ok'); rcAfter();
+    } catch (e) { ev.target.disabled = false; $('#re-err').textContent = friendlyError(e); }
+  };
+};
+ACT['rc-void'] = async ({ id, r }) => {
+  if (!isAdmin()) return toast('Only the admin can cancel a receipt.');
+  const why = await ask({ title: `Cancel receipt ${esc(r)}?`, text: 'The amount comes off what the client has paid (it goes back to balance due). The receipt number is kept and shows as <b>CANCELLED</b>.', ok: 'Cancel receipt', input: { label: 'Reason', placeholder: 'e.g. made by mistake at closing', required: 'Enter the reason.' } });
+  if (why == null) return;
+  try {
+    const f = await rcFin(id), p = (f.payments || []).find(x => x.rcpt === r); if (!p) return toast('Receipt not found.');
+    const vp = { ...p, void: true, voidAt: nowLocal(), voidBy: S.me.name, voidWhy: why };
+    await db.doc('finance/' + id).update({ payments: (f.payments || []).filter(x => x.rcpt !== r), voidPayments: FV.arrayUnion(vp) });
+    await db.doc(rcDocId(r)).set({ void: true, voidAt: vp.voidAt, voidBy: S.me.name, voidWhy: why }, { merge: true });
+    try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${r} cancelled (AED ${money(p.amount)}): ${why}` }) }); } catch (x) { }
+    toast(`${r} cancelled. AED ${money(p.amount)} is back as balance due.`, 'ok'); rcAfter();
+  } catch (e) { toast(friendlyError(e)); }
+};
+ACT['rc-del'] = async ({ id, r }) => {
+  if (!isAdmin()) return toast('Only the admin can delete a receipt.');
+  if (!(await ask({ title: `Delete receipt ${esc(r)}?`, text: 'It is removed completely and the number will be missing from the list. To keep a record, use <b>Cancel</b> instead.', ok: 'Delete for good', danger: true }))) return;
+  try {
+    const f = await rcFin(id), p = (f.payments || []).find(x => x.rcpt === r);
+    await db.doc('finance/' + id).update({ payments: (f.payments || []).filter(x => x.rcpt !== r), voidPayments: (f.voidPayments || []).filter(x => x.rcpt !== r) });
+    await db.doc(rcDocId(r)).delete();
+    try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${r} deleted${p ? ` (AED ${money(p.amount)})` : ''}` }) }); } catch (x) { }
+    toast(`${r} deleted.`, 'ok'); rcAfter();
+  } catch (e) { toast(friendlyError(e)); }
+};
 ACT['rc-today'] = () => { S.rcDay = todayIso(); S.rcM = S.rcDay.slice(0, 7); render(); };
 ACT['rc-allm'] = () => { S.rcDay = ''; render(); };
+ACT['rc-meth'] = ({ m }) => { S.rcMeth = S.rcMeth === m ? '' : m; render(); };
 function viewMore() {
   const a = isAdmin(), me = S.users.find(u => u.id === S.me.id) || S.me;
   const own = S.cars.filter(c => !isSub(c) && !c.sold && c.active !== false).length, ext = S.cars.filter(c => isSub(c) && c.active !== false).length;
