@@ -1864,7 +1864,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.87-2026';
+const APP_VERSION = '4.90-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -3073,10 +3073,14 @@ ACT.day = d => {
   subscribeDay(); render();
 };
 
+/* 4.88: a payment at delivery / return is taken only when "Payment received now" is ticked — closing alone never makes a receipt */
+document.addEventListener('change', e => { if (!e.target || e.target.id !== 'h-rc') return; const o = e.target.closest('.overlay') || document, box = o.querySelector('#h-rcbox'); if (!box) return;
+  box.classList.toggle('hidden', !e.target.checked); if (!e.target.checked) { o.querySelector('#h-pay').value = ''; } else { const h = o.querySelector('.hc'); if (h) h.dispatchEvent(new Event('input', { bubbles: true })); const p = o.querySelector('#h-pay'); if (p && !p.value && o._due > 0) p.value = o._due.toFixed(2); setTimeout(() => p && p.focus(), 50); }
+  const cc = o.querySelector('#h-ccbox'); if (cc && !e.target.checked) cc.classList.add('hidden'); });
 /* charges entered by the driver at pickup */
 function pickupRead() {
   const v = id => parseFloat(($('#' + id) || {}).value) || 0;
-  const method = ($('#h-paym') || {}).value || 'cash';
+  const method = $('#h-rc') && !$('#h-rc').checked ? 'cash' : ($('#h-paym') || {}).value || 'cash';
   return { extraDays: parseFloat(($('#h-xdays') || {}).value) || 0, extras: $('#h-ch') ? readCharges(document, 'h', 'pickup') : [], method, ccPct: method === 'card' ? +((($('input[name=h-cc]:checked') || {}).value) || 0) : 0, ccMode: (($('input[name=h-ccv]:checked') || {}).value) || 'plus' };
 }
 function pickupCalc(b, f, pc) {
@@ -3285,7 +3289,8 @@ ACT.done = ({ id, type }) => {
     <label class="f">Extra days (if late)<input id="h-xdays" class="hc" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0"></label>
     <div style="margin-top:10px">${chargeEditor('h', [], ['salik', 'fuel', 'cleaning', 'fine', 'pickup'])}</div>`}
     <div id="h-due" class="calc small" style="margin-top:12px">Loading price…</div>
-    <div class="grid2"><label class="f">Payment collected (AED)<input id="h-pay" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+    <label class="check" style="margin-top:12px"><input type="checkbox" id="h-rc"> <span><strong>Payment received now — issue a receipt</strong><br><span class="small muted">Leave unticked to just ${del ? 'deliver' : 'close the agreement'}: the total stays as <b>balance due</b> from the client until a receipt is made.</span></span></label>
+    <div id="h-rcbox" class="grid2 hidden"><label class="f">Amount received (AED)<input id="h-pay" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
     <label class="f">Paid by<select id="h-paym"><option value="cash">Cash</option><option value="card">Card</option><option value="bank">Bank transfer</option></select></label></div>
     ${del ? '' : `<div id="h-ccbox" class="hidden"><div class="f" style="margin-top:10px;color:var(--muted);font-size:14px">CC charges</div><div class="pill-choice" role="radiogroup" aria-label="CC charges">${[0, ...String(S.settings.ccOptions || '4,5').split(',').map(s => +s.trim()).filter(n => n > 0)].map(p => `<label><input type="radio" name="h-cc" value="${p}" ${p === 0 ? 'checked' : ''}><span>${p ? p + '%' : 'None'}</span></label>`).join('')}</div>${ccVatPills('h-ccv', 'plus')}</div>`}
     ${del || dispOn(b) || dispPending(b) || (!isAdmin() && b.disputeReqUsed) ? '' : `<label class="check" style="margin-top:12px"><input type="checkbox" id="h-disp"> <span><strong>Disputed period (not charged)</strong><br><span class="small muted">${isAdmin() ? 'Those days count as 0.' : 'Sent to the admin for approval.'}</span></span></label>
@@ -3309,15 +3314,15 @@ ACT.done = ({ id, type }) => {
     let typed = false; o.querySelector('#h-pay').addEventListener('input', () => { typed = true; });
     const calc = () => {
       const s = pickupCalc(b, f, pickupRead());
-      o.querySelector('#h-ccbox').classList.toggle('hidden', s.method !== 'card');
+      o._due = s.due; o.querySelector('#h-ccbox').classList.toggle('hidden', s.method !== 'card' || !o.querySelector('#h-rc').checked);
       box.innerHTML = `${s.rows.map(r => `<div class="r"><span>${esc(r.label)}</span><span>${money(r.gross)}</span></div>`).join('')}
         <div class="r t"><span>Subtotal (VAT included)</span><span>${money(s.subtotal)}</span></div>
         ${s.cc ? `<div class="r"><span>CC charges ${s.ccPct}% ${s.ccMode === 'incl' ? 'incl. VAT' : '+ VAT'}</span><span>${money(s.cc + s.ccVat)}</span></div>` : ''}
         <div class="r t"><span>Total</span><strong>AED ${money(s.total)}</strong></div>
         <div class="r"><span>Paid so far</span><span>- ${money(s.paid)}</span></div>
-        <div class="r t g"><span>To collect now</span><span>AED ${money(s.due)}</span></div>
+        <div class="r t g"><span>Balance due from client</span><span>AED ${money(s.due)}</span></div>
         ${f.rateType === 'month' ? '<div class="small muted">Monthly contract: rent shown is an estimate. Sales confirm the final rent at settlement.</div>' : ''}`;
-      if (!typed) o.querySelector('#h-pay').value = s.due > 0 ? s.due.toFixed(2) : '';
+      if (!typed && o.querySelector('#h-rc').checked) o.querySelector('#h-pay').value = s.due > 0 ? s.due.toFixed(2) : '';
     };
     o.querySelectorAll('.hc').forEach(x => x.addEventListener('input', calc)); wireCharges(o, 'h', calc);
     o.querySelector('#h-paym').addEventListener('change', calc);
@@ -3340,7 +3345,7 @@ ACT.done = ({ id, type }) => {
   ['#h-date', '#h-time'].forEach(sel => o.querySelector(sel).addEventListener('input', () => xtSync(false))); xtSync(false);
   o.querySelector('#h-save').onclick = async ev => {
     ev.target.disabled = true;
-    const payAmt = parseFloat($('#h-pay').value) || 0, payM = $('#h-paym').value;
+    const payAmt = $('#h-rc') && $('#h-rc').checked ? parseFloat($('#h-pay').value) || 0 : 0, payM = $('#h-paym').value;
     const pc = del ? null : { ...pickupRead(), by: S.me.name, at: nowLocal() };
     const agr = del ? ($('#h-agr').value || '').trim().replace(/\s+/g, '') : '';
     if (del && !agr) { ev.target.disabled = false; $('#h-err').textContent = 'Enter the agreement number. The delivery can\'t be confirmed without it.'; const f = $('#h-agr'); f.classList.add('bad'); f.focus(); return; }
@@ -3955,16 +3960,37 @@ ACT['rcpt-view'] = async ({ id, r }) => {
   let f = S.fin.get(id); if (!f) { try { const d = await db.doc('finance/' + id).get(); f = d.exists ? d.data() : {}; } catch (e) { f = {}; } }
   const p = (f.payments || []).find(x => x.rcpt === r); if (!p) return toast('Receipt not found.');
   const M = { cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' }, tot = r2(estimate(b, f).gross + chargesGross(f)), paid = paidSoFar(f);
+  const per = `${esc(fmtDate(String(b.deliveredAt || b.deliveryAt || '').slice(0, 10)))} – ${esc(fmtDate(String(b.pickedUpAt || b.pickupAt || '').slice(0, 10)))}`, bal = Math.max(0, r2(tot - paid));
   doPrint(`${printHeader('Payment receipt', `${p.rcpt} · ${fmtDate(String(p.at || '').slice(0, 10))}`)}
-    <table style="width:100%;border-collapse:collapse;margin:14px 0 26px;font-size:14px" class="p-rc"><tr><th>Received from</th><td><b>${esc(b.clientName || '')}</b>${b.clientPhone ? ` · ${esc(b.clientPhone)}` : ''}</td></tr>
-      <tr><th>Amount</th><td><b style="font-size:20px">AED ${money(p.amount)}</b></td></tr>
-      <tr><th>Method</th><td>${esc(M[p.method] || p.method || '')}${p.note ? ` · ${esc(p.note)}` : ''}</td></tr>
-      <tr><th>For</th><td>${b.oldRef ? `Rental agreement ${esc(b.oldRef)}` : `Booking ${esc(b.ref)}`} · ${esc(b.plate || '')} ${esc(b.carName || '')}<br>${esc(fmtDate(String(b.deliveredAt || b.deliveryAt || '').slice(0, 10)))} → ${esc(fmtDate(String(b.pickedUpAt || b.pickupAt || '').slice(0, 10)))}</td></tr>
-      <tr><th>Agreement total</th><td>AED ${money(tot)} · paid so far AED ${money(paid)} · balance AED ${money(Math.max(0, r2(tot - paid)))}</td></tr>
-      <tr><th>Received by</th><td>${esc(p.by || '')}</td></tr></table>
-    <div class="p-sign"><div>Client signature</div><div>For ${esc(S.settings.companyName || COMPANY)}</div></div>${printFoot()}`, false, `${p.rcpt}-${(b.clientName || '').replace(/[^\w]+/g, '-').slice(0, 30)}`,
-    false, `Payment receipt ${p.rcpt}: AED ${money(p.amount)} received from ${b.clientName || ''}${b.oldRef ? ` for agreement ${b.oldRef}` : ''}. Thank you — ${S.settings.companyName || COMPANY}`);
+    <style>.rv-top{display:grid;grid-template-columns:1fr 190px;gap:16px;align-items:end;margin:14px 0 14px}
+    .rv-from{border:1px solid #DCE2EA;border-radius:8px;padding:12px 14px}.rv-from span{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7a6a45;font-weight:700}
+    .rv-from b{display:block;font-size:19px;line-height:1.25;margin-top:4px;color:#16324F}.rv-from em{display:block;font-style:normal;font-size:12.5px;color:#5b6472;margin-top:3px}
+    .rv-amt>span{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7a6a45;font-weight:700;margin-bottom:4px}
+    .rv-amt b{display:block;border:1.5px solid #B8902F;background:#FFFBF0;border-radius:6px;padding:7px 10px;text-align:right;font-size:18px;color:#16324F;white-space:nowrap}
+    .rv-t{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:14px}.rv-t th{width:30%;text-align:left;font-weight:500;color:#5b6472;padding:8px 12px;border-bottom:1px solid #E6E9EE}.rv-t td{padding:8px 12px;border-bottom:1px solid #E6E9EE;font-weight:600}
+    .rv-sum{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #DCE2EA;border-radius:8px;overflow:hidden;margin-bottom:24px}.rv-sum div{padding:9px 12px;border-right:1px solid #DCE2EA}.rv-sum div:last-child{border-right:0}
+    .rv-sum span{display:block;font-size:10.5px;color:#5b6472}.rv-sum b{display:block;font-size:14px;margin-top:3px}.rv-h{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#16324F;margin:0 0 6px}</style>
+    <div class="rv-top"><div class="rv-from"><span>Received from</span><b>${esc(b.clientName || '')}</b>${b.clientPhone ? `<em>${esc(b.clientPhone)}</em>` : ''}</div>
+      <div class="rv-amt"><span>Amount in AED</span><b>${money(p.amount)}</b></div></div>
+    <p style="margin:-6px 0 12px;font-size:11.5px;color:#5b6472;text-align:right"><i>${esc(aedWords(p.amount))}</i></p>
+    <table class="rv-t"><tr><th>Payment method</th><td>${esc(M[p.method] || p.method || '')}${p.ref ? ` · ref ${esc(p.ref)}` : ''}</td></tr>
+      <tr><th>Description</th><td>${esc(p.note || 'Rental charges')}</td></tr>
+      <tr><th>${b.oldRef ? 'Rental agreement' : 'Booking'}</th><td>${esc(b.oldRef || b.ref)}</td></tr>
+      <tr><th>Vehicle</th><td>${esc(b.plate || '')} · ${esc(b.carName || '')}</td></tr>
+      <tr><th>Rental period</th><td>${per}</td></tr></table>
+    <div class="rv-h">Payment summary</div>
+    <div class="rv-sum"><div><span>Agreement total</span><b>AED ${money(tot)}</b></div><div><span>Paid so far</span><b>AED ${money(paid)}</b></div><div><span>Balance due</span><b style="color:${bal > 0 ? '#C8102E' : '#1F7A4D'}">AED ${money(bal)}</b></div></div>
+    <div class="p-sign"><div>Received by: <b>${esc(p.by || '')}</b><br><br>Client signature</div><div>For ${esc(S.settings.companyName || COMPANY)}<br><br>Authorised signature</div></div>${printFoot()}`, false, `${p.rcpt}-${(b.clientName || '').replace(/[^\w]+/g, '-').slice(0, 30)}`,
+    false, null, { wa: `Payment receipt ${p.rcpt}: AED ${money(p.amount)} received from ${b.clientName || ''}${b.oldRef ? ` for agreement ${b.oldRef}` : ''}. Thank you — ${S.settings.companyName || COMPANY}` });
 };
+/* 4.89: amount in words — "UAE Dirhams Two Thousand Nine Hundred Twenty-Five and 50/100 Only" */
+function aedWords(n) {
+  const o = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'], t = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  const h = x => (x >= 100 ? o[Math.floor(x / 100)] + ' Hundred' + (x % 100 ? ' ' : '') : '') + (x % 100 < 20 ? o[x % 100] : t[Math.floor(x % 100 / 10)] + (x % 10 ? '-' + o[x % 10] : ''));
+  const w = x => { if (!x) return 'Zero'; const parts = [[1e9, 'Billion'], [1e6, 'Million'], [1e3, 'Thousand'], [1, '']]; let r = []; parts.forEach(([d, l]) => { const q = Math.floor(x / d); x %= d; if (q) r.push(h(q) + (l ? ' ' + l : '')); }); return r.join(' '); };
+  const a = Math.round((+n || 0) * 100), d = Math.floor(a / 100), f = a % 100;
+  return `UAE Dirhams ${w(d)}${f ? ` and ${f}/100` : ''} Only`;
+}
 ACT.addcharge = ({ id }) => {
   const b = getB(id); if (!b) return;
   const o = openSheet(`<h2>Add charge</h2><p class="muted" style="margin:4px 0 0">${b.oldRef ? agrTitle(b) : esc(b.ref + ', ' + b.clientName)}<br>${carLabel(b)}</p>
@@ -5959,13 +5985,14 @@ async function pdfToWhatsApp(file, url, name, text, canShare) {
   if (w) { closeSheet(); toast(`PDF saved to Downloads. WhatsApp opened: pick the chat and attach ${name}.`); }
   else oneTap('🟢 Open WhatsApp', () => { window.open('https://wa.me/?text=' + encodeURIComponent((text || title) + '\n(PDF attached)'), '_blank'); closeSheet(); }, `The PDF is saved in Downloads. Attach <b>${esc(name)}</b> in the chat.`);
 }
-async function doPrint(html, landscape, fileName, forceFile, waText) {
+async function doPrint(html, landscape, fileName, forceFile, waText, opt) {
+  const pvWa = opt && opt.wa;
   const name = (fileName || BR.short).replace(/[\\/:*?"<>|]+/g, '-').trim() + '.pdf';
   if (!forceFile && !useFilePdf()) return browserPrint(html, landscape);
   /* 4.84: one click — the report shows at once, with Share / WhatsApp, Download, Open and Print ready as soon as the PDF is made */
   const pv = waText != null ? null : openSheet(`<div class="pv-bar"><div><h2 style="margin:0">${esc(name.replace(/\.pdf$/, ''))}</h2><span class="small muted" id="pv-st"><span class="pdf-spin sm" aria-hidden="true"></span> Preparing PDF…</span></div>
       <div class="pv-acts"><button class="btn primary" id="pv-share" disabled>📤 Share / WhatsApp</button><a class="btn" id="pv-dl" aria-disabled="true">⬇ Download</a><a class="btn" id="pv-open" target="_blank" rel="noopener" aria-disabled="true">Open PDF</a><button class="btn" id="pv-print">🖨 Print</button></div></div>
-    <div class="pv-wrap"><div class="pv-scale"><div class="pdf-doc pv-doc" style="width:${landscape ? 1062 : 733}px">${html}</div></div></div>`, { wide: true });
+    <div class="pv-wrap"><div class="pv-scale"><div class="pdf-doc pv-doc" style="width:${landscape ? 1062 : 733}px;min-height:${landscape ? 751 : 1037}px">${html}</div></div></div>`, { wide: true });
   if (!pv) openSheet(`<h2>Preparing PDF…</h2><p class="muted">${esc(name)}</p><div class="pdf-spin" aria-hidden="true"></div>`);
   if (pv) { const fit = () => { const w = pv.querySelector('.pv-wrap'), d = pv.querySelector('.pv-doc'), sc = pv.querySelector('.pv-scale'); if (!w || !d) return; const k = Math.min(1, (w.clientWidth - 24) / d.offsetWidth); d.style.transform = `scale(${k})`; sc.style.height = (d.offsetHeight * k) + 'px'; sc.style.width = (d.offsetWidth * k) + 'px'; }; fit(); setTimeout(fit, 200); pv.querySelectorAll('.pv-doc img').forEach(i => i.addEventListener('load', fit));
     pv.querySelector('#pv-print').onclick = () => browserPrint(html, landscape); }
@@ -5995,8 +6022,8 @@ async function doPrint(html, landscape, fileName, forceFile, waText) {
       const st = pv.querySelector('#pv-st'); st.textContent = `PDF ready · ${Math.max(1, Math.round(blob.size / 1024))} KB`;
       const sh = pv.querySelector('#pv-share'), dl = pv.querySelector('#pv-dl'), op = pv.querySelector('#pv-open');
       dl.href = url; dl.download = name; dl.removeAttribute('aria-disabled'); op.href = url; op.removeAttribute('aria-disabled');
-      if (canShare) { sh.disabled = false; sh.onclick = async () => { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing was blocked. Use Download instead.'); } }; }
-      else { sh.disabled = false; sh.textContent = '📤 WhatsApp'; sh.onclick = () => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent(name + ' — the PDF is downloaded, attach it here.'), '_blank'), 400); }; }
+      if (canShare) { sh.disabled = false; sh.onclick = async () => { try { await navigator.share({ files: [file], title: name, ...(pvWa ? { text: pvWa } : {}) }); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing was blocked. Use Download instead.'); } }; }
+      else { sh.disabled = false; sh.textContent = '📤 WhatsApp'; sh.onclick = () => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent((pvWa || name) + ' — the PDF is downloaded, attach it here.'), '_blank'), 400); }; }
       return;
     }
     if (pv) return;
