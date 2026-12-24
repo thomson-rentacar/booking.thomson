@@ -1877,7 +1877,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.91-2026';
+const APP_VERSION = '4.93-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -5245,8 +5245,7 @@ function viewReceipts() {
       <td class="nw"><a href="#/booking/${esc(r.bookingId)}">${esc(r.ra || r.ref)}</a>${r.stage && r.stage !== 'receipt' ? `<small>at ${esc(r.stage)}</small>` : ''}</td><td class="nw">${esc(r.plate)}</td>
       <td class="nw">${esc(M[r.method] || r.method)}${r.ref ? `<small>${esc(r.ref)}</small>` : ''}</td><td class="nw">${esc(r.by)}</td><td class="r nw"><b>${money(r.amount)}</b></td>
       <td class="r svl-act"><button class="btn sm" data-act="rcpt-view" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" title="View / print / WhatsApp">🧾</button>${!r.void && rcCanEdit(r) ? `<button class="btn sm" data-act="rc-edit" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}">✎ Edit</button>` : ''}${!r.void && isAdmin() ? `<button class="btn sm" data-act="rc-void" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}">⊘ Cancel</button>` : ''}${isAdmin() ? `<button class="btn sm danger-t" data-act="rc-del" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" title="Delete">🗑</button>` : ''}</td></tr>`;
-  const body = days.map(d => { const g = list.filter(r => r.date === d), gl = g.filter(r => !r.void);
-    return `<tr class="svl-cat"><td colspan="9">${esc(fmtDate(d))} <span class="muted small">${gl.length} receipt${gl.length === 1 ? '' : 's'}</span><span style="float:right">AED ${money(sum(gl))}</span></td></tr>` + g.map(row).join(''); }).join('');
+  const body = list.map(row).join('');  /* 4.93: plain list — filter by month / day / method / staff / search on top */
   const table = `<table class="svl rc-tbl"><colgroup><col style="width:8.5%"><col style="width:13%"><col style="width:17%"><col style="width:9%"><col style="width:7.5%"><col style="width:8%"><col style="width:11%"><col style="width:8%"><col style="width:18%"></colgroup>
     <thead><tr><th>Date</th><th>Receipt</th><th>Client</th><th>RA# / booking</th><th>Car</th><th>Method</th><th>Received by</th><th class="r">Amount AED</th><th class="r">Actions</th></tr></thead><tbody>${body}</tbody>
     <tfoot><tr><td colspan="7">${live.length} receipt${live.length === 1 ? '' : 's'}${nVoid && showV ? ` · ${nVoid} cancelled (not counted)` : ''}</td><td class="r">${money(tot)}</td><td></td></tr></tfoot></table>`;
@@ -5281,7 +5280,7 @@ ACT['rc-print'] = () => S.rcPrint && S.rcPrint();
 const rcDocId = r => 'receipts/' + String(r).replace(/[\/#?]/g, '-');
 const rcCanEdit = r => isAdmin() || (r && r.by === S.me.name && String(r.date || r.at || '').slice(0, 10) === todayStr());
 async function rcFin(bookingId) { const d = await db.doc('finance/' + bookingId).get(); return d.exists ? d.data() : {}; }
-function rcAfter() { S.rcAll = null; S.rcFor = null; S.rcTodayD = null; S.fin && S.fin.clear && S.fin.clear(); closeSheet(); render(); }
+function rcAfter(r, patch) { [S.rcList, S.rcAll].forEach(l => (l || []).forEach(x => { if (x.rcpt === r && patch) Object.assign(x, patch); })); S.rcTodayD = null; S.fin && S.fin.clear && S.fin.clear(); closeSheet(); render(); }
 ACT['rc-edit'] = async ({ id, r }) => {
   const f = await rcFin(id), p = (f.payments || []).find(x => x.rcpt === r); if (!p) return toast('Receipt not found (it may be cancelled).');
   const row = { by: p.by, date: String(p.at || '').slice(0, 10) }; if (!rcCanEdit(row)) return toast('Only the admin can change this receipt (staff can edit their own receipts on the same day).');
@@ -5302,7 +5301,7 @@ ACT['rc-edit'] = async ({ id, r }) => {
       const np = list.find(x => x.rcpt === r);
       await db.doc(rcDocId(r)).set({ amount: a, method: np.method, ref: np.ref, note: np.note, date: d, at: np.at, editedBy: S.me.name, editedAt: nowLocal() }, { merge: true });
       try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${r} changed: AED ${money(p.amount)} → ${money(a)}` }) }); } catch (x) { }
-      toast(`${r} updated.`, 'ok'); rcAfter();
+      toast(`${r} updated.`, 'ok'); rcAfter(r, { amount: a, method: np.method, ref: np.ref, note: np.note, date: d, at: np.at, editedBy: S.me.name });
     } catch (e) { ev.target.disabled = false; $('#re-err').textContent = friendlyError(e); }
   };
 };
@@ -5316,20 +5315,32 @@ ACT['rc-void'] = async ({ id, r }) => {
     await db.doc('finance/' + id).update({ payments: (f.payments || []).filter(x => x.rcpt !== r), voidPayments: FV.arrayUnion(vp) });
     await db.doc(rcDocId(r)).set({ void: true, voidAt: vp.voidAt, voidBy: S.me.name, voidWhy: why }, { merge: true });
     try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${r} cancelled (AED ${money(p.amount)}): ${why}` }) }); } catch (x) { }
-    toast(`${r} cancelled. AED ${money(p.amount)} is back as balance due.`, 'ok'); rcAfter();
+    toast(`${r} cancelled. AED ${money(p.amount)} is back as balance due.`, 'ok'); rcAfter(r, { void: true, voidAt: vp.voidAt, voidBy: S.me.name, voidWhy: why });
   } catch (e) { toast(friendlyError(e)); }
 };
-ACT['rc-del'] = async ({ id, r }) => {
+ACT['rc-del'] = ({ id, r }) => {
   if (!isAdmin()) return toast('Only the admin can delete a receipt.');
-  if (!(await ask({ title: `Delete receipt ${esc(r)}?`, text: 'It is removed completely and the number will be missing from the list. To keep a record, use <b>Cancel</b> instead.', ok: 'Delete for good', danger: true }))) return;
-  try {
-    const f = await rcFin(id), p = (f.payments || []).find(x => x.rcpt === r);
-    await db.doc('finance/' + id).update({ payments: (f.payments || []).filter(x => x.rcpt !== r), voidPayments: (f.voidPayments || []).filter(x => x.rcpt !== r) });
-    await db.doc(rcDocId(r)).delete();
-    try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${r} deleted${p ? ` (AED ${money(p.amount)})` : ''}` }) }); } catch (x) { }
-    toast(`${r} deleted.`, 'ok'); rcAfter();
-  } catch (e) { toast(friendlyError(e)); }
+  const row = [...(S.rcList || []), ...(S.rcAll || [])].find(x => x.rcpt === r) || {};
+  const o = openSheet(`<h2>🗑 Delete receipt ${esc(r)}?</h2><p class="small muted" style="margin:4px 0 0">${esc(row.client || '')}${row.amount ? ` · AED ${money(row.amount)}` : ''}</p>
+    <p class="small" style="margin:10px 0 0">It is removed completely and the number will be missing from the list. To keep a record, use <b>⊘ Cancel</b> instead.</p>
+    <label class="f">Cancel PIN<input id="rd-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"></label>
+    <p class="err" id="rd-err"></p><div class="btnrow"><button class="btn" data-act="close">Keep it</button><button class="btn danger" id="rd-ok">Delete for good</button></div>`);
+  const go = async ev => {
+    ev.target.disabled = true; if (!await cancelPinOk(o, '#rd-pin', '#rd-err')) { ev.target.disabled = false; return; }
+    /* 4.92: quick — the row goes at once, the saving happens in the background */
+    const keep = { list: S.rcList, all: S.rcAll };
+    if (S.rcList) S.rcList = S.rcList.filter(x => x.rcpt !== r); if (S.rcAll) S.rcAll = S.rcAll.filter(x => x.rcpt !== r);
+    S.rcTodayD = null; S.fin && S.fin.delete && S.fin.delete(id); closeSheet(); render(); toast(`${r} deleted.`, 'ok');
+    try {
+      const f = await rcFin(id), p = (f.payments || []).find(x => x.rcpt === r);
+      await Promise.all([db.doc('finance/' + id).update({ payments: (f.payments || []).filter(x => x.rcpt !== r), voidPayments: (f.voidPayments || []).filter(x => x.rcpt !== r) }), db.doc(rcDocId(r)).delete()]);
+      db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${r} deleted${p ? ` (AED ${money(p.amount)})` : ''}` }) }).catch(() => { });
+    } catch (e) { S.rcList = keep.list; S.rcAll = keep.all; render(); toast(`${r} could not be deleted: ${friendlyError(e)}`); }
+  };
+  o.querySelector('#rd-ok').onclick = go; o.querySelector('#rd-pin').addEventListener('keydown', e => { if (e.key === 'Enter') o.querySelector('#rd-ok').click(); });
+  setTimeout(() => o.querySelector('#rd-pin').focus(), 50);
 };
+
 ACT['rc-today'] = () => { S.rcDay = todayIso(); S.rcM = S.rcDay.slice(0, 7); render(); };
 ACT['rc-allm'] = () => { S.rcDay = ''; render(); };
 ACT['rc-meth'] = ({ m }) => { S.rcMeth = S.rcMeth === m ? '' : m; render(); };
