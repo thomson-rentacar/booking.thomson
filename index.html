@@ -1018,6 +1018,11 @@ img.logo,.p-logo,#splash .sp-logo img{aspect-ratio:1000/278;object-fit:contain}
 .dv-tbl tr.dv-pay td{color:var(--ink)}
 .dv-tbl tr.dv-bal td{font-size:15.5px;font-weight:800;color:var(--navy);border-top:2px solid var(--navy);border-bottom:none}
 .dv-sub{margin:14px 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dv-grid{position:relative}
+.dv-stamp{position:absolute;left:calc(50% - 22px);top:30px;transform:translateX(-100%) rotate(-9deg);z-index:2;pointer-events:none;border:3px double currentColor;border-radius:8px;padding:3px 14px 2px;font-weight:900;font-size:21px;letter-spacing:.16em;text-align:center;line-height:1.1;background:rgba(255,255,255,.72)}
+.dv-stamp small{display:block;font-size:9.5px;letter-spacing:.06em;font-weight:700}
+.dv-stamp.st-open{color:#15803D}.dv-stamp.st-closed{color:#1D4ED8}.dv-stamp.st-cx{color:#B42318}.dv-stamp.st-bk{color:#B45309}
+@media (max-width:760px){.dv-stamp{left:auto;right:4px;top:-4px;transform:rotate(-9deg);font-size:16px}}
 .dv-who{grid-column:1/-1;padding:2px 0 10px;margin-bottom:8px;border-bottom:1px dashed #E7EAF0}.dv-whosub{font-size:12.5px;color:var(--muted);margin-top:3px}
 .dv-car{display:flex;align-items:center;gap:10px}.dv-car .plate{flex:0 0 auto}
 .dv-own{flex:0 0 auto;font-size:11.5px;font-weight:800;border-radius:6px;padding:3px 8px;background:#E8F4EE;color:#1F7A4D}.dv-own.sub{background:#EEF2FB;color:#2F55B0}
@@ -1877,7 +1882,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.94-2026';
+const APP_VERSION = '4.96-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -4193,7 +4198,8 @@ function viewDetail(id) {
       </div>
     </header>
     <div class="dv-band"><span>Client <b>${esc(b.clientName)}</b>${b.broker ? ` · via <b>${esc(b.broker)}</b>` : ''}</span><span>Car <b>${esc(b.carTba ? 'To assign' : b.plate || '')}</b> ${esc(b.carName || '')}</span></div>
-    <div class="dv-grid">
+    <div class="dv-grid">${(() => { const k = b.status === 'onrent' ? ['open', 'OPEN'] : ['closed', 'returned'].includes(b.status) ? ['closed', 'CLOSED'] : b.status === 'cancelled' ? ['cx', 'CANCELLED'] : b.status === 'booked' ? ['bk', 'BOOKED'] : null;
+        return k ? `<div class="dv-stamp st-${k[0]}" aria-label="Status ${k[1]}">${k[1]}${k[0] === 'closed' && (b.pickedUpAt || b.closedAt) ? `<small>${esc(fmtDate(String(b.pickedUpAt || b.closedAt).slice(0, 10)))}</small>` : k[0] === 'open' && b.deliveredAt ? `<small>since ${esc(fmtDate(String(b.deliveredAt).slice(0, 10)))}</small>` : ''}</div>` : ''; })()}
       <section class="dv-sec"><h3>Client</h3><dl class="dv-kv">
         <div class="dv-who"><div class="dv-big">${esc(b.clientName)}</div><div class="dv-whosub">${b.broker ? `via <span class="chip broker">${esc(b.broker)}</span>` : 'Direct client'}${staff && b.clientPhone ? ` · <a href="#/client/${phoneKey(b.clientPhone)}">past bookings ›</a>` : ''}</div></div>
         ${kv('Phone', b.clientPhone ? `<a href="tel:${esc(b.clientPhone)}">${esc(b.clientPhone)}</a>` : '')}
@@ -4463,7 +4469,7 @@ function viewForm(id) {
   </div></section>
   </div><div class="bf-col">
   <section class="bsec bs3"><h3><i>💰</i> Price &amp; payment</h3><div class="bd">
-    <div class="bf-r c5"><label class="f">Rate (AED) <b class="rq">*</b><input id="b-rate" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(v.rate)}" placeholder="120"></label><label class="f">Per<select id="b-rt"><option value="day" ${v.rateType !== 'month' ? 'selected' : ''}>Day</option><option value="month" ${v.rateType === 'month' ? 'selected' : ''}>Month</option></select></label><div class="f">VAT<div class="pill-choice" role="radiogroup" aria-label="VAT"><label><input type="radio" name="b-vat" value="plus" ${v.vatMode === 'plus' ? 'checked' : ''}><span>+VAT</span></label><label><input type="radio" name="b-vat" value="incl" ${v.vatMode === 'incl' ? 'checked' : ''}><span>Incl.</span></label></div></div><label class="f">Advance (AED)<input id="b-adv" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(v.advance)}" placeholder="0"></label><label class="f">Method<select id="b-advm">${[['cash', 'Cash'], ['card', 'Card'], ['bank', 'Bank transfer']].map(([k, l]) => `<option value="${k}" ${v.advMethod === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    <div class="bf-r c5"><label class="f">Rate (AED) <b class="rq">*</b><input id="b-rate" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(v.rate)}" placeholder="120"></label><label class="f">Per<select id="b-rt"><option value="day" ${v.rateType !== 'month' ? 'selected' : ''}>Day</option><option value="month" ${v.rateType === 'month' ? 'selected' : ''}>Month</option></select></label><div class="f">VAT<div class="pill-choice" role="radiogroup" aria-label="VAT"><label><input type="radio" name="b-vat" value="plus" ${v.vatMode === 'plus' ? 'checked' : ''}><span>+VAT</span></label><label><input type="radio" name="b-vat" value="incl" ${v.vatMode === 'incl' ? 'checked' : ''}><span>Incl.</span></label></div></div>${(() => { const ar = f && (f.payments || []).find(p => p.stage === 'booking' && p.rcpt); return ar ? `<label class="f">Advance (AED)<input id="b-adv" type="number" value="" placeholder="${esc(money(ar.amount))}" disabled title="Advance receipt ${esc(ar.rcpt)}"><span class="small muted">Receipt ${esc(ar.rcpt)} · change it in Receipts</span></label>` : `<label class="f">Advance received (AED)<input id="b-adv" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(v.advance)}" placeholder="0">${+v.advance ? '' : '<span class="small muted">A receipt is made on save</span>'}</label>`; })()}<label class="f">Method<select id="b-advm">${[['cash', 'Cash'], ['card', 'Card'], ['bank', 'Bank transfer']].map(([k, l]) => `<option value="${k}" ${v.advMethod === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
     <div class="bf-cc hidden" id="b-ccbox"><span>Card charges on the advance</span><div class="pill-choice" role="radiogroup" aria-label="Card charges">${[0, ...String(S.settings.ccOptions || '4,5').split(',').map(x => +x.trim()).filter(n => n > 0)].map(p0 => `<label><input type="radio" name="b-cc" value="${p0}" ${+(v.advCc || 0) === p0 ? 'checked' : ''}><span>${p0 ? p0 + '%' : 'None'}</span></label>`).join('')}</div>${ccVatPills('b-ccv', v.advCcMode)}</div>
     <div class="bf-x"><div class="bf-xh">Extra charges <span>delivery, pickup, cleaning, fuel… follow the VAT choice</span></div>
     ${chargeEditor('b', v.extras, ['delivery', 'pickup', 'cleaning', 'other'])}</div>
@@ -4594,7 +4600,12 @@ function viewForm(id) {
         salespersonId: x.sp, salespersonName: sp.name || (b && !x.sp && b.salespersonName ? b.salespersonName : S.me.name), salespersonUid: sp.uid || (b && !x.sp ? b.salespersonUid || '' : (x.sp ? '' : S.me.id)), deliveryDriverId: x.drv, deliveryDriverName: dr.name || '',
         notes: x.notes, broker: x.broker, collectDocs: x.docs, extendable: x.ext, updatedAt: FV.serverTimestamp(), updatedBy: S.me.name
       };
-      const fin = { rate: x.rate, rateType: x.rt, vatMode: x.vat, advance: x.adv, advanceMethod: x.advm, advCc: x.cc, advCcMode: x.ccm, extras: x.extras };
+      /* 4.96: an advance received at booking is a real receipt (Rcpt-YEAR-…), saved as a payment — not a bare number */
+      const oldAdv = f ? +f.advance || 0 : 0, hasAdvRc = !!(f && (f.payments || []).some(p => p.stage === 'booking' && p.rcpt));
+      const newAdvRc = x.adv > 0 && !hasAdvRc && !oldAdv;
+      let advPay = null;
+      if (newAdvRc) { try { advPay = { id: 'rc' + Date.now().toString(36), amount: r2(x.adv), method: x.advm || 'cash', stage: 'booking', by: S.me.name, at: nowLocal(), note: 'Advance', rcpt: await rcptNext() }; } catch (e) { $('#b-err').textContent = 'Could not get a receipt number: ' + friendlyError(e); ev.target.disabled = false; return; } }
+      const fin = { rate: x.rate, rateType: x.rt, vatMode: x.vat, advance: newAdvRc || hasAdvRc ? 0 : x.adv, advanceMethod: x.advm, advCc: x.cc, advCcMode: x.ccm, extras: x.extras, ...(advPay ? { payments: FV.arrayUnion(advPay) } : {}) };
       try {
         const batch = batch0;
         if (!id) {
@@ -4603,13 +4614,13 @@ function viewForm(id) {
           const lk = pq && pq.lpoId && car.id === pq.carId ? pq : null;
           batch.set(docRef, { ...data, ref, status: 'booked', pickupDriverId: '', pickupDriverName: '', createdAt: FV.serverTimestamp(), createdBy: S.me.name, ...(lk ? { lpoId: lk.lpoId, lpoNo: lk.lpoNo } : {}), log: [{ at: nowLocal(), by: S.me.name, text: lk ? `Booking created as per ${lk.lpoNo}` : 'Booking created' }] });
           if (lk) batch.update(db.doc('lpos/' + lk.lpoId), { bookingIds: FV.arrayUnion(docRef.id), bookingRefs: FV.arrayUnion(ref), clientName: data.clientName, log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Client booking ${ref} created (${data.clientName})` }) });
-          batch.set(db.doc('finance/' + docRef.id), { ...fin, ref });
-          await batch.commit(); saveClient(x, ref, true); S.formOpen = false; toast(`Booking ${ref} created for ${fmtDT(data.deliveryAt)}.${lk ? ` Linked to ${lk.lpoNo}.` : ''}`); if (lk && pu > lk.lpoTo) setTimeout(() => toast(`⚠️ The booking returns after ${lk.lpoNo} ends (${dmyS(lk.lpoTo)}). Extend the LPO with the supplier.`), 2500); goHomeOn(x.date);
+          batch.set(db.doc('finance/' + docRef.id), { ...fin, ...(advPay ? { payments: [advPay] } : {}), ref });
+          await batch.commit(); if (advPay) { rcptSave({ ...data, ref }, docRef.id, advPay); S.rcTodayD = null; S.rcFor = null; setTimeout(() => toast(`🧾 Advance receipt ${advPay.rcpt} · AED ${money(advPay.amount)}`, 'ok'), 1600); } saveClient(x, ref, true); S.formOpen = false; toast(`Booking ${ref} created for ${fmtDT(data.deliveryAt)}.${lk ? ` Linked to ${lk.lpoNo}.` : ''}`); if (lk && pu > lk.lpoTo) setTimeout(() => toast(`⚠️ The booking returns after ${lk.lpoNo} ends (${dmyS(lk.lpoTo)}). Extend the LPO with the supplier.`), 2500); goHomeOn(x.date);
           setTimeout(() => openBookedMsg({ ...data, ref, id: docRef.id }, fin, true), 120);
         } else {
           batch.update(db.doc('bookings/' + id), { ...data, log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: 'Booking edited' }) });
           batch.set(db.doc('finance/' + id), fin, { merge: true });
-          await batch.commit(); saveClient(x, b.ref, false); S.formOpen = false; toast('Changes saved.'); goHomeOn(x.date);
+          await batch.commit(); if (advPay) { rcptSave({ ...b, ...data }, id, advPay); S.rcTodayD = null; S.rcFor = null; setTimeout(() => toast(`🧾 Advance receipt ${advPay.rcpt} · AED ${money(advPay.amount)}`, 'ok'), 1600); } saveClient(x, b.ref, false); S.formOpen = false; toast('Changes saved.'); goHomeOn(x.date);
           setTimeout(() => openBookedMsg({ ...b, ...data, id }, { ...f, ...fin }, true, true), 120);
         }
       } catch (e) { ev.target.disabled = false; $('#b-err').textContent = friendlyError(e); }
