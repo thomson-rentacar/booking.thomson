@@ -1218,6 +1218,7 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .svl tbody tr.svl-due td{background:#FDE2EA!important;animation:svlBlink 1.6s ease-in-out infinite}
 .svl tbody tr.svl-due:hover td{background:#FBCFDC!important;animation:none}
 @keyframes svlBlink{0%,100%{background:#FDE2EA}50%{background:#F9B9CB}}
+.svl tbody tr.svl-zz td{background:#F1F0FA!important}.svl-zz td:first-child{box-shadow:inset 4px 0 0 #7C6FC4}
 .svl tbody tr.svl-soon td{background:#FFF4D6!important}.svl-soon td:first-child{box-shadow:inset 4px 0 0 #D97706}.svl tbody tr.svl-soon:hover td{background:#FFEAB0!important}
 .svl-soon .svl-left{color:#B45309}
 @media (prefers-reduced-motion:reduce){.svl tbody tr.svl-due td{animation:none}}.svl-left{color:#C8102E;font-weight:800;font-size:14px}.svl-left.over{background:#FDECEC;border-radius:6px;padding:1px 6px;display:inline-block}
@@ -1861,7 +1862,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.84-2026';
+const APP_VERSION = '4.85-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -8909,7 +8910,29 @@ const svcCars = () => S.cars.filter(c => !isSub(c) && !c.sold && c.active !== fa
 /* 4.71: reminder from 500 km before the service (the "Soon" limit in Settings) — and it goes away as soon as the car is
    sent to the garage for a service / oil change; the service KM is then reset when the job is closed */
 const inSvcGarage = id => { const g = inGarage(id); return !!(g && !isNrm(g) && hasP(g, 'service')); };
-const svcDue = () => svcCars().filter(c => !inSvcGarage(c.id)).map(c => ({ c, st: svcState(c) })).filter(x => x.st.k === 'due' || x.st.k === 'soon').sort((a, b) => (a.st.left ?? -1e9) - (b.st.left ?? -1e9));
+/* 4.85: a service reminder can be postponed (1 day … 10 days or a date) — it comes back on that day */
+const svcSnoozed = id => { const u = (S.svc.get(id) || {}).svcSnoozeUntil; return u && u > todayStr() ? u : ''; };
+const snoozeBtn = c => `<button class="btn sm" data-act="svc-snooze" data-car="${c.id}">⏰ Postpone</button>`;
+ACT['svc-snooze'] = ({ car }) => {
+  const c = S.cars.find(x => x.id === car); if (!c) return; const v = S.svc.get(car) || {}, st = svcState(c), t = todayStr();
+  const opts = [[1, '1 day'], [2, '2 days'], [7, '1 week'], [10, '10 days']];
+  openSheet(`<h2>⏰ Postpone service reminder</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))} · ${esc(svcText(st))}</p>
+    ${svcSnoozed(car) ? `<div class="strip info" style="margin-top:10px"><p class="small" style="margin:0">Already postponed till <b>${esc(fmtDate(v.svcSnoozeUntil))}</b>${v.svcSnoozeBy ? ' by ' + esc(v.svcSnoozeBy) : ''}${v.svcSnoozeWhy ? ' — ' + esc(v.svcSnoozeWhy) : ''}.</p></div>` : ''}
+    <div class="f"><span>No reminder for</span><div class="gi-why" id="sz-q">${opts.map(([n, l]) => `<button type="button" class="gi-wb" data-d="${addDays(t, n)}">${l}</button>`).join('')}</div></div>
+    <label class="f">or until this date<input type="date" id="sz-d" min="${addDays(t, 1)}"></label>
+    <label class="f">Reason — optional<input id="sz-r" placeholder="e.g. car with client till next week"></label>
+    <p class="small muted" style="margin:0">The reminder comes back by itself on that day.</p>
+    <p class="err" id="sz-err"></p><div class="btnrow">${svcSnoozed(car) ? `<button class="btn" id="sz-clear">Remind again now</button>` : ''}<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="sz-save">Postpone</button></div>`);
+  document.querySelectorAll('#sz-q .gi-wb').forEach(b => b.onclick = () => { document.querySelectorAll('#sz-q .gi-wb').forEach(x => x.classList.toggle('on', x === b)); $('#sz-d').value = b.dataset.d; });
+  $('#sz-d').onchange = () => document.querySelectorAll('#sz-q .gi-wb').forEach(x => x.classList.toggle('on', x.dataset.d === $('#sz-d').value));
+  const put = async (until, why) => { const up = until ? { svcSnoozeUntil: until, svcSnoozeBy: S.me.name, svcSnoozeAt: nowLocal(), svcSnoozeWhy: why || FV.delete() } : { svcSnoozeUntil: FV.delete(), svcSnoozeBy: FV.delete(), svcSnoozeAt: FV.delete(), svcSnoozeWhy: FV.delete() };
+    await db.doc('carSvc/' + car).set({ plate: c.plate, ...up }, { merge: true });
+    const l = { ...v }; if (until) Object.assign(l, { svcSnoozeUntil: until, svcSnoozeBy: S.me.name, svcSnoozeWhy: why || '' }); else { delete l.svcSnoozeUntil; delete l.svcSnoozeBy; delete l.svcSnoozeWhy; } S.svc.set(car, l); closeSheet(); render(); };
+  $('#sz-save').onclick = async ev => { const d = $('#sz-d').value; if (!d || d <= t) { $('#sz-err').textContent = 'Choose how long, or a date after today.'; return; } ev.target.disabled = true;
+    try { await put(d, $('#sz-r').value.trim()); toast(`Reminder for ${c.plate} postponed till ${fmtDate(d)}.`, 'ok'); } catch (e) { ev.target.disabled = false; $('#sz-err').textContent = friendlyError(e); } };
+  const cl = $('#sz-clear'); if (cl) cl.onclick = async () => { try { await put('', ''); toast(`Reminder for ${c.plate} is back on.`, 'ok'); } catch (e) { toast(friendlyError(e)); } };
+};
+const svcDue = () => svcCars().filter(c => !inSvcGarage(c.id) && !svcSnoozed(c.id)).map(c => ({ c, st: svcState(c) })).filter(x => x.st.k === 'due' || x.st.k === 'soon').sort((a, b) => (a.st.left ?? -1e9) - (b.st.left ?? -1e9));
 const svcText = st => st.k === 'due' ? (st.left != null && st.left <= 0 ? `Service due: ${money0(-st.left)} km over` : `Service due since ${fmtDate(st.nextDate)}`) : st.k === 'soon' ? `Service in ${money0(st.left)} km` : st.k === 'ok' ? `Next service at ${st.nextKm ? money0(st.nextKm) + ' km' : fmtDate(st.nextDate)}` : st.k === 'off' ? 'Reminders off' : 'Not set up';
 const money0 = n => Math.round(+n || 0).toLocaleString('en-US');
 /* pop-up for everyone, each time the app opens, until the service is done */
@@ -8920,7 +8943,7 @@ function svcPopup() {
   S.svcShown = true;
   openSheet(`<h2>🔧 Service due (${due.length})</h2><p class="muted" style="margin:4px 0 0">These cars are within ${money0(svcDef().warn)} km of their service, or past it. The reminder shows each time the app opens until the car is sent for service / oil change.</p>
     ${due.map(({ c, st }) => `<div class="alert-row ${st.k === 'due' ? 'late' : 'pickup'}" style="margin-top:8px"><strong><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}</strong><br><span class="small">${esc(svcText(st))}. Now ${st.v.km ? money0(st.v.km) + ' km' : 'KM not known'}, last service ${st.v.lastServiceKm ? money0(st.v.lastServiceKm) + ' km' : ''}${st.v.lastServiceDate ? ' on ' + esc(fmtDate(st.v.lastServiceDate)) : ''}</span>
-      <div class="t-actions" style="margin-top:6px">${inGarage(c.id) ? '<span class="chip pickup">In garage now</span>' : `<button class="btn sm primary" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Service done</button></div></div>`).join('')}
+      <div class="t-actions" style="margin-top:6px">${inGarage(c.id) ? '<span class="chip pickup">In garage now</span>' : `<button class="btn sm primary" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Service done</button>${snoozeBtn(c)}</div></div>`).join('')}
     <div class="btnrow"><a class="btn" href="#/service" data-act="close">Open service list</a><button class="btn primary" data-act="close">OK</button></div>`);
 }
 /* 4.72: Service & Repair — one window: cars in the garage, then service due / due soon */
@@ -8959,6 +8982,7 @@ ACT['svc-menu'] = ({ car }) => {
     ${it('svc-done', '✓', 'Last service done', 'Record a service already done')}
     ${it('tyre-set', '🛞', 'Update tyres', 'Last tyre change: date, KM, size, cost')}
     ${it('svc-edit', '⚙', 'Service set-up', 'Interval, reminders, full service record')}
+    ${it('svc-snooze', '⏰', svcSnoozed(c.id) ? 'Postponed till ' + fmtDate(svcSnoozed(c.id)) : 'Postpone reminder', svcSnoozed(c.id) ? 'Change it, or remind again now' : '1 day, 2 days, 1 week, 10 days or a date')}
     ${it('svc-print', '🖨', 'Service record PDF', 'Print or share the A4 record')}</div>
     <div class="btnrow"><a class="btn" href="#/car/${c.id}" data-act="close">Car history</a><button class="btn primary" data-act="close">Close</button></div>`);
 };
@@ -8984,7 +9008,7 @@ ACT['svc-hub'] = () => {
       <span class="small">${esc(g.purpose || '')} at ${esc(g.garage || '—')} · in since ${esc(fmtDate(String(g.inAt).slice(0, 10)))}${g.expectedOut ? ` · back ${esc(fmtDate(g.expectedOut))}${g.expectedOut < t ? ' (late)' : ''}` : ''}</span></div>`).join('') : '<p class="small muted">No cars in the garage.</p>'}
     <h3 class="sub-h" style="margin:16px 0 6px">Service due / due soon (${due.length})</h3>
     ${due.length ? due.map(({ c, st }) => `<div class="alert-row ${st.k === 'due' ? 'late' : 'pickup'}" style="margin-top:6px"><strong><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}</strong><br><span class="small">${esc(svcText(st))}. Now ${st.v.km ? money0(st.v.km) + ' km' : 'KM not known'}${st.v.lastServiceKm || st.v.lastServiceDate ? ` · last service ${st.v.lastServiceKm ? money0(st.v.lastServiceKm) + ' km' : ''}${st.v.lastServiceDate ? ' on ' + esc(fmtDate(st.v.lastServiceDate)) : ''}` : ''}</span>
-      <div class="t-actions" style="margin-top:6px">${inGarage(c.id) ? '<span class="chip pickup">In garage now</span>' : `<button class="btn sm primary" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Service done</button></div></div>`).join('') : '<p class="small muted">No car is due for service.</p>'}
+      <div class="t-actions" style="margin-top:6px">${inGarage(c.id) ? '<span class="chip pickup">In garage now</span>' : `<button class="btn sm primary" data-act="svc-send" data-car="${c.id}">Send for service</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Service done</button>${snoozeBtn(c)}</div></div>`).join('') : '<p class="small muted">No car is due for service.</p>'}
     <div class="btnrow"><a class="btn" href="#/service" data-act="close">Service list</a><a class="btn" href="#/garage" data-act="close">Garage</a><button class="btn primary" data-act="close">OK</button></div>`, { wide: true });
 };
 /* 4.72: "Service done" — for a service already done (outside, or not entered as a garage job): saves it as the last service,
@@ -9034,14 +9058,14 @@ function viewService() {
     .sort((a, b) => ({ due: 0, soon: 1, unset: 2, ok: 3, off: 4 }[a.st.k] - { due: 0, soon: 1, unset: 2, ok: 3, off: 4 }[b.st.k]) || (a.st.left ?? 9e9) - (b.st.left ?? 9e9));
   const all = svcCars().map(c => svcState(c)), n = k => all.filter(x => x.k === k).length;
   const chip = st => `<span class="chip ${st.k === 'due' ? 'late' : st.k === 'soon' ? 'pickup' : st.k === 'ok' ? 'done' : 'cancelled'}">${st.k === 'due' ? 'Due' : st.k === 'soon' ? 'Soon' : st.k === 'ok' ? 'OK' : st.k === 'off' ? 'Off' : 'Not set'}</span>`;
-  const svlRow = ({ c, st }) => { const v = st.v || {}, age = kmAge(v), gar = inGarage(c.id); return `<tr class="${st.k === 'due' ? 'svl-due' : st.k === 'soon' ? 'svl-soon' : ''}">
+  const svlRow = ({ c, st }) => { const v = st.v || {}, age = kmAge(v), gar = inGarage(c.id); const zz = svcSnoozed(c.id); return `<tr class="${zz && (st.k === 'due' || st.k === 'soon') ? 'svl-zz' : st.k === 'due' ? 'svl-due' : st.k === 'soon' ? 'svl-soon' : ''}">
         <td><a href="#/car/${c.id}" class="svl-car"><span class="plate">${esc(c.plate)}</span><span>${esc(carTitle(c))}</span></a></td>
         <td class="r"><b>${v.km ? money0(v.km) : '—'}</b><small>${v.kmAt ? esc(fmtDate(String(v.kmAt).slice(0, 10))) : ''}${age != null && age > 30 ? ` <span class="svl-old">⚠ ${age} d</span>` : ''}</small></td>
         <td>${v.lastServiceKm || v.lastServiceDate ? `<b>${v.lastServiceKm ? money0(v.lastServiceKm) + ' km' : '—'}</b><small>${[v.lastServiceDate ? fmtDate(v.lastServiceDate) : '', v.lastServiceNote].filter(Boolean).map(esc).join(' · ')}</small>` : '<span class="muted">—</span>'}</td>
         <td><b>${st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '—'}</b><small>${st.src === 'set' ? '✎ set by hand' : st.src === 'round' ? 'round figure' : st.every ? 'every ' + money0(st.every) + ' km' : ''}${st.v.nextServiceDate ? ' · by ' + esc(fmtDate(st.v.nextServiceDate)) : ''}</small></td>
         <td class="r">${st.left != null ? `<b class="svl-left ${st.left <= 0 ? 'over' : ''}">${st.left > 0 ? money0(st.left) : '−' + money0(-st.left)}</b>` : '<span class="muted">—</span>'}</td>
         <td>${v.lastTyreDate ? `<b>${esc(fmtDate(v.lastTyreDate))}</b><small>${[v.lastTyreKm ? money0(v.lastTyreKm) + ' km' : '', v.lastTyres && v.lastTyres.size].filter(Boolean).map(esc).join(' · ')}</small>` : '<span class="muted">—</span>'}</td>
-        <td>${gar && !isNrm(gar) ? '<span class="chip pickup">In garage</span>' : chip(st)}</td>
+        <td>${gar && !isNrm(gar) ? '<span class="chip pickup">In garage</span>' : chip(st)}${zz ? `<small title="${esc(st.v.svcSnoozeWhy || '')}">⏰ till ${esc(fmtDate(zz))}</small>` : ''}</td>
         <td class="r svl-act">${gar ? `<a class="btn sm" href="#/job/${esc(gar.id)}">Job</a>` : `<button class="btn sm ${st.k === 'due' ? 'primary' : ''}" data-act="svc-send" data-car="${c.id}">Send</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}" title="Last service done">✓ Done</button><button class="btn sm" data-act="svc-menu" data-car="${c.id}" aria-label="More actions for ${esc(c.plate)}">⋯</button></td></tr>`; };
   const html = `${S.svcErr ? '<p class="warn">Service data is blocked by the database rules. The admin needs to publish the new Firestore rules (3.62), then reopen the app.</p>' : ''}
     <p class="small muted" style="margin:4px 0 10px">KM is updated from every delivery, return, garage job and NRM. Default: service every <strong>${money0(d.km)} km</strong>, reminder ${money0(d.warn)} km before. The KM decides; ${d.months} months is used only when a car's KM is not known, or when you set a date by hand. After a late service, use <b>⋯ → Set next service</b>.</p>
