@@ -646,6 +646,10 @@ label.check input{width:20px;height:20px}
 .rs-opt{align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);margin-top:0}
 .rs-opt:first-of-type{border-top:0}
 .rs-opt input{margin-top:3px;flex:none}
+.topbar .back.back-btn{border:1.5px solid #C9D3DF;background:#fff;border-radius:10px;padding:4px 14px 4px 8px;min-height:38px;font-weight:700;font-size:14px;color:#16324F;margin-right:10px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.topbar .back.back-btn svg{width:20px;height:20px}.topbar .back.back-btn:hover{background:#EEF3F8;border-color:#9DB4CF}
+.topbar .homebtn{background:#16324F!important;color:#fff!important;border-color:#16324F!important}.topbar .homebtn svg{color:#fff;stroke:#fff}
+@media(max-width:420px){.topbar .back.back-btn span{display:none}.topbar .back.back-btn{padding:4px 8px}}
 .homebtn{display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px 6px 9px;min-height:38px;flex:none}
 .homebtn svg{width:19px;height:19px}
 @media(max-width:420px){.homebtn span{display:none}.homebtn{padding:6px 9px}}
@@ -1019,10 +1023,10 @@ img.logo,.p-logo,#splash .sp-logo img{aspect-ratio:1000/278;object-fit:contain}
 .dv-tbl tr.dv-bal td{font-size:15.5px;font-weight:800;color:var(--navy);border-top:2px solid var(--navy);border-bottom:none}
 .dv-sub{margin:14px 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .dv-grid{position:relative}
-.dv-stamp{position:absolute;left:calc(50% - 22px);top:30px;transform:translateX(-100%) rotate(-9deg);z-index:2;pointer-events:none;border:3px double currentColor;border-radius:8px;padding:3px 14px 2px;font-weight:900;font-size:21px;letter-spacing:.16em;text-align:center;line-height:1.1;background:rgba(255,255,255,.72)}
+.dv-stamp{position:static;margin:0 auto;transform:rotate(-8deg);z-index:2;pointer-events:none;border:3px double currentColor;border-radius:8px;padding:3px 14px 2px;font-weight:900;font-size:21px;letter-spacing:.16em;text-align:center;line-height:1.1;background:rgba(255,255,255,.72)}
 .dv-stamp small{display:block;font-size:9.5px;letter-spacing:.06em;font-weight:700}
 .dv-stamp.st-open{color:#15803D}.dv-stamp.st-closed{color:#1D4ED8}.dv-stamp.st-cx{color:#B42318}.dv-stamp.st-bk{color:#B45309}
-@media (max-width:760px){.dv-stamp{left:auto;right:4px;top:-4px;transform:rotate(-9deg);font-size:16px}}
+@media (max-width:760px){.dv-stamp{font-size:15px;padding:2px 8px;margin-top:6px}}
 .dv-who{grid-column:1/-1;padding:2px 0 10px;margin-bottom:8px;border-bottom:1px dashed #E7EAF0}.dv-whosub{font-size:12.5px;color:var(--muted);margin-top:3px}
 .dv-car{display:flex;align-items:center;gap:10px}.dv-car .plate{flex:0 0 auto}
 .dv-own{flex:0 0 auto;font-size:11.5px;font-weight:800;border-radius:6px;padding:3px 8px;background:#E8F4EE;color:#1F7A4D}.dv-own.sub{background:#EEF2FB;color:#2F55B0}
@@ -1895,7 +1899,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.100-2026';
+const APP_VERSION = '5.0.0';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2647,7 +2651,7 @@ function render() {
   const v = (views[r] || viewHome)();
   S.route = r; S.formOpen = !!v.form;
   document.body.classList.toggle('dash', r === 'home');
-  const head = v.head != null ? v.head : `<header class="topbar">${v.back ? `<a class="back" href="${v.back}" aria-label="Back">${ico('left')}</a>` : ''}<h1>${esc(v.title || '')}</h1>${v.right || ''}${bellHtml(true)}<a class="homebtn" href="#/home" aria-label="Dashboard">${ico('home')}<span>Dashboard</span></a></header>`;
+  const head = v.head != null ? v.head : `<header class="topbar">${v.back ? `<a class="back back-btn" href="${v.back}" aria-label="Back">${ico('left')}<span>${/^#\/(home|dashboard)?$/.test(v.back) ? 'Dashboard' : 'Back'}</span></a>` : ''}<h1>${esc(v.title || '')}</h1>${v.right || ''}${bellHtml(true)}<a class="homebtn" href="#/home" aria-label="Dashboard">${ico('home')}<span>Dashboard</span></a></header>`;
   $('#app').innerHTML = `${head}<main class="main${v.wide ? ' wide' : ''}${v.full ? ' full' : ''}${v.form ? ' form' : ''}${v.paper ? ' paper' : ''}">${v.html}</main>${navBar(r)}`;
   if (v.mount) v.mount();
 }
@@ -4212,6 +4216,8 @@ function viewDetail(id) {
   <article class="dv">
     <header class="dv-head">
       <div class="dv-brand">${logoHtml}</div>
+      ${(() => { const k = b.status === 'onrent' ? ['open', 'OPEN'] : ['closed', 'returned'].includes(b.status) ? ['closed', 'CLOSED'] : b.status === 'cancelled' ? ['cx', 'CANCELLED'] : b.status === 'booked' ? ['bk', 'BOOKED'] : null;
+        return k ? `<div class="dv-stamp st-${k[0]}" aria-label="Status ${k[1]}">${k[1]}${k[0] === 'closed' && (b.pickedUpAt || b.closedAt) ? `<small>${esc(fmtDate(String(b.pickedUpAt || b.closedAt).slice(0, 10)))}</small>` : k[0] === 'open' && b.deliveredAt ? `<small>since ${esc(fmtDate(String(b.deliveredAt).slice(0, 10)))}</small>` : ''}</div>` : ''; })()}
       <div class="dv-id">
         <div class="dv-eye">${b.oldRef ? 'Rental agreement' : 'Booking'}</div>
         <div class="dv-no num">${esc(b.oldRef || b.ref)}</div>
@@ -4221,8 +4227,7 @@ function viewDetail(id) {
       </div>
     </header>
     <div class="dv-band"><span>Client <b>${esc(b.clientName)}</b>${b.broker ? ` · via <b>${esc(b.broker)}</b>` : ''}</span><span>Car <b>${esc(b.carTba ? 'To assign' : b.plate || '')}</b> ${esc(b.carName || '')}</span></div>
-    <div class="dv-grid">${(() => { const k = b.status === 'onrent' ? ['open', 'OPEN'] : ['closed', 'returned'].includes(b.status) ? ['closed', 'CLOSED'] : b.status === 'cancelled' ? ['cx', 'CANCELLED'] : b.status === 'booked' ? ['bk', 'BOOKED'] : null;
-        return k ? `<div class="dv-stamp st-${k[0]}" aria-label="Status ${k[1]}">${k[1]}${k[0] === 'closed' && (b.pickedUpAt || b.closedAt) ? `<small>${esc(fmtDate(String(b.pickedUpAt || b.closedAt).slice(0, 10)))}</small>` : k[0] === 'open' && b.deliveredAt ? `<small>since ${esc(fmtDate(String(b.deliveredAt).slice(0, 10)))}</small>` : ''}</div>` : ''; })()}
+    <div class="dv-grid">
       <section class="dv-sec"><h3>Client</h3><dl class="dv-kv">
         <div class="dv-who"><div class="dv-big">${esc(b.clientName)}</div><div class="dv-whosub">${b.broker ? `via <span class="chip broker">${esc(b.broker)}</span>` : 'Direct client'}${staff && b.clientPhone ? ` · <a href="#/client/${phoneKey(b.clientPhone)}">past bookings ›</a>` : ''}</div></div>
         ${kv('Phone', b.clientPhone ? `<a href="tel:${esc(b.clientPhone)}">${esc(b.clientPhone)}</a>` : '')}
