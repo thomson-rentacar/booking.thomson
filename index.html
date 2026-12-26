@@ -1271,7 +1271,7 @@ button.rc-k{cursor:pointer}button.rc-k:hover{border-color:#9DB4CF}.rc-k.on{borde
 @media (max-width:900px){.rc-kpi{grid-template-columns:1fr 1fr}}
 .sc-box{border:1px solid #E3E7ED;border-radius:12px;padding:10px 12px;margin-top:10px;background:#FBFCFD}.sc-hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.sc-act{display:flex;gap:6px;align-items:center}
 .sc-prog{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:13px}.sc-prog i{flex:1;height:7px;background:#E6EAF0;border-radius:5px;overflow:hidden;max-width:260px}.sc-prog em{display:block;height:100%;background:#1F7A4D}
-.sc-t{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}.sc-t th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:#16324F;padding:5px 7px}.sc-t td{padding:5px 7px;border-bottom:1px solid #EEF1F4}.sc-t .r{text-align:right}.sc-t td small{display:block;color:var(--muted);font-size:11px}.sc-t tr.sc-done td{background:#F2FAF5}.sc-t .btn{padding:2px 8px;min-height:0}
+.sc-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12.5px;margin-top:8px}.sc-t th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:#16324F;padding:5px 7px}.sc-t td{padding:5px 7px;border-bottom:1px solid #EEF1F4}.sc-t .r{text-align:right}.sc-t td small{display:block;color:var(--muted);font-size:11px}.sc-t tr.sc-done td{background:#F2FAF5}.sc-t .btn{padding:2px 8px;min-height:0}
 .sc-r{display:grid;grid-template-columns:24px 1.2fr 1fr 1.4fr 60px;gap:6px;align-items:center;margin-bottom:5px}.sc-r input{padding:7px 8px;border:1px solid #D5DAE1;border-radius:8px;font:inherit;font-size:13.5px;min-width:0}.sc-n{font-weight:700;color:var(--muted);text-align:center}.sc-x{border:0;background:#F1F3F6;border-radius:8px;height:32px;cursor:pointer;color:#8A2A2A}
 .cov{margin-top:6px;padding:6px 10px;border-radius:8px;font-size:13px}.cov.ok{background:#EEF8F1;color:#1F7A4D}.cov.no{background:#F6F7F9;color:#5b6472}.cov.warn{background:#FFF4E0;color:#92400E}
 .w-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.w-l{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;margin-bottom:4px}.w-p{display:inline-block;margin:0 5px 5px 0;padding:3px 8px;border-radius:999px;font-size:12px}.w-p.ok{background:#EEF8F1;color:#1F7A4D}.w-p.no{background:#FDECEC;color:#B42318}
@@ -1299,15 +1299,22 @@ button.rc-k{cursor:pointer}button.rc-k:hover{border-color:#9DB4CF}.rc-k.on{borde
 .car-acts .btn{flex:0 0 auto;min-width:130px}
 @media (max-width:700px){.car-kpi{grid-template-columns:1fr 1fr}.car-acts .btn{flex:1 1 auto}}
 .sv-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.sv-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 8px}
-.sv-box{border:1px solid #E6EAF0;border-radius:12px;padding:10px 12px;background:#FBFCFD;min-width:0}
+.sv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 10px}
+.sv-box{border:1px solid #E3E8EF;border-radius:12px;background:#fff;min-width:0;display:flex;flex-direction:column;overflow:hidden;border-top:3px solid #C9D3DF}
+.sv-box.sv-good{border-top-color:#15803D}.sv-box.sv-warn{border-top-color:#D97706}.sv-box.sv-bad{border-top-color:#B42318}
+.sv-bh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#F6F8FB;border-bottom:1px solid #EEF1F5;min-height:40px}
+.sv-bh span{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#0B3D6E;display:flex;align-items:center;gap:6px}.sv-bh i{font-style:normal;font-size:13px}
+.sv-bh .btn{padding:2px 10px;min-height:0;font-size:12px}
+.sv-bb{padding:10px 12px;flex:1}.sv-big{font-size:19px;font-weight:800;color:var(--ink);line-height:1.2;margin-bottom:4px}.sv-big .km-cur{font-size:19px;color:#15803D}
+.sv-ln{font-size:12.5px;color:#4B5563;margin-top:3px;overflow-wrap:anywhere}.sv-ln .km-left{font-size:14px}
+.sv-ft{padding:7px 12px;border-top:1px dashed #E3E8EF;font-size:12.5px;color:#4B5563;background:#FCFDFE}
 .sv-box h4{margin:0 0 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#0B3D6E}
 .sv-f{display:flex;flex-direction:column;gap:1px;margin-bottom:6px}.sv-f span{font-size:11.5px;color:var(--muted)}.sv-f strong{font-size:15px}.sv-f em{font-size:12px;color:var(--muted);font-style:normal}
 .sv-bar{height:6px;background:#E6EAF0;border-radius:4px;overflow:hidden;margin:2px 0 4px}.sv-bar i{display:block;height:100%;background:#1F7A4D}.sv-bar i.pickup{background:#D97706}.sv-bar i.late{background:#B42318}
 .sv-sum{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--muted);padding:8px 0;border-top:1px solid #EEF1F4;border-bottom:1px solid #EEF1F4}.sv-sum b{color:var(--ink)}.sv-sum .sv-tot{margin-left:auto}
 .sv-tw{overflow-x:auto;margin-top:8px}.sv-t{width:100%;border-collapse:collapse;font-size:13px}.sv-t th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid #E3E7ED;white-space:nowrap}.sv-t td{padding:7px 8px;border-bottom:1px solid #EEF1F4}.sv-t .r{text-align:right}.sv-t tbody tr{cursor:pointer}.sv-t tbody tr:hover{background:#F6F9FC}
 .sv-acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-@media (max-width:900px){.sv-grid{grid-template-columns:1fr 1fr}}@media (max-width:520px){.sv-grid{grid-template-columns:1fr}.sv-sum .sv-tot{margin-left:0}}
+@media (max-width:980px){.sv-grid{grid-template-columns:1fr 1fr}}@media (max-width:520px){.sv-grid{grid-template-columns:1fr}.sv-sum .sv-tot{margin-left:0}}
 .sf-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:10px;border-bottom:1px solid #E6EAF0;padding-right:36px}.sf-car{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px}
 .sf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .sf-sec{border:1px solid #E6EAF0;border-radius:12px;padding:8px 12px 10px;margin:0;min-width:0}.sf-sec legend{font-size:12px;font-weight:800;color:#0B3D6E;padding:0 6px;text-transform:uppercase;letter-spacing:.04em}
@@ -1907,7 +1914,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '5.5.0';
+const APP_VERSION = '5.6.0';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -5182,7 +5189,7 @@ function scCard(c) {
       <div class="sc-act">${scChip(st)}<button class="btn sm" data-act="sc-print" data-car="${c.id}" data-i="${ci}" title="Print / PDF report">🖨</button>${adm ? `<button class="btn sm" data-act="sc-edit" data-car="${c.id}" data-i="${ci}">✎</button>` : ''}</div></div>
       ${types.map(ty => { const its = (ct.items || []).filter(x => x.type === ty), d = its.filter(x => x.done).length; return `<div class="sc-prog"><span><b>${esc(ty)}</b>: ${d} of ${its.length} done · <b>${its.length - d} left</b></span><i><em style="width:${its.length ? Math.round(d / its.length * 100) : 0}%"></em></i></div>`; }).join('')}
       ${st.left && st.k === 'soon' ? `<div class="cov warn">⚠ Contract ends soon — ${st.left} service${st.left === 1 ? '' : 's'} not used yet</div>` : ''}
-      <table class="sc-t"><thead><tr><th>#</th><th>Type</th><th class="r">Due at</th><th>Done</th><th class="r">KM</th><th>Date</th><th>Job</th>${isStaff() ? '<th></th>' : ''}</tr></thead><tbody>
+      <table class="sc-t"><colgroup><col style="width:5%"><col style="width:25%"><col style="width:12%"><col style="width:13%"><col style="width:12%"><col style="width:14%"><col style="width:12%"><col></colgroup><thead><tr><th>#</th><th>Type</th><th class="r">Due at KM</th><th>Done</th><th class="r">Done at KM</th><th>Date</th><th>Job</th>${isStaff() ? '<th></th>' : ''}</tr></thead><tbody>
       ${(ct.items || []).map((x, k) => `<tr class="${x.done ? 'sc-done' : ''}"><td>${k + 1}</td><td>${esc(x.type)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</td><td class="r">${x.dueKm ? money0(x.dueKm) : '—'}</td>
         <td>${x.done ? (x.done.st === 'garage' ? '☑ <span class="chip pickup">in garage</span>' : '☑') : '☐'}</td><td class="r">${x.done ? money0(x.done.kmOut || x.done.km || 0) || '—' : ''}</td><td>${x.done ? esc(fmtDate(x.done.closed || x.done.date)) : ''}</td>
         <td>${x.done && x.done.gid ? `<a href="#/job/${esc(x.done.gid)}">${esc(x.done.job || '')}</a>` : x.done ? '<span class="muted small">by hand</span>' : ''}</td>
@@ -5708,7 +5715,7 @@ function carTileBody(c, p) {
       <span class="plate big">${esc(c.plate)}</span>
       <span class="ct-name">${paint ? `<i class="ct-paint" style="background:${paint}" title="${esc(c.color)}"></i>` : ''}${esc(p.make)} ${esc(p.model)}</span>
       <span class="ct-sub">${[p.year, c.color, km ? (+km).toLocaleString('en-US') + ' km' : ''].filter(Boolean).map(esc).join(' · ')}</span>
-      <span class="ct-badges">${c.sold ? '' : `${ownChip(c)}${expChip(c)}${svc}`}</span>`;
+      <span class="ct-badges">${c.sold ? '' : `${ownChip(c)}${expChip(c)}${svc}${(ws => ws && ws.k !== 'exp' ? `<span class="chip done" title="Warranty till ${esc(fmtDate(ws.end))}">🛡 Warranty</span>` : '')(wState((S.svc.get(c.id) || {}).warranty, c.id))}`}</span>`;
 }
 const CAT_COLORS = ['#1F6FD1', '#C47A12', '#2B8A57', '#7B4BC4', '#C8372D', '#0F8A8A', '#5A6A7B'];
 const catColor = c => { const cats = [...new Set(S.cars.map(x => x.category || 'Other'))].sort(); return CAT_COLORS[Math.max(0, cats.indexOf(c || 'Other')) % CAT_COLORS.length]; };
@@ -9533,6 +9540,7 @@ function viewService() {
         <td class="r">${st.left != null ? `<b class="svl-left ${st.left <= 0 ? 'over' : ''}">${st.left > 0 ? money0(st.left) : '−' + money0(-st.left)}</b>` : '<span class="muted">—</span>'}</td>
         <td>${v.lastTyreDate ? `<b>${esc(fmtDate(v.lastTyreDate))}</b><small>${[v.lastTyreKm ? money0(v.lastTyreKm) + ' km' : '', v.lastTyres && v.lastTyres.size].filter(Boolean).map(esc).join(' · ')}</small>` : '<span class="muted">—</span>'}</td>
         <td>${(() => { const b = v.lastBattery, bw = batWarn(b); return b ? `<b>${esc(fmtDate(b.date))}</b><small>${b.wTill ? (bw.k === 'exp' ? 'warranty ended' : '🛡 till ' + esc(fmtDate(b.wTill))) : esc(b.brand || '')}</small>` : '<span class="muted">—</span>'; })()}</td>
+        <td>${wcCell(c)}</td>
         <td>${gar && !isNrm(gar) ? '<span class="chip pickup">In garage</span>' : chip(st)}${zz ? `<small title="${esc(st.v.svcSnoozeWhy || '')}">⏰ till ${esc(fmtDate(zz))}</small>` : ''}</td>
         <td class="r svl-act">${gar ? `<a class="btn sm" href="#/job/${esc(gar.id)}">Job</a>` : `<button class="btn sm ${st.k === 'due' ? 'primary' : ''}" data-act="svc-send" data-car="${c.id}">Send</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}" title="Last service done">✓ Done</button><button class="btn sm" data-act="svc-menu" data-car="${c.id}" aria-label="More actions for ${esc(c.plate)}">⋯</button></td></tr>`; };
   const html = `${S.svcErr ? '<p class="warn">Service data is blocked by the database rules. The admin needs to publish the new Firestore rules (3.62), then reopen the app.</p>' : ''}
@@ -9540,9 +9548,9 @@ function viewService() {
     <div class="toolbar">${isAdmin() ? '<button class="btn" data-act="svc-defaults">Default interval</button>' : ''}<button class="btn" data-act="svc-import">Import old records</button><a class="btn" href="#/contracts">🧾 Service contracts &amp; warranty</a><a class="btn" href="#/garages">Garages</a></div>
     <div class="seg left" role="group" aria-label="Show">${[['all', `All ${all.length}`], ['due', `Due ${n('due')}`], ['soon', `Soon ${n('soon')}`], ['unset', `Not set ${n('unset')}`], ['oldkm', `KM older than 30 days ${svcCars().filter(c => (kmAge(S.svc.get(c.id)) ?? 999) > 30).length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="svctab" data-t="${k}">${l}</button>`).join('')}</div>
     <label class="f">Search by plate or car<input id="svc-q" type="search" value="${esc(S.svcQ || '')}" placeholder="9185"></label>
-    ${rows.length ? `<div class="svl-wrap"><table class="svl"><colgroup><col style="width:19%"><col style="width:8%"><col style="width:17%"><col style="width:10%"><col style="width:7%"><col style="width:10%"><col style="width:10%"><col style="width:7%"><col style="width:12%"></colgroup><thead><tr><th>Car</th><th class="r">Current KM</th><th>Last service</th><th>Next service</th><th class="r">KM left</th><th>Last tyres</th><th>Battery</th><th>Status</th><th class="r">Actions</th></tr></thead><tbody>
+    ${rows.length ? `<div class="svl-wrap"><table class="svl"><colgroup><col style="width:16%"><col style="width:8%"><col style="width:14%"><col style="width:10%"><col style="width:6%"><col style="width:9%"><col style="width:9%"><col style="width:10%"><col style="width:7%"><col style="width:11%"></colgroup><thead><tr><th>Car</th><th class="r">Current KM</th><th>Last service</th><th>Next service</th><th class="r">KM left</th><th>Last tyres</th><th>Battery</th><th>Warranty / contract</th><th>Status</th><th class="r">Actions</th></tr></thead><tbody>
       ${(() => { const groups = {}; rows.forEach(x => { const k = x.c.category || 'Other'; (groups[k] = groups[k] || []).push(x); });
-        return Object.keys(groups).sort((x, y) => categoryRank(x) - categoryRank(y) || x.localeCompare(y)).map(cat => `<tr class="svl-cat"><td colspan="9"><span class="dot" style="background:${catColor(cat)}"></span>${esc(cat)} <span class="muted small">${groups[cat].length}</span>${groups[cat].filter(x => x.st.k === 'due').length ? ` <span class="chip late" style="margin-left:6px">${groups[cat].filter(x => x.st.k === 'due').length} due</span>` : ''}</td></tr>` + groups[cat].map(svlRow).join('')).join(''); })()}
+        return Object.keys(groups).sort((x, y) => categoryRank(x) - categoryRank(y) || x.localeCompare(y)).map(cat => `<tr class="svl-cat"><td colspan="10"><span class="dot" style="background:${catColor(cat)}"></span>${esc(cat)} <span class="muted small">${groups[cat].length}</span>${groups[cat].filter(x => x.st.k === 'due').length ? ` <span class="chip late" style="margin-left:6px">${groups[cat].filter(x => x.st.k === 'due').length} due</span>` : ''}</td></tr>` + groups[cat].map(svlRow).join('')).join(''); })()}
       </tbody></table></div>` : `<div class="empty"><h3>${tab === 'due' ? 'No car is due for service' : 'No cars here'}</h3></div>`}`;
   const fit = () => { const w = document.querySelector('.svl-wrap'); if (!w) return; const nav = document.querySelector('nav.nav'); const nb = nav ? nav.getBoundingClientRect().height : 0; w.style.maxHeight = Math.max(280, innerHeight - w.getBoundingClientRect().top - nb - 14) + 'px'; };
   const mount = () => { fit(); setTimeout(fit, 120); if (!S.svlFit) { S.svlFit = true; addEventListener('resize', () => { if (S.route === 'service') fit(); }); } let t; $('#svc-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.svcQ = e.target.value; render(); const i = $('#svc-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); }); };
@@ -9749,6 +9757,16 @@ function viewJob(id) {
 }
 ACT['job-pdf'] = ({ id }) => { const g = S.job && S.job.id === id ? S.job : null; if (!g) return; doPrint(`${printHeader('Garage job report', `${g.no} · ${g.plate}`)}${jobReportHtml(g, true)}${printFoot()}`, false, `${g.no} ${g.plate} garage report`); };
 
+/* 5.6.0: every box the same shape — header (icon, title, button) · big value · detail lines · footer line */
+function svBox(title, ico, btn, big, lines, foot, tone) {
+  return `<div class="sv-box ${tone ? 'sv-' + tone : ''}"><div class="sv-bh"><span><i>${ico}</i>${title}</span>${btn || ''}</div>
+    <div class="sv-bb"><div class="sv-big">${big || '—'}</div>${(lines || []).filter(Boolean).map(x => `<div class="sv-ln">${x}</div>`).join('')}</div>${foot ? `<div class="sv-ft">${foot}</div>` : ''}</div>`;
+}
+function wcCell(c) {
+  const v = S.svc.get(c.id) || {}, ws = wState(v.warranty, c.id), cts = (v.contracts || []).map(ct => scState(ct, c.id)).filter(s => s.active);
+  if (!ws && !cts.length) return '<span class="muted">—</span>';
+  return `${ws ? `<b style="color:${ws.k === 'exp' ? '#B42318' : ws.k === 'soon' ? '#B45309' : '#15803D'}">🛡 ${ws.k === 'exp' ? 'Ended' : 'till ' + esc(fmtDate(ws.end))}</b>` : '<b class="muted">No warranty</b>'}<small>${cts.length ? cts.map(s => `🧾 ${s.left}/${s.total} left`).join(' · ') : ''}</small>`;
+}
 /* service and repair summary on the car page */
 function svcCard(c) {
   if (isSub(c)) return '';
@@ -9763,12 +9781,17 @@ function svcCard(c) {
   const row = (l, val, sub) => `<div class="sv-f"><span>${l}</span><strong>${val || '—'}</strong>${sub ? `<em>${sub}</em>` : ''}</div>`;
   return `<section class="card sv-card"><div class="sv-hd"><div><h2 style="margin:0">Service and repairs</h2><span class="small muted">${esc(c.plate)} · ${esc(carTitle(c))}</span></div><span class="chip ${chip}">${stTxt}</span></div>
     <div class="sv-grid">
-      <div class="sv-box"><h4 style="display:flex;justify-content:space-between;align-items:center">Odometer <button class="btn sm" style="padding:2px 9px;min-height:0;text-transform:none;letter-spacing:0" data-act="km-set" data-car="${c.id}">✎ Update KM</button></h4>${row('Current KM', v.km ? money0(v.km) + ' km' : '', esc(kmInfo(v)) + (v.kmNote ? ' · ' + esc(v.kmNote) : ''))}${kmOldHtml(v)}${row('Service every', st.every ? money0(st.every) + ' km' : '', '')}</div>
-      <div class="sv-box"><h4>Next service</h4>${row('Due at', st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '', '')}${st.left != null ? `<b class="km-left">${st.left > 0 ? money0(st.left) + ' km left' : money0(-st.left) + ' km over'}</b>` : ''}
-        ${st.nextKm && v.km ? `<div class="sv-bar"><i class="${chip}" style="width:${pct.toFixed(0)}%"></i></div>` : ''}${st.nextDate ? `<div class="small muted">or by ${esc(fmtDate(st.nextDate))}</div>` : ''}</div>
-      <div class="sv-box"><h4>Last service</h4>${row('Date / KM', [v.lastServiceDate ? esc(fmtDate(v.lastServiceDate)) : '', v.lastServiceKm ? money0(v.lastServiceKm) + ' km' : ''].filter(Boolean).join(' · '), v.lastServiceNote ? esc(v.lastServiceNote) : '')}</div>
-      <div class="sv-box"><h4 style="display:flex;justify-content:space-between;align-items:center">Battery ${isStaff() ? `<button class="btn sm" style="padding:2px 9px;min-height:0;text-transform:none;letter-spacing:0" data-act="bat-set" data-car="${c.id}">✎ Update</button>` : ''}</h4>${(() => { const b = v.lastBattery, bw = batWarn(b); return b ? `${row('Changed', [esc(fmtDate(b.date)), b.km ? money0(b.km) + ' km' : ''].filter(Boolean).join(' · '), esc(batTxt(b)))}${b.wTill ? `<b class="${bw.k === 'exp' ? 'muted' : bw.k === 'soon' ? 'km-old' : ''}" style="display:block;font-size:12.5px;color:${bw.k === 'ok' ? '#1F7A4D' : ''}">${bw.k === 'exp' ? 'Warranty ended ' + esc(fmtDate(b.wTill)) : `🛡 Warranty till ${esc(fmtDate(b.wTill))} (${bw.d} days)`}</b>` : ''}` : row('Changed', '', ''); })()}</div>
-      <div class="sv-box"><h4 style="display:flex;justify-content:space-between;align-items:center">Last tyres ${isStaff() ? `<button class="btn sm" style="padding:2px 9px;min-height:0;text-transform:none;letter-spacing:0" data-act="tyre-set" data-car="${c.id}">✎ Update</button>` : ''}</h4>${row('Changed', [v.lastTyreDate ? esc(fmtDate(v.lastTyreDate)) : '', v.lastTyreKm ? money0(v.lastTyreKm) + ' km' : ''].filter(Boolean).join(' · '), [lt.qty ? lt.qty + ' tyres' : '', lt.brand, lt.size, (lt.cost || v.lastTyreCost) ? 'AED ' + money(lt.cost || v.lastTyreCost) : ''].filter(Boolean).map(esc).join(' · '))}</div>
+      ${svBox('Odometer', '⏱', `<button class="btn sm" data-act="km-set" data-car="${c.id}">✎ Update KM</button>`, v.km ? `<b class="km-cur">${money0(v.km)} km</b>` : '', [esc(kmInfo(v)) + (v.kmNote ? ' · ' + esc(v.kmNote) : ''), kmOldHtml(v)], st.every ? `Service every <b>${money0(st.every)} km</b>` : '')}
+      ${svBox('Next service', '🔧', '', st.nextKm ? money0(st.nextKm) + ' km' : st.nextDate ? esc(fmtDate(st.nextDate)) : '', [st.left != null ? `<b class="km-left" style="${st.left > 0 && st.k === 'ok' ? 'color:#15803D' : ''}">${st.left > 0 ? money0(st.left) + ' km left' : money0(-st.left) + ' km over'}</b>` : '', st.nextKm && v.km ? `<div class="sv-bar"><i class="${chip}" style="width:${pct.toFixed(0)}%"></i></div>` : ''], st.nextDate ? `or by <b>${esc(fmtDate(st.nextDate))}</b>` : '', st.k === 'due' ? 'bad' : st.k === 'soon' ? 'warn' : '')}
+      ${svBox('Last service', '✓', '', v.lastServiceDate ? esc(fmtDate(v.lastServiceDate)) : '', [v.lastServiceKm ? `at <b>${money0(v.lastServiceKm)} km</b>` : ''], v.lastServiceNote ? esc(v.lastServiceNote) : '')}
+      ${(() => { const w = v.warranty, ws = wState(w, c.id), cts = (v.contracts || []).map(ct => ({ ct, s: scState(ct, c.id) })).filter(x => x.s.active);
+        if (!ws && !cts.length) return svBox('Warranty', '🛡', isAdmin() ? `<button class="btn sm" data-act="w-edit" data-car="${c.id}">＋ Add</button>` : '', '', ['<span class="muted">No warranty recorded</span>'], '');
+        const big = ws ? (ws.k === 'exp' ? 'Ended' : 'Till ' + esc(fmtDate(ws.end))) : '—';
+        return svBox('Warranty', '🛡', isAdmin() && ws ? `<button class="btn sm" data-act="w-edit" data-car="${c.id}">✎ Edit</button>` : isAdmin() ? `<button class="btn sm" data-act="w-edit" data-car="${c.id}">＋ Add</button>` : '', big,
+          ws ? [esc(w.provider || ''), [ws.dLeft != null && ws.dLeft >= 0 ? ws.dLeft + ' days left' : '', w.endKm ? 'or ' + money0(w.endKm) + ' km' + (ws.kLeft != null && kmNow(c.id) ? ` (${money0(Math.max(0, ws.kLeft))} left)` : '') : ''].filter(Boolean).join(' · '), (w.covered || []).length ? `✓ ${w.covered.length} part${w.covered.length === 1 ? '' : 's'} covered` : ''] : ['<span class="muted">No warranty recorded</span>'],
+          cts.length ? cts.map(x => `🧾 <b>${esc(x.ct.ctype || 'Service contract')}</b> · ${x.s.left} of ${x.s.total} left`).join('<br>') : '', ws ? (ws.k === 'exp' ? 'bad' : ws.k === 'soon' ? 'warn' : 'good') : ''); })()}
+      ${(() => { const b = v.lastBattery, bw = batWarn(b); return svBox('Battery', '🔋', isStaff() ? `<button class="btn sm" data-act="bat-set" data-car="${c.id}">✎ Update</button>` : '', b ? esc(fmtDate(b.date)) : '', b ? [b.km ? `at <b>${money0(b.km)} km</b>` : '', esc(batTxt(b))] : ['<span class="muted">Not recorded</span>'], b && b.wTill ? (bw.k === 'exp' ? 'Warranty ended ' + esc(fmtDate(b.wTill)) : `🛡 Warranty till <b>${esc(fmtDate(b.wTill))}</b> (${bw.d} days)`) : '', b && b.wTill ? (bw.k === 'exp' ? '' : bw.k === 'soon' ? 'warn' : 'good') : ''); })()}
+      ${svBox('Tyres', '◎', isStaff() ? `<button class="btn sm" data-act="tyre-set" data-car="${c.id}">✎ Update</button>` : '', v.lastTyreDate ? esc(fmtDate(v.lastTyreDate)) : '', v.lastTyreDate ? [v.lastTyreKm ? `at <b>${money0(v.lastTyreKm)} km</b>` : '', [lt.qty ? lt.qty + ' tyres' : '', lt.brand, lt.size].filter(Boolean).map(esc).join(' · ')] : ['<span class="muted">Not recorded</span>'], (lt.cost || v.lastTyreCost) ? 'AED ' + money(lt.cost || v.lastTyreCost) : '')}
     </div>
     <div class="sv-sum"><span>Service <b>AED ${money(by('service'))}</b></span><span>Tyres <b>AED ${money(by('tyres'))}</b></span><span>Repairs <b>AED ${money(by('repair'))}</b></span><span>Accidents <b>AED ${money(by('accident'))}</b></span><span class="sv-tot">Total spent <b>AED ${money(total)}</b></span></div>
     ${jobs.length ? `<div class="sv-tw"><table class="sv-t"><thead><tr><th>Date in</th><th>Job</th><th>Type</th><th>Garage</th><th class="r">KM</th><th class="r">Cost (AED)</th><th>Status</th>${isStaff() ? '<th></th>' : ''}</tr></thead><tbody>
