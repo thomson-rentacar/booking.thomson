@@ -1229,7 +1229,8 @@ html[data-sp=day] .sp-bg{background-image:url(splash-day-wide.jpg)}
 .svl-soon .svl-left{color:#B45309}
 @media (prefers-reduced-motion:reduce){.svl tbody tr.svl-due td{animation:none}}.svl-left{color:#C8102E;font-weight:800;font-size:14px}.svl-left.over{background:#FDECEC;border-radius:6px;padding:1px 6px;display:inline-block}
 .svl-cat td{position:sticky;top:34px;z-index:1;background:#F8F3E8!important;font-weight:800;font-size:12.5px;padding:6px 10px;border-bottom:1px solid #EADFC6;border-right:0}.svl-cat .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
-.svl-old{color:#B45309;font-weight:700}.svl-act{white-space:nowrap}.av-row.av-held{opacity:.55;filter:grayscale(1);background:#F3F4F6}.av-row.av-held .plate{border-color:#9CA3AF}.chip.held{background:#E5E7EB;color:#374151;filter:none}
+.svl-old{color:#B45309;font-weight:700}.svl-act{white-space:nowrap}.ro-auto{background:#EEF0F3!important;color:#6B7280!important;border-color:#D5DAE1!important;cursor:not-allowed;pointer-events:none}
+.av-row.av-held{opacity:.55;filter:grayscale(1);background:#F3F4F6}.av-row.av-held .plate{border-color:#9CA3AF}.chip.held{background:#E5E7EB;color:#374151;filter:none}
 .svl-act .btn:disabled{opacity:.4;cursor:not-allowed;background:#F1F3F6;border-color:#E3E7ED;color:#8A94A3}
 .svl-act .btn{padding:3px 9px;min-height:0;margin-left:3px;font-size:12px}
 .it-ed{border:1px solid #E3E7ED;border-radius:10px;padding:8px;margin-top:6px;background:#FBFCFD}
@@ -1258,6 +1259,17 @@ button.rc-k{cursor:pointer}button.rc-k:hover{border-color:#9DB4CF}.rc-k.on{borde
 .rc-tbl tr.rc-void td{color:#9AA3AF}.rc-tbl tr.rc-void td b,.rc-tbl tr.rc-void .rcpt-no{text-decoration:line-through}
 .svl-act .btn.danger-t{color:#B42318}
 @media (max-width:900px){.rc-kpi{grid-template-columns:1fr 1fr}}
+.sc-box{border:1px solid #E3E7ED;border-radius:12px;padding:10px 12px;margin-top:10px;background:#FBFCFD}.sc-hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.sc-act{display:flex;gap:6px;align-items:center}
+.sc-prog{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:13px}.sc-prog i{flex:1;height:7px;background:#E6EAF0;border-radius:5px;overflow:hidden;max-width:260px}.sc-prog em{display:block;height:100%;background:#1F7A4D}
+.sc-t{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}.sc-t th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:#16324F;padding:5px 7px}.sc-t td{padding:5px 7px;border-bottom:1px solid #EEF1F4}.sc-t .r{text-align:right}.sc-t td small{display:block;color:var(--muted);font-size:11px}.sc-t tr.sc-done td{background:#F2FAF5}.sc-t .btn{padding:2px 8px;min-height:0}
+.sc-r{display:grid;grid-template-columns:24px 1.2fr 1fr 1.4fr 60px;gap:6px;align-items:center;margin-bottom:5px}.sc-r input{padding:7px 8px;border:1px solid #D5DAE1;border-radius:8px;font:inherit;font-size:13.5px;min-width:0}.sc-n{font-weight:700;color:var(--muted);text-align:center}.sc-x{border:0;background:#F1F3F6;border-radius:8px;height:32px;cursor:pointer;color:#8A2A2A}
+.cov{margin-top:6px;padding:6px 10px;border-radius:8px;font-size:13px}.cov.ok{background:#EEF8F1;color:#1F7A4D}.cov.no{background:#F6F7F9;color:#5b6472}.cov.warn{background:#FFF4E0;color:#92400E}
+.w-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.w-l{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;margin-bottom:4px}.w-p{display:inline-block;margin:0 5px 5px 0;padding:3px 8px;border-radius:999px;font-size:12px}.w-p.ok{background:#EEF8F1;color:#1F7A4D}.w-p.no{background:#FDECEC;color:#B42318}
+@media (max-width:640px){.w-grid{grid-template-columns:1fr}.sc-r{grid-template-columns:20px 1fr 1fr 40px}.sc-r .sc-no{grid-column:2/4}}
+.hist-d>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;flex-wrap:wrap}.hist-d>summary::-webkit-details-marker{display:none}
+.hist-t{font-weight:800;font-size:16px}.hist-s{flex:1;color:var(--muted);font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hist-c{font-size:12.5px;color:#1F5FA8;font-weight:700}
+.hist-d[open] .hist-c{font-size:0}.hist-d[open] .hist-c::after{content:'Hide ▴';font-size:12.5px}.hist-d[open]>summary{margin-bottom:10px}
+.hist-tb{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}.hist-tb th{text-align:left;background:#16324F;color:#fff;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;padding:6px 8px}.hist-tb td{padding:6px 8px;border-bottom:1px solid #EEF1F4;vertical-align:top}.hist-tb tr:nth-child(even) td{background:#FAFBFC}
 .km-box{border:1px solid #E6EAF0;border-radius:12px;padding:10px 12px;margin-top:10px;background:#FBFCFD}.km-box h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#0B3D6E}
 .km-t{width:100%;border-collapse:collapse;font-size:13px}.km-t th{text-align:left;font-size:11px;color:var(--muted);padding:4px 6px;border-bottom:1px solid #E3E7ED}.km-t td{padding:5px 6px;border-bottom:1px solid #EEF1F4}.km-t .r{text-align:right}.km-t .tot td{font-weight:800;background:#F8F3E8}
 .km-alert{margin-top:8px;padding:9px 12px;border-radius:10px;background:#FDECEC;border:1.5px solid #C8102E;color:#C8102E;font-weight:800;font-size:15px;letter-spacing:.02em}
@@ -1883,7 +1895,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '4.97-2026';
+const APP_VERSION = '4.100-2026';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2625,7 +2637,7 @@ function render() {
   const views = {
     home: viewHome, bookings: viewBookings, new: () => viewForm(null), edit: () => viewForm(id), booking: () => viewDetail(id),
     settle: () => viewSettle(id), onrent: viewOnRent, more: viewMore, cars: viewCars, sales: viewSales, users: viewUsers,
-    settings: viewSettings, account: viewAccount, invoices: viewInvoices, receipts: viewReceipts, calendar: viewCalendar, sublease: viewSublease, lpos: viewLpos,
+    settings: viewSettings, account: viewAccount, invoices: viewInvoices, receipts: viewReceipts, contracts: viewContracts, calendar: viewCalendar, sublease: viewSublease, lpos: viewLpos,
     client: () => viewClient(id), agreements: viewAgreements, expiry: viewExpiry, car: () => viewCarHistory(id), quotes: viewQuotes, quote: () => viewQuote(id), events: viewEvents, photos: viewPhotoCars, service: viewService, garages: viewGarages, job: () => viewJob(id), import: viewImport, categories: viewCategories, garage: viewGarage, nrm: viewNrm, reset: viewReset
   };
   if (r !== 'cars') S.carSel = null;
@@ -2876,6 +2888,8 @@ function attentionItems() {
   const lw = isWorker() ? (S.lpos || []).filter(l => !lpoEnded(l) && lpoStartOf(l) >= addD(todayIso(), -2) && !lpoAgr(l).length) : []; if (lw.length) out.push({ k: 'info', n: lw.length, t: `LPO${lw.length === 1 ? '' : 's'} without a booking`, href: '#/lpos', list: lw.map(l => ({ href: '#/lpos', a: `LPO ${l.lpoNumber}: ${lpoCarName(l)} ${formatPlateR(l.plate)}`, b: `${dmyS(lpoFrom(l))} → ${dmyS(lpoEnd(l))} · tap Book for client` })) });
   const lg = isStaff() ? (S.lpos || []).filter(l => lpoGapB(l)) : []; if (lg.length) out.push({ k: 'info', n: lg.length, t: `LPO${lg.length === 1 ? '' : 's'} extended past the booking`, href: '#/lpos', list: lg.map(l => { const b = lpoGapB(l); return { href: '#/lpos', a: `LPO ${l.lpoNumber}: ${formatPlateR(l.plate)} until ${dmyS(lpoEnd(l))}`, b: `${b.clientName} returns ${dmyS(b.pickupAt)} · extend or add a new booking` }; }) });
   const lx = isStaff() ? (S.lpos || []).filter(lpoNeedsExt) : []; if (lx.length) out.push({ k: 'late', n: lx.length, t: `LPO${lx.length === 1 ? '' : 's'} to extend first`, href: '#/lpos', list: lx.map(l => { const u = lpoNeedsExt(l); return { act: 'lpo-extend', id: l.id, to: u.en, a: `Extend LPO ${l.lpoNumber} first: ${formatPlateR(l.plate)}, ${lpoSupName(l)}`, b: `RA# ${u.bs.map(raNo).join(' / ')} runs to ${fmtDT(u.en)} · LPO ends ${fmtDT(lpoEnd(l))} — tap to extend` }; }) });
+  { const sc = svcCars().flatMap(c => scList(c.id).map(ct => ({ c, st: scState(ct, c.id) }))).filter(x => x.st.k === 'soon' && x.st.left), ww = svcCars().map(c => ({ c, st: wState((S.svc.get(c.id) || {}).warranty, c.id) })).filter(x => x.st && x.st.k === 'soon');
+    if (sc.length || ww.length) out.push({ k: 'warn', n: sc.length + ww.length, t: `contract / warranty ending soon`, href: '#/contracts', list: [...sc.map(x => ({ t: `${x.c.plate} — service contract ends soon, ${x.st.left} service${x.st.left === 1 ? '' : 's'} not used`, href: '#/car/' + x.c.id })), ...ww.map(x => ({ t: `${x.c.plate} — warranty ends ${fmtDate(x.st.end)}`, href: '#/car/' + x.c.id }))] }); }
   const sd = svcDue(); if (sd.length) out.push({ k: 'warn', n: sd.length, t: `service due${moveCount('garage') ? ` · ${moveCount('garage')} in garage` : ''}`, act: 'svc-hub', href: '#/service', list: sd.map(({ c, st }) => ({ href: '#/car/' + c.id, a: `${c.plate}, ${carTitle(c)}`, b: svcText(st) })) });
   const gl = [...S.garage.values()].filter(g => !isNrm(g) && g.expectedOut && g.expectedOut < t); if (gl.length) out.push({ k: 'warn', n: gl.length, t: `late from garage`, href: '#/garage', list: gl.map(g => ({ href: '#/job/' + g.id, a: `${g.plate}, ${g.garage}`, b: `expected ${fmtDate(g.expectedOut)}` })) });
   const ex = expWhoOk() ? expiryItems() : []; if (ex.length) out.push({ k: 'info', n: ex.length, t: `registration / insurance`, href: '#/expiry', list: [] });
@@ -3103,6 +3117,7 @@ ACT.day = d => {
   subscribeDay(); render();
 };
 
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.classList && d.classList.contains('hist-d')) { const id = (location.hash.match(/#\/booking\/([^/?]+)/) || [])[1]; S.histOpen = d.open ? id : null; } }, true);
 /* 4.88: a payment at delivery / return is taken only when "Payment received now" is ticked — closing alone never makes a receipt */
 document.addEventListener('change', e => { if (!e.target || e.target.id !== 'h-rc') return; const o = e.target.closest('.overlay') || document, box = o.querySelector('#h-rcbox'); if (!box) return;
   box.classList.toggle('hidden', !e.target.checked); if (!e.target.checked) { o.querySelector('#h-pay').value = ''; } else { const h = o.querySelector('.hc'); if (h) h.dispatchEvent(new Event('input', { bubbles: true })); const p = o.querySelector('#h-pay'); if (p && !p.value && o._due > 0) p.value = o._due.toFixed(2); setTimeout(() => p && p.focus(), 50); }
@@ -3991,7 +4006,7 @@ ACT.addpay = async ({ id }) => {
   const o = openSheet(`<h2>＋ Add payment / receipt</h2><p class="muted" style="margin:4px 0 0">${b.oldRef ? agrTitle(b) : esc(b.ref + ', ' + b.clientName)} · ${carLabel(b)}<br>Balance due <b>AED ${money(Math.max(0, due))}</b></p>
     <div class="grid2"><label class="f">Amount (AED)<input id="ap-a" type="number" inputmode="decimal" step="0.01" value="${due > 0 ? due : ''}"></label><label class="f">Date<input id="ap-d" type="date" value="${now.slice(0, 10)}" max="${now.slice(0, 10)}"></label></div>
     <div class="grid2"><label class="f">Method<select id="ap-m"><option value="cash">Cash</option><option value="card">Card</option><option value="bank">Bank transfer</option><option value="cheque">Cheque</option></select></label>
-      <label class="f">Receipt no.<input id="ap-r" placeholder="Rcpt-${new Date().getFullYear()}-… (automatic)"><span class="small muted">Leave empty for the next number</span></label></div>
+      <label class="f">Receipt no.<input id="ap-r" class="ro-auto" value="Rcpt-${new Date().getFullYear()}-… (automatic)" readonly tabindex="-1" aria-readonly="true"><span class="small muted">The next number is given on save</span></label></div>
     <label class="f">Description <input id="ap-n" placeholder="e.g. rent for Dec, security deposit, traffic fine, cheque no. 123456"></label>
     <p class="err" id="ap-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ap-ok">Save receipt</button></div>`);
   o.querySelector('#ap-ok').onclick = async ev => {
@@ -3999,7 +4014,7 @@ ACT.addpay = async ({ id }) => {
     const d = o.querySelector('#ap-d').value || now.slice(0, 10);
     ev.target.disabled = true;
     try {
-      const rcpt = o.querySelector('#ap-r').value.trim() || await rcptNext();
+      const rcpt = await rcptNext();  /* 4.98: always automatic */
       const p = { id: 'rc' + Date.now().toString(36), amount: a, method: o.querySelector('#ap-m').value, stage: 'receipt', by: S.me.name || '', at: d + 'T' + (d === now.slice(0, 10) ? now.slice(11, 16) : '12:00'), rcpt, note: o.querySelector('#ap-n').value.trim() };
       await db.doc('finance/' + id).set({ payments: FV.arrayUnion(p) }, { merge: true });
       await rcptSave(b, id, p); S.rcAll = null; S.rcFor = null; S.rcTodayD = null;
@@ -4248,7 +4263,11 @@ function viewDetail(id) {
   ${kmCard(b)}
   ${needs}
   ${(b.legs || []).length ? `<section class="card"><h2>Cars used in this rental</h2>${[...b.legs, { plate: b.plate, carName: b.carName, from: b.legStart, to: null, current: true }].map(l => `<div class="leg"><span class="plate big">${esc(l.plate)}</span> ${esc(l.carName)}<br><span class="small">${esc(fmtDT(l.from))} to ${l.to ? esc(fmtDT(l.to)) : (b.pickedUpAt ? esc(fmtDT(b.pickedUpAt)) : 'now')}${l.reason ? `, replaced: <strong>${esc(l.reason)}</strong>` : l.current ? ', <strong>current car</strong>' : ''}</span>${l.inHo ? `<br><span class="muted small">Came back KM ${esc(l.inHo.km || '-')}, fuel ${esc(l.inHo.fuel || '-')}${l.inHo.notes ? ', ' + esc(l.inHo.notes) : ''}</span>` : ''}</div>`).join('')}</section>` : ''}
-  ${log.length || b.status !== 'cancelled' ? `<section class="card"><h2>History</h2>${histSummaryHtml(b)}${log.map(l => `<div class="small" style="padding:6px 0;border-top:1px solid var(--line)"><strong>${esc(fmtDT(l.at))}</strong>, ${esc(l.by)}<br>${esc(l.text)}</div>`).join('')}</section>` : ''}</div>`;
+  ${log.length || b.status !== 'cancelled' ? (() => { const L = [...log].sort((x, y) => String(y.at).localeCompare(String(x.at))), last = L[0];
+    /* 4.100: history folded away — one line, open it when needed */
+    return `<section class="card hist-card"><details class="hist-d"${S.histOpen === b.id ? ' open' : ''}><summary><span class="hist-t">History</span><span class="hist-s">${L.length} change${L.length === 1 ? '' : 's'}${last ? ` · last: ${esc(last.text.length > 60 ? last.text.slice(0, 58) + '…' : last.text)} — ${esc(last.by || '')}, ${esc(fmtDT(last.at))}` : ''}</span><span class="hist-c">Show ▾</span></summary>
+      ${histSummaryHtml(b)}
+      ${L.length ? `<table class="hist-tb"><thead><tr><th style="width:150px">Date &amp; time</th><th style="width:150px">By</th><th>What changed</th></tr></thead><tbody>${L.map(l => `<tr><td class="nw">${esc(fmtDT(l.at))}</td><td>${esc(l.by || '')}</td><td>${esc(l.text)}</td></tr>`).join('')}</tbody></table>` : ''}</details></section>`; })() : ''}</div>`;
   return { title: b.oldRef ? `Agreement ${b.oldRef}` : `Booking ${b.ref}`, back: S.listHash || (staff ? '#/bookings' : '#/home'), html, paper: true };
 }
 const fmtKm = k => { const n = +String(k || '').replace(/[^\d.]/g, ''); return n ? n.toLocaleString('en-US') : String(k || '-'); };
@@ -4986,6 +5005,7 @@ function viewCarHistory(id) {
     <div class="btnrow car-acts">${canEdit ? `<button class="btn" data-act="${isSub(c) ? 'sub-edit' : 'car-edit'}" data-id="${c.id}">Edit car</button>${isSub(c) ? `${c.active === false ? `<button class="btn good" data-act="sub-on" data-id="${c.id}">▶ Make active again</button>` : `<button class="btn" data-act="sub-off" data-id="${c.id}">⏸ Make inactive</button>`}${c.retired ? '' : `<button class="btn danger" data-act="sub-retire" data-id="${c.id}">Retire</button>`}` : isAdmin() ? (c.sold ? `<button class="btn" data-act="car-unsold" data-id="${c.id}">Undo sold</button>` : `<button class="btn" data-act="car-active" data-id="${c.id}">${c.active === false ? 'Make active' : 'Make inactive'}</button><button class="btn danger" data-act="car-sold" data-id="${c.id}">Mark as sold</button>`) : ''}` : ''}
       ${c && c.active !== false ? (inGarage(c.id) ? (isNrm(inGarage(c.id)) ? `<button class="btn good" data-act="nrmback" data-car="${c.id}">Back from NRM</button>` : `<button class="btn good" data-act="garageout" data-car="${c.id}">Back from garage</button>`) : `<button class="btn" data-act="garagein" data-car="${c.id}">Send to garage</button><button class="btn" data-act="nrmstart" data-car="${c.id}">Start NRM</button>`) : ''}</div></section>
     ${c ? svcCard(c) : ''}
+    ${c ? scCard(c) : ''}
     ${c ? photosCard(c) : ''}
     ${c && isSub(c) && (S.hist.garage || []).filter(g => !isNrm(g)).length ? `<h2 class="cat-h">Garage visits (${S.hist.garage.filter(g => !isNrm(g)).length})</h2>${S.hist.garage.filter(g => !isNrm(g)).map(garageRow).join('')}` : ''}
     ${(S.hist.garage || []).filter(isNrm).length ? `<h2 class="cat-h">NRM, staff use (${S.hist.garage.filter(isNrm).length})</h2>${S.hist.garage.filter(isNrm).map(nrmRow).join('')}` : ''}
@@ -5048,6 +5068,136 @@ function kmCard(b) {
   return `<section class="card"><div class="t-top" style="justify-content:space-between;align-items:center"><h2 style="margin:0">KM limit</h2><span>${isStaff() ? `<button class="btn sm" data-act="km-limit" data-id="${b.id}">✎ ${esc(kmLimitTxt(b))}</button>` : `<span class="chip">${esc(kmLimitTxt(b))}</span>`}</span></div>
     ${open && !readOk ? `<p class="small muted" style="margin:8px 0 0">No KM reading since delivery. Use <b>Update KM</b> when the client sends the reading, to check the KM used so far.</p>${isStaff() ? `<button class="btn sm" style="margin-top:6px" data-act="km-set" data-car="${b.carId}">✎ Update KM</button>` : ''}` : u.html}${open && readOk ? `<p class="small muted" style="margin:6px 0 0">So far, from the reading of ${esc(fmtDate(String(v.kmAt).slice(0, 10)))}.</p>` : ''}</section>`;
 }
+
+/* ========================================================= 4.99: service contracts (with a service checklist) and warranty — kept on the car's carSvc record */
+const SC_TYPES = ['Oil + filter', 'Major service', 'Service'];
+const scMatch = (garageP, type) => (garageP === 'Oil change' && type === 'Oil + filter') || garageP === type;   /* a job item ticks only its own type */
+const scList = id => ((S.svc.get(id) || {}).contracts || []);
+const kmNow = id => +((S.svc.get(id) || {}).km || 0);
+function scState(ct, carId) {
+  const t = todayStr(), km = kmNow(carId), dLeft = ct.endDate ? dayDiff(t, ct.endDate) : null, kLeft = ct.endKm ? +ct.endKm - km : null;
+  const items = ct.items || [], done = items.filter(x => x.done).length;
+  const k = (dLeft != null && dLeft < 0) ? 'exp-date' : (kLeft != null && km && kLeft < 0) ? 'exp-km' : ((dLeft != null && dLeft <= 30) || (kLeft != null && km && kLeft <= 2000)) ? 'soon' : 'ok';
+  const next = items.find(x => !x.done);
+  return { k, dLeft, kLeft, done, total: items.length, left: items.length - done, next, active: k === 'ok' || k === 'soon' };
+}
+const scChip = st => ({ ok: '<span class="chip done">Active</span>', soon: '<span class="chip pickup">Ending soon</span>', 'exp-date': '<span class="chip late">Expired (date)</span>', 'exp-km': '<span class="chip late">Expired (KM)</span>' })[st.k];
+const wState = (w, carId) => { if (!w || !w.start) return null; const t = todayStr(), km = kmNow(carId), end = w.endDate || (w.years ? addDays(w.start, Math.round(+w.years * 365.25)) : ''), dLeft = end ? dayDiff(t, end) : null, kLeft = w.endKm ? +w.endKm - km : null;
+  return { end, dLeft, kLeft, k: (dLeft != null && dLeft < 0) || (kLeft != null && km && kLeft < 0) ? 'exp' : (dLeft != null && dLeft <= 30) || (kLeft != null && km && kLeft <= 2000) ? 'soon' : 'ok' }; };
+const W_PARTS = ['Engine', 'Gearbox / transmission', 'AC', 'Electrical', 'Suspension', 'Steering', 'Brakes system', 'Fuel system', 'Cooling system', 'Turbo'];
+const W_EXCL = ['Tyres', 'Brake pads', 'Wipers', 'Bulbs', 'Battery', 'Body / paint', 'Glass', 'Interior trim', 'Damage / accident'];
+async function scSave(carId, list) { const c = S.cars.find(x => x.id === carId); await db.doc('carSvc/' + carId).set({ plate: c ? c.plate : '', contracts: list }, { merge: true }); S.svc.set(carId, { ...(S.svc.get(carId) || {}), contracts: list }); }
+/* when a car is sent to garage: tick the next open line of the matching type on an active contract */
+async function scTickOnSend(carId, items, gid, no, km, date) {
+  const list = JSON.parse(JSON.stringify(scList(carId))); let hit = [];
+  (items || []).forEach(it => { for (const ct of list) { if (!scState(ct, carId).active) continue; const ln = (ct.items || []).find(x => !x.done && scMatch(it.p, x.type)); if (ln) { ln.done = { date, km: +km || '', job: no, gid, st: 'garage', by: S.me.name }; hit.push(`${ct.provider || 'contract'} · ${ln.type} ${ct.items.indexOf(ln) + 1}/${ct.items.length}`); break; } } });
+  if (hit.length) { await scSave(carId, list); toast('🧾 Service contract: ' + hit.join(', ') + ' ticked.', 'ok'); }
+}
+async function scCloseJob(carId, gid, kmOut, date) {
+  const list = JSON.parse(JSON.stringify(scList(carId))); let ch = false;
+  list.forEach(ct => (ct.items || []).forEach(x => { if (x.done && x.done.gid === gid) { x.done.kmOut = +kmOut || ''; x.done.st = 'done'; x.done.closed = date; ch = true; } }));
+  if (ch) await scSave(carId, list);
+}
+/* note in the Send-to-garage form */
+function scCoverHtml(carId, items) {
+  const cts = scList(carId).filter(ct => scState(ct, carId).active), w = (S.svc.get(carId) || {}).warranty, ws = wState(w, carId), out = [];
+  (items || []).forEach(it => {
+    if (/^(Oil change|Service|Major service)$/.test(it.p) && cts.length) { const ct = cts.find(ct => (ct.items || []).some(x => !x.done && scMatch(it.p, x.type)));
+      out.push(ct ? `<div class="cov ok">✓ <b>${esc(it.p)}</b> covered by service contract — ${esc(ct.provider || '')} (${scState(ct, carId).left} left)</div>` : `<div class="cov no">✗ <b>${esc(it.p)}</b> is not covered by the service contract — paid job</div>`); }
+    if (it.p === 'Repair' && ws && ws.k !== 'exp' && (w.covered || []).some(pt => String(pt).toLowerCase().split(/[ /]/)[0] === String(it.r || '').toLowerCase().split(/[ /]/)[0])) out.push(`<div class="cov warn">⚠ <b>Repair — ${esc(it.r)}</b> may be under warranty — contact ${esc(w.provider || 'the dealer')} (valid till ${esc(fmtDate(ws.end))}${w.endKm ? ' or ' + money0(w.endKm) + ' km' : ''})</div>`);
+  });
+  return out.join('');
+}
+/* car profile card */
+function scCard(c) {
+  if (isSub(c)) return '';
+  const v = S.svc.get(c.id) || {}, list = v.contracts || [], w = v.warranty, ws = wState(w, c.id), adm = isAdmin();
+  const cts = list.map((ct, ci) => { const st = scState(ct, c.id), types = [...new Set((ct.items || []).map(x => x.type))];
+    return `<div class="sc-box"><div class="sc-hd"><div><b>${esc(ct.provider || 'Service contract')}</b>${ct.no ? ` <span class="muted small">No. ${esc(ct.no)}</span>` : ''}<div class="small muted">From ${esc(fmtDate(ct.start))} · valid till ${ct.endDate ? '<b>' + esc(fmtDate(ct.endDate)) + '</b>' : '—'}${ct.endKm ? ' or <b>' + money0(ct.endKm) + ' km</b>' : ''}${st.dLeft != null && st.dLeft >= 0 ? ` · ${st.dLeft} days left` : ''}${st.kLeft != null && kmNow(c.id) && st.kLeft >= 0 ? ` · ${money0(st.kLeft)} km left` : ''}</div></div>
+      <div class="sc-act">${scChip(st)}${adm ? `<button class="btn sm" data-act="sc-edit" data-car="${c.id}" data-i="${ci}">✎</button>` : ''}</div></div>
+      ${types.map(ty => { const its = (ct.items || []).filter(x => x.type === ty), d = its.filter(x => x.done).length; return `<div class="sc-prog"><span><b>${esc(ty)}</b>: ${d} of ${its.length} done · <b>${its.length - d} left</b></span><i><em style="width:${its.length ? Math.round(d / its.length * 100) : 0}%"></em></i></div>`; }).join('')}
+      ${st.left && st.k === 'soon' ? `<div class="cov warn">⚠ Contract ends soon — ${st.left} service${st.left === 1 ? '' : 's'} not used yet</div>` : ''}
+      <table class="sc-t"><thead><tr><th>#</th><th>Type</th><th class="r">Due at</th><th>Done</th><th class="r">KM</th><th>Date</th><th>Job</th>${isStaff() ? '<th></th>' : ''}</tr></thead><tbody>
+      ${(ct.items || []).map((x, k) => `<tr class="${x.done ? 'sc-done' : ''}"><td>${k + 1}</td><td>${esc(x.type)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</td><td class="r">${x.dueKm ? money0(x.dueKm) : '—'}</td>
+        <td>${x.done ? (x.done.st === 'garage' ? '☑ <span class="chip pickup">in garage</span>' : '☑') : '☐'}</td><td class="r">${x.done ? money0(x.done.kmOut || x.done.km || 0) || '—' : ''}</td><td>${x.done ? esc(fmtDate(x.done.closed || x.done.date)) : ''}</td>
+        <td>${x.done && x.done.gid ? `<a href="#/job/${esc(x.done.gid)}">${esc(x.done.job || '')}</a>` : x.done ? '<span class="muted small">by hand</span>' : ''}</td>
+        ${isStaff() ? `<td class="r">${!x.done ? `<button class="btn sm" data-act="sc-tick" data-car="${c.id}" data-i="${ci}" data-k="${k}">✓ Tick</button>` : adm ? `<button class="btn sm" data-act="sc-untick" data-car="${c.id}" data-i="${ci}" data-k="${k}" title="Untick">↺</button>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table>${ct.note ? `<p class="small muted" style="margin:6px 0 0">${esc(ct.note)}</p>` : ''}</div>`; }).join('');
+  const wb = w && w.start ? `<div class="sc-box"><div class="sc-hd"><div><b>🛡 Warranty — ${esc(w.provider || '')}</b><div class="small muted">From ${esc(fmtDate(w.start))} · valid till <b>${esc(fmtDate(ws.end))}</b>${w.endKm ? ' or <b>' + money0(w.endKm) + ' km</b>' : ''}${ws.dLeft != null && ws.dLeft >= 0 ? ` · ${ws.dLeft} days left` : ''}${ws.kLeft != null && kmNow(c.id) && ws.kLeft >= 0 ? ` · ${money0(ws.kLeft)} km left` : ''}</div></div>
+      <div class="sc-act">${ws.k === 'exp' ? '<span class="chip late">Expired</span>' : ws.k === 'soon' ? '<span class="chip pickup">Ending soon</span>' : '<span class="chip done">Valid</span>'}${adm ? `<button class="btn sm" data-act="w-edit" data-car="${c.id}">✎</button>` : ''}</div></div>
+      <div class="w-grid"><div><span class="w-l">Covered — parts can be replaced</span>${(w.covered || []).map(x => `<span class="w-p ok">✓ ${esc(x)}</span>`).join('') || '<span class="muted small">—</span>'}</div><div><span class="w-l">Not covered</span>${(w.excluded || []).map(x => `<span class="w-p no">✗ ${esc(x)}</span>`).join('') || '<span class="muted small">—</span>'}</div></div>${w.cond ? `<p class="small muted" style="margin:6px 0 0">Conditions: ${esc(w.cond)}</p>` : ''}</div>` : '';
+  if (!cts && !wb && !adm) return '';
+  return `<section class="card"><div class="t-top" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Service contract &amp; warranty</h2>${adm ? `<span><button class="btn sm" data-act="sc-edit" data-car="${c.id}" data-i="-1">＋ Service contract</button> <button class="btn sm" data-act="w-edit" data-car="${c.id}">${w && w.start ? '✎ Warranty' : '＋ Warranty'}</button></span>` : ''}</div>
+    ${cts || wb ? cts + wb : '<p class="small muted" style="margin:8px 0 0">No service contract or warranty recorded for this car.</p>'}</section>`;
+}
+ACT['sc-edit'] = ({ car, i }) => {
+  if (!isAdmin()) return; const c = S.cars.find(x => x.id === car); if (!c) return; i = +i; const list = scList(car), ct = i >= 0 ? list[i] : null;
+  const rows = ct ? ct.items || [] : [];
+  openSheet(`<h2>${ct ? '✎ Edit' : '＋ New'} service contract</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}${kmNow(car) ? ' · now ' + money0(kmNow(car)) + ' km' : ''}</p>
+    <div class="grid2"><label class="f">Provider (dealer / garage)<input id="sc-pr" value="${esc(ct ? ct.provider || '' : '')}" placeholder="Al Futtaim, Arabian Automobiles…"></label><label class="f">Contract no.<input id="sc-no" value="${esc(ct ? ct.no || '' : '')}"></label></div>
+    <div class="grid3" style="grid-template-columns:1fr 1fr 1fr"><label class="f">Start date<input type="date" id="sc-st" value="${esc(ct ? ct.start || '' : todayStr())}"></label><label class="f">Valid till (date)<input type="date" id="sc-ed" value="${esc(ct ? ct.endDate || '' : '')}"></label><label class="f">or till KM<input id="sc-ek" inputmode="numeric" value="${esc(ct ? ct.endKm || '' : '')}" placeholder="100000"></label></div>
+    <div class="jl-box"><h3>Services in the contract</h3>
+      ${ct ? '' : `<div class="grid3" style="grid-template-columns:90px 1fr 1fr 1fr auto;align-items:end"><label class="f">How many<input id="sc-n" inputmode="numeric" value="6"></label><label class="f">Type<select id="sc-ty">${SC_TYPES.map(t => `<option>${t}</option>`).join('')}</select></label><label class="f">Every (KM)<input id="sc-ev" inputmode="numeric" value="10000"></label><label class="f">First at (KM)<input id="sc-fk" inputmode="numeric" placeholder="${kmNow(car) ? money0(Math.ceil((kmNow(car) + 1) / 10000) * 10000) : '10000'}"></label><button type="button" class="btn sm" id="sc-gen">Make list</button></div>`}
+      <div id="sc-rows">${rows.map((x, k) => scRowHtml(x, k)).join('')}</div><button type="button" class="btn sm" id="sc-add">＋ Add a line</button></div>
+    <div class="grid2"><label class="f">Contract cost (AED) — optional<input id="sc-co" type="number" inputmode="decimal" value="${esc(ct ? ct.cost || '' : '')}"></label><label class="f">Notes<input id="sc-nt" value="${esc(ct ? ct.note || '' : '')}" placeholder="what else is covered"></label></div>
+    <p class="err" id="sc-err"></p><div class="btnrow">${ct ? `<button class="btn danger-t" id="sc-del">Delete contract</button>` : ''}<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="sc-save">Save</button></div>`, { wide: true });
+  const box = $('#sc-rows'), renum = () => [...box.querySelectorAll('.sc-r')].forEach((r, k) => r.querySelector('.sc-n').textContent = k + 1);
+  const g = $('#sc-gen'); if (g) g.onclick = () => { const n = Math.min(40, +$('#sc-n').value || 0), ev = kmNum($('#sc-ev').value), fk = kmNum($('#sc-fk').value) || kmNum($('#sc-fk').placeholder) || ev, ty = $('#sc-ty').value;
+    box.innerHTML = Array.from({ length: n }, (_, k) => scRowHtml({ type: ty, dueKm: fk + k * ev }, k)).join(''); if (!$('#sc-ek').value && n && ev) $('#sc-ek').value = fk + (n - 1) * ev; };
+  $('#sc-add').onclick = () => { box.insertAdjacentHTML('beforeend', scRowHtml({ type: 'Oil + filter' }, box.children.length)); renum(); };
+  box.addEventListener('click', e => { const x = e.target.closest('.sc-x'); if (x) { x.closest('.sc-r').remove(); renum(); } });
+  const del = $('#sc-del'); if (del) del.onclick = async () => { if (!(await ask({ title: 'Delete this service contract?', text: 'The contract and its checklist are removed from the car.', ok: 'Delete', danger: true }))) return; const l = scList(car).filter((_, k) => k !== i); await scSave(car, l); closeSheet(); toast('Contract deleted.', 'ok'); render(); };
+  $('#sc-save').onclick = async ev => {
+    const items = [...box.querySelectorAll('.sc-r')].map((r, k) => { const old = r.dataset.k !== '' && ct ? (ct.items || [])[+r.dataset.k] : null; return { type: r.querySelector('.sc-ty').value.trim() || 'Oil + filter', dueKm: kmNum(r.querySelector('.sc-dk').value) || '', note: r.querySelector('.sc-no').value.trim(), ...(old && old.done ? { done: old.done } : {}) }; });
+    if (!$('#sc-st').value) { $('#sc-err').textContent = 'Enter the start date.'; return; } if (!$('#sc-ed').value && !kmNum($('#sc-ek').value)) { $('#sc-err').textContent = 'Enter the end date or the KM limit.'; return; } if (!items.length) { $('#sc-err').textContent = 'Add the services (use Make list).'; return; }
+    const nc = { id: ct ? ct.id : 'sc' + Date.now().toString(36), provider: $('#sc-pr').value.trim(), no: $('#sc-no').value.trim(), start: $('#sc-st').value, endDate: $('#sc-ed').value, endKm: kmNum($('#sc-ek').value) || '', cost: r2(parseFloat($('#sc-co').value) || 0) || '', note: $('#sc-nt').value.trim(), items, by: S.me.name, at: nowLocal() };
+    ev.target.disabled = true; try { const l = [...scList(car)]; if (i >= 0) l[i] = nc; else l.push(nc); await scSave(car, l); closeSheet(); toast('Service contract saved.', 'ok'); render(); } catch (e) { ev.target.disabled = false; $('#sc-err').textContent = friendlyError(e); }
+  };
+};
+const scRowHtml = (x, k) => `<div class="sc-r" data-k="${x.done ? k : (x._k ?? '')}"><span class="sc-n">${k + 1}</span><input class="sc-ty" list="sc-types" value="${esc(x.type || '')}" ${x.done ? 'readonly' : ''}><input class="sc-dk" inputmode="numeric" placeholder="Due at KM" value="${esc(x.dueKm || '')}"><input class="sc-no" placeholder="Note" value="${esc(x.note || '')}">${x.done ? '<span class="small muted">☑ done</span>' : '<button type="button" class="sc-x" aria-label="Remove">✕</button>'}<datalist id="sc-types">${SC_TYPES.map(t => `<option value="${t}">`).join('')}</datalist></div>`;
+ACT['sc-tick'] = ({ car, i, k }) => {
+  const list = JSON.parse(JSON.stringify(scList(car))), ln = (list[+i] || {}).items[+k]; if (!ln) return;
+  openSheet(`<h2>✓ Service done — ${esc(ln.type)} ${+k + 1}</h2><p class="small muted" style="margin:4px 0 0">For a service done outside the app (no garage job). Jobs sent to garage tick by themselves.</p>
+    <div class="grid2"><label class="f">KM at service<input id="st-km" inputmode="numeric" value="${esc(kmNow(car) || '')}"></label><label class="f">Date<input type="date" id="st-d" value="${todayStr()}"></label></div>
+    <p class="err" id="st-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="st-ok">Tick</button></div>`);
+  $('#st-ok').onclick = async () => { const km = kmNum($('#st-km').value); if (!km) { $('#st-err').textContent = 'Enter the KM.'; return; } ln.done = { km, kmOut: km, date: $('#st-d').value, closed: $('#st-d').value, st: 'done', by: S.me.name, hand: true }; await scSave(car, list); closeSheet(); toast('Ticked.', 'ok'); render(); };
+};
+ACT['sc-untick'] = async ({ car, i, k }) => { if (!isAdmin()) return; if (!(await ask({ title: 'Untick this service?', text: 'Use this only if it was ticked by mistake.', ok: 'Untick' }))) return; const list = JSON.parse(JSON.stringify(scList(car))); delete list[+i].items[+k].done; await scSave(car, list); toast('Unticked.', 'ok'); render(); };
+ACT['w-edit'] = ({ car }) => {
+  if (!isAdmin()) return; const c = S.cars.find(x => x.id === car); if (!c) return; const w = (S.svc.get(car) || {}).warranty || {};
+  const cov = w.covered || W_PARTS.slice(0, 7), exc = w.excluded || W_EXCL;
+  const chips = (id, all, on) => `<div class="gi-why" id="${id}">${[...new Set([...all, ...on])].map(p => `<button type="button" class="gi-wb ${on.includes(p) ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>`;
+  openSheet(`<h2>🛡 Warranty</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}</p>
+    <div class="grid2"><label class="f">Provider (manufacturer / dealer)<input id="w-pr" value="${esc(w.provider || '')}"></label><label class="f">Start date<input type="date" id="w-st" value="${esc(w.start || '')}"></label></div>
+    <div class="grid3" style="grid-template-columns:1fr 1fr 1fr"><label class="f">Years<input id="w-y" inputmode="decimal" value="${esc(w.years || '')}" placeholder="5"></label><label class="f">or end date<input type="date" id="w-ed" value="${esc(w.endDate || '')}"></label><label class="f">or till KM<input id="w-ek" inputmode="numeric" value="${esc(w.endKm || '')}" placeholder="150000"></label></div>
+    <div class="f"><span>Parts covered — can be replaced under warranty</span>${chips('w-cov', W_PARTS, cov)}<input id="w-cov-x" placeholder="＋ another covered part, press Enter" style="margin-top:6px"></div>
+    <div class="f"><span>Not covered</span>${chips('w-exc', W_EXCL, exc)}<input id="w-exc-x" placeholder="＋ another part not covered, press Enter" style="margin-top:6px"></div>
+    <label class="f">Conditions<input id="w-cd" value="${esc(w.cond || '')}" placeholder="e.g. service at the dealer only"></label>
+    <p class="err" id="w-err"></p><div class="btnrow">${w.start ? '<button class="btn danger-t" id="w-del">Remove warranty</button>' : ''}<button class="btn" data-act="close">Cancel</button><button class="btn primary" id="w-save">Save</button></div>`, { wide: true });
+  ['w-cov', 'w-exc'].forEach(id => { const b = $('#' + id); b.onclick = e => { const x = e.target.closest('.gi-wb'); if (x) x.classList.toggle('on'); };
+    $('#' + id + '-x').onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); const v = e.target.value.trim(); if (!v) return; b.insertAdjacentHTML('beforeend', `<button type="button" class="gi-wb on" data-p="${esc(v)}">${esc(v)}</button>`); e.target.value = ''; }; });
+  const pick = id => [...document.querySelectorAll('#' + id + ' .gi-wb.on')].map(x => x.dataset.p);
+  const d = $('#w-del'); if (d) d.onclick = async () => { await db.doc('carSvc/' + car).set({ warranty: FV.delete() }, { merge: true }); const l = { ...(S.svc.get(car) || {}) }; delete l.warranty; S.svc.set(car, l); closeSheet(); render(); };
+  $('#w-save').onclick = async ev => { const st = $('#w-st').value; if (!st) { $('#w-err').textContent = 'Enter the start date.'; return; } if (!$('#w-y').value && !$('#w-ed').value && !kmNum($('#w-ek').value)) { $('#w-err').textContent = 'Enter the years, end date or KM.'; return; }
+    const nw = { provider: $('#w-pr').value.trim(), start: st, years: +$('#w-y').value || '', endDate: $('#w-ed').value, endKm: kmNum($('#w-ek').value) || '', covered: pick('w-cov'), excluded: pick('w-exc'), cond: $('#w-cd').value.trim(), by: S.me.name, at: nowLocal() };
+    ev.target.disabled = true; try { await db.doc('carSvc/' + car).set({ plate: c.plate, warranty: nw }, { merge: true }); S.svc.set(car, { ...(S.svc.get(car) || {}), warranty: nw }); closeSheet(); toast('Warranty saved.', 'ok'); render(); } catch (e) { ev.target.disabled = false; $('#w-err').textContent = friendlyError(e); } };
+};
+/* list page */
+function viewContracts() {
+  const tab = S.scTab || 'sc', cars = S.cars.filter(c => c.active !== false && !isSub(c));
+  const rowsSc = cars.flatMap(c => scList(c.id).map((ct, i) => ({ c, ct, i, st: scState(ct, c.id) }))), rowsW = cars.map(c => ({ c, w: (S.svc.get(c.id) || {}).warranty })).filter(x => x.w && x.w.start).map(x => ({ ...x, st: wState(x.w, x.c.id) }));
+  const grp = (rows, n, row) => { const g = {}; rows.forEach(x => { const k = x.c.category || 'Other'; (g[k] = g[k] || []).push(x); }); return Object.keys(g).sort((a, b) => categoryRank(a) - categoryRank(b)).map(cat => `<tr class="svl-cat"><td colspan="${n}"><span class="dot" style="background:${catColor(cat)}"></span>${esc(cat)} <span class="muted small">${g[cat].length}</span></td></tr>` + g[cat].map(row).join('')).join(''); };
+  const scRow = x => `<tr class="${x.st.k.startsWith('exp') ? 'svl-due' : x.st.k === 'soon' ? 'svl-soon' : ''}"><td><a href="#/car/${x.c.id}" class="svl-car"><span class="plate">${esc(x.c.plate)}</span><span>${esc(carTitle(x.c))}</span></a></td><td><b>${esc(x.ct.provider || '—')}</b><small>${x.ct.no ? 'No. ' + esc(x.ct.no) : ''}</small></td>
+    <td><b>${x.ct.endDate ? esc(fmtDate(x.ct.endDate)) : '—'}</b><small>${x.ct.endKm ? 'or ' + money0(x.ct.endKm) + ' km' : ''}</small></td><td class="r"><b>${x.st.done} / ${x.st.total}</b><small>${x.st.left} left</small></td>
+    <td>${x.st.next ? `<b>${esc(x.st.next.type)}</b><small>${x.st.next.dueKm ? 'at ' + money0(x.st.next.dueKm) + ' km' : ''}</small>` : '<span class="muted">all done</span>'}</td><td>${scChip(x.st)}${x.st.k === 'soon' && x.st.left ? `<small>${x.st.left} not used</small>` : ''}</td><td class="r svl-act"><a class="btn sm" href="#/car/${x.c.id}">Open</a></td></tr>`;
+  const wRow = x => `<tr class="${x.st.k === 'exp' ? 'svl-due' : x.st.k === 'soon' ? 'svl-soon' : ''}"><td><a href="#/car/${x.c.id}" class="svl-car"><span class="plate">${esc(x.c.plate)}</span><span>${esc(carTitle(x.c))}</span></a></td><td><b>${esc(x.w.provider || '—')}</b><small>from ${esc(fmtDate(x.w.start))}</small></td>
+    <td><b>${esc(fmtDate(x.st.end))}</b><small>${x.w.endKm ? 'or ' + money0(x.w.endKm) + ' km' : ''}</small></td><td><small style="white-space:normal">✓ ${esc((x.w.covered || []).join(', '))}</small></td><td><small style="white-space:normal">✗ ${esc((x.w.excluded || []).join(', '))}</small></td><td>${x.st.k === 'exp' ? '<span class="chip late">Expired</span>' : x.st.k === 'soon' ? '<span class="chip pickup">Ending soon</span>' : '<span class="chip done">Valid</span>'}</td><td class="r svl-act"><a class="btn sm" href="#/car/${x.c.id}">Open</a></td></tr>`;
+  const html = `<p class="small muted" style="margin:4px 0 10px">Service contracts and warranties of own and investor cars. Add or edit them on the car's page (admin). Reminders show 30 days or 2,000 km before the end.</p>
+    <div class="seg left">${[['sc', `Service contracts ${rowsSc.length}`], ['w', `Warranty ${rowsW.length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="sc-tab" data-t="${k}">${l}</button>`).join('')}</div>
+    ${tab === 'sc' ? (rowsSc.length ? `<div class="svl-wrap"><table class="svl" style="min-width:900px"><colgroup><col style="width:22%"><col style="width:16%"><col style="width:13%"><col style="width:10%"><col style="width:16%"><col style="width:13%"><col style="width:10%"></colgroup><thead><tr><th>Car</th><th>Provider</th><th>Valid till</th><th class="r">Services done</th><th>Next service</th><th>Status</th><th></th></tr></thead><tbody>${grp(rowsSc, 7, scRow)}</tbody></table></div>` : '<div class="empty"><h3>No service contracts yet</h3><p class="muted">Open a car and tap ＋ Service contract.</p></div>')
+      : (rowsW.length ? `<div class="svl-wrap"><table class="svl" style="min-width:900px"><colgroup><col style="width:20%"><col style="width:15%"><col style="width:12%"><col style="width:22%"><col style="width:19%"><col style="width:7%"><col style="width:5%"></colgroup><thead><tr><th>Car</th><th>Provider</th><th>Valid till</th><th>Covered</th><th>Not covered</th><th>Status</th><th></th></tr></thead><tbody>${grp(rowsW, 7, wRow)}</tbody></table></div>` : '<div class="empty"><h3>No warranties recorded yet</h3><p class="muted">Open a car and tap ＋ Warranty.</p></div>')}`;
+  return { title: 'Service contracts & warranty', back: '#/service', html, mount() { const w = document.querySelector('.svl-wrap'); if (w) { const nav = document.querySelector('nav.nav'); w.style.maxHeight = Math.max(260, innerHeight - w.getBoundingClientRect().top - (nav ? nav.getBoundingClientRect().height : 0) - 14) + 'px'; } } };
+}
+ACT['sc-tab'] = ({ t }) => { S.scTab = t; render(); };
 /* ========================================================= car photos and the client brochure (PDF for WhatsApp) */
 const PH_MAX = 6;
 const canPhoto = () => role() === 'admin' || (role() === 'sales' && (S.settings.photoWho || 'sales') === 'sales');
@@ -8676,7 +8826,7 @@ const REASONS = ['Repair', 'Oil change / service', 'Accident', 'Customer request
 const REPAIR_TYPES = ['Engine', 'Gearbox', 'AC', 'Electrical / battery', 'Brakes', 'Suspension / steering', 'Body / glass', 'Other repair'];
 /* 4.83: one garage visit can have several items (e.g. Oil change + Repair (Brakes) + Paint and body) */
 /* 4.84: garage work as an item list (like invoice lines): Item (dropdown) + Description */
-const ITEM_OPTS = [['Service', [['Oil change', 'Oil change'], ['Service', 'Service (periodic)']]], ['Tyres', [['Tyres', 'Tyres']]],
+const ITEM_OPTS = [['Service', [['Oil change', 'Oil change'], ['Service', 'Service (periodic)'], ['Major service', 'Major service (brake pads, filters…)']]], ['Tyres', [['Tyres', 'Tyres']]],
   ['Repair', REPAIR_TYPES.map(r => ['Repair|' + r, 'Repair — ' + r])], ['Accident / body', [['Accident repair', 'Accident repair'], ['Paint and body', 'Paint and body']]], ['Other', [['Registration / inspection', 'Registration / inspection'], ['Other', 'Other']]]];
 const itemKey = it => it.p === 'Repair' ? 'Repair|' + (it.r || 'Other repair') : it.p;
 const itemLabel = it => it.p === 'Repair' ? 'Repair — ' + (it.r || 'Other repair') : it.p === 'Service' ? 'Service (periodic)' : it.p;
@@ -8697,7 +8847,7 @@ const repairTypesOf = g => g && g.repairTypes && g.repairTypes.length ? g.repair
 const hasP = (g, k) => purposesOf(g).some(p => jobType({ purpose: p }) === k);
 const purposeText = (list, rts) => list.map(p => p === 'Repair' && rts.length ? `Repair (${rts.join(', ')})` : p).join(' + ');
 const jobName = g => g && g.items && g.items.length ? purposeText([...new Set(g.items.map(x => x.p))], [...new Set(g.items.filter(x => x.p === 'Repair').map(x => x.r || 'Other repair'))]) : g && g.purposes && g.purposes.length ? purposeText(g.purposes, repairTypesOf(g)) : (g && g.purpose || '') + (g && g.repairType ? ' · ' + g.repairType : '');
-const PURPOSES = ['Oil change', 'Service', 'Repair', 'Tyres', 'Accident repair', 'Paint and body', 'Registration / inspection', 'Other'];
+const PURPOSES = ['Major service', 'Oil change', 'Service', 'Repair', 'Tyres', 'Accident repair', 'Paint and body', 'Registration / inspection', 'Other'];
 const needsGarage = r => /repair|oil|service|accident/i.test(r || '');
 const garageNames = () => [...new Set([...(S.garageAll || []), ...S.garage.values()].filter(g => !isNrm(g)).map(g => g.garage).filter(Boolean))].sort();
 const byPlateSort = (a, b) => (isSub(a) - isSub(b)) || String(a.plate).localeCompare(String(b.plate), undefined, { numeric: true });
@@ -8831,7 +8981,7 @@ ACT.garagein = async ({ car }) => {
     ${pre ? `<p style="margin:4px 0 0">${`<span class="plate big">${esc(pre.plate)}</span>`} ${esc(carTitle(pre))}</p>` : `<label class="f">Type plate<input id="gi-pq" autocomplete="off" autocapitalize="characters" placeholder="9185"></label>
       <label class="f">Car<select id="gi-car"><option value="">Choose the car</option>${S.cars.filter(c => c.active !== false && !inGarage(c.id)).sort(byPlateSort).map(c => `<option value="${c.id}">${esc(c.plate)}, ${esc(carTitle(c))}</option>`).join('')}</select></label>`}
     <div class="f"><span>Reason — why is it going? <b style="color:#B42318">*</b></span><input type="hidden" id="gi-purpose" value="">
-      <span class="small muted" style="font-weight:500"> — add one line for each item of work</span>${itemsEditorHtml('gi', [])}</div>
+      <span class="small muted" style="font-weight:500"> — add one line for each item of work</span>${itemsEditorHtml('gi', [])}<div id="gi-cov"></div></div>
     <div id="gi-rep" class="jl-box" hidden><h3>🛠 What kind of repair? <b style="color:#B42318">*</b></h3><div class="gi-why" id="gi-rt">${REPAIR_TYPES.map(r => `<button type="button" class="gi-wb" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div><p class="small muted" style="margin:6px 0 0">Oil change / service, tyres and accidents have their own buttons above.</p></div>
     <div id="gi-tyre" class="jl-box" hidden><h3>🛞 Tyres</h3><div class="grid2"><label class="f">How many<select id="gi-tq">${[1, 2, 3, 4, 5].map(n => `<option ${n === 4 ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="f">Size<input id="gi-ts" placeholder="275/55 R20"></label></div>
       <label class="f">Brand (optional)<input id="gi-tb" placeholder="Michelin"></label><p class="small muted">Filled in again when the car comes back; the car's last tyre change (date, KM, size, cost) updates by itself.</p></div>
@@ -8854,7 +9004,8 @@ ACT.garagein = async ({ car }) => {
   const itemSync = () => { const it = readItems(o, 'gi'), sel = [...new Set(it.map(x => x.p))]; $('#gi-purpose').value = sel.join('|'); o.dataset.rt = [...new Set(it.filter(x => x.p === 'Repair').map(x => x.r))].join('|'); $('#gi-err').textContent = '';
     const ty = sel.includes('Tyres'); $('#gi-tyre').hidden = !ty;
     const ac = sel.includes('Accident repair'); $('#gi-acc').hidden = !ac; if (ac) accLoad();
-    if (ty) { const lt = (S.svc.get(carId()) || {}).lastTyres; if (lt && !$('#gi-ts').value) { $('#gi-ts').value = lt.size || ''; $('#gi-tb').value = lt.brand || ''; } } };
+    if (ty) { const lt = (S.svc.get(carId()) || {}).lastTyres; if (lt && !$('#gi-ts').value) { $('#gi-ts').value = lt.size || ''; $('#gi-tb').value = lt.brand || ''; } }
+    const cv = o.querySelector('#gi-cov'); if (cv) cv.innerHTML = carId() ? scCoverHtml(carId(), readItems(o, 'gi')) : ''; };
   wireItems(o, 'gi', itemSync); o._itemSync = itemSync;
   /* 4.70: the agreements this car was on, newest first — the one covering the accident date is chosen for you */
   let accBks = [], accFor = '';
@@ -8905,7 +9056,8 @@ ACT.garagein = async ({ car }) => {
           ...(f === 'client' ? { charge: amt, chargeTo: amt ? $('#ga-to').value : '' } : {}), ...(f === 'third' ? { recovery: { expected: r2(parseFloat($('#ga-rec').value) || 0), status: 'pending', received: 0, receivedAt: '' } } : {}) };
         if (f === 'client' && amt && $('#ga-to').value && !bk) { ev.target.disabled = false; $('#gi-err').textContent = 'Choose the agreement / client, so the charge can be added.'; return; }
       }
-      await db.collection('garage').add(garageDoc(c, g, pur, inAt, no, { ...(tyrePlan ? { tyrePlan } : {}), ...(acc ? { accident: acc } : {}), purposes: purs, items: readItems(o, 'gi'), ...(rts.length && purs.includes('Repair') ? { repairTypes: rts, repairType: rts[0] } : {}) }));
+      const gref = await db.collection('garage').add(garageDoc(c, g, pur, inAt, no, { ...(tyrePlan ? { tyrePlan } : {}), ...(acc ? { accident: acc } : {}), purposes: purs, items: readItems(o, 'gi'), ...(rts.length && purs.includes('Repair') ? { repairTypes: rts, repairType: rts[0] } : {}) }));
+      try { await scTickOnSend(c.id, readItems(o, 'gi'), gref.id, no, g.inKm, inAt.slice(0, 10)); } catch (e) { }
       if (acc && acc.fault === 'client' && acc.charge && acc.chargeTo === 'agreement') {
         const item = { type: 'damage', label: `Accident excess · ${no} · ${fmtDate(acc.at.slice(0, 10))}`, amount: acc.charge, stage: 'later', at: nowLocal(), by: S.me.name, garageNo: no };
         try { await db.doc('finance/' + acc.bookingId).set({ extras: FV.arrayUnion(item) }, { merge: true });
@@ -8997,6 +9149,7 @@ ACT.garageout = ({ car }) => {
         Object.assign(upd, { lastTyreKm: +km, lastTyreDate: outDate, lastTyreJob: g.no, lastTyres: { ...tyres, cost: tc, garage: g.garage || '' }, lastTyreCost: tc }); }
       if (Object.keys(upd).length) await db.doc('carSvc/' + g.carId).set({ plate: g.plate, ...upd }, { merge: true });
       if (km) await bumpKm(g.carId, km, 'garage out');
+      try { await scCloseJob(g.carId, g.id, km, outDate); } catch (e) { }
       closeSheet(); toast(`${g.plate} is back. Job ${g.no} closed, AED ${money(bill.total)}.`); S.garageAll = null; if (S.route === 'car') S.hist = null;
       if (S.route === 'garage' || S.route === 'car' || S.route === 'service') render();
       setTimeout(() => go('#/job/' + g.id), 300);
@@ -9241,7 +9394,7 @@ function viewService() {
         <td class="r svl-act">${gar ? `<a class="btn sm" href="#/job/${esc(gar.id)}">Job</a>` : `<button class="btn sm ${st.k === 'due' ? 'primary' : ''}" data-act="svc-send" data-car="${c.id}">Send</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}" title="Last service done">✓ Done</button><button class="btn sm" data-act="svc-menu" data-car="${c.id}" aria-label="More actions for ${esc(c.plate)}">⋯</button></td></tr>`; };
   const html = `${S.svcErr ? '<p class="warn">Service data is blocked by the database rules. The admin needs to publish the new Firestore rules (3.62), then reopen the app.</p>' : ''}
     <p class="small muted" style="margin:4px 0 10px">KM is updated from every delivery, return, garage job and NRM. Default: service every <strong>${money0(d.km)} km</strong>, reminder ${money0(d.warn)} km before. The KM decides; ${d.months} months is used only when a car's KM is not known, or when you set a date by hand. After a late service, use <b>⋯ → Set next service</b>.</p>
-    <div class="toolbar">${isAdmin() ? '<button class="btn" data-act="svc-defaults">Default interval</button>' : ''}<button class="btn" data-act="svc-import">Import old records</button><a class="btn" href="#/garages">Garages</a></div>
+    <div class="toolbar">${isAdmin() ? '<button class="btn" data-act="svc-defaults">Default interval</button>' : ''}<button class="btn" data-act="svc-import">Import old records</button><a class="btn" href="#/contracts">🧾 Service contracts &amp; warranty</a><a class="btn" href="#/garages">Garages</a></div>
     <div class="seg left" role="group" aria-label="Show">${[['all', `All ${all.length}`], ['due', `Due ${n('due')}`], ['soon', `Soon ${n('soon')}`], ['unset', `Not set ${n('unset')}`], ['oldkm', `KM older than 30 days ${svcCars().filter(c => (kmAge(S.svc.get(c.id)) ?? 999) > 30).length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="svctab" data-t="${k}">${l}</button>`).join('')}</div>
     <label class="f">Search by plate or car<input id="svc-q" type="search" value="${esc(S.svcQ || '')}" placeholder="9185"></label>
     ${rows.length ? `<div class="svl-wrap"><table class="svl"><colgroup><col style="width:22%"><col style="width:9%"><col style="width:19%"><col style="width:11%"><col style="width:7%"><col style="width:11%"><col style="width:7%"><col style="width:14%"></colgroup><thead><tr><th>Car</th><th class="r">Current KM</th><th>Last service</th><th>Next service</th><th class="r">KM left</th><th>Last tyres</th><th>Status</th><th class="r">Actions</th></tr></thead><tbody>
