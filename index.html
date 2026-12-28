@@ -403,6 +403,14 @@ div.car-tile{cursor:default}
 .cs-rent{background:#1F5FBF}.cs-late{background:#C8102E}.cs-gar{background:#B45309}.cs-disp{background:#7A1E2C}.cs-set{background:#6D28D9}.cs-bk{background:#0F766E}.cs-off,.cs-sold{background:#6B7280}
 .ct-paint{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #9AA1AA;margin-right:6px;vertical-align:-1px}
 .ct-badges{display:flex;flex-wrap:wrap;gap:4px}.ct-badges:empty{display:none}.ct-badges .chip{font-size:11px;padding:1px 7px}
+.gj-t{table-layout:fixed;width:100%}.gj-t td{vertical-align:middle}.gj-t td small{display:block;font-size:11.5px;color:#6B7280;margin-top:1px}.gj-t .c{text-align:center}
+.gj-rem{white-space:normal;color:#8A6A26!important}.jr-rem{margin-top:10px;border:1px solid #E3CD92;background:#FFFBEB;border-radius:10px;padding:8px 12px}.jr-rem p{margin:4px 0}.jr-rem em{font-size:12px;color:#6B7280}
+.gj-no{font-weight:800;display:block}.gj-act{white-space:nowrap}.gj-act .btn{margin-left:3px;padding:3px 8px}.gj-days{font-size:16px}.gj-wait{color:#B45309}.gj-row-open td{background:#FFFBEB}
+.gj-stamp{display:inline-block;margin-top:3px;border:2px double currentColor;border-radius:5px;padding:0 6px;font-size:10px;font-weight:800;letter-spacing:.08em;transform:rotate(-4deg)}
+.gj-open{color:#15803D}.gj-closed{color:#1F5FBF}
+.gj-big{margin-top:0;font-size:20px;padding:4px 12px;border-width:3px;transform:rotate(-8deg);background:rgba(255,255,255,.75);text-align:center;line-height:1.1}.gj-big small{display:block;font-size:10.5px;letter-spacing:.02em;font-weight:700}
+.pp-cell{white-space:nowrap}.pp-cell .btn{margin-right:4px}.btn.pp-has{background:#EAF7EF;border-color:#B7E1C6;color:#14532D}.btn.pp-old{background:#FEF3C7;border-color:#F5D58A;color:#92400E}.btn.pp-none{border-style:dashed;color:#6B7280}
+.pp-view{margin:12px 0;border:1px solid #E3E8EF;border-radius:10px;background:#F6F8FB;text-align:center;max-height:62vh;overflow:auto}.pp-view img{max-width:100%;display:block;margin:0 auto}.pp-view iframe{width:100%;height:60vh;border:0}
 .chip.ct-amber{background:#FEF3C7;color:#92400E}
 .car-tile .ct-name{font-weight:700;font-size:15px;line-height:1.25}
 .car-tile .ct-sub{font-size:13px;color:var(--muted)}
@@ -1914,7 +1922,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '5.6.0';
+const APP_VERSION = '5.8.1';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2913,7 +2921,7 @@ function attentionItems() {
     if (gb.length) out.push({ k: 'late', n: gb.length, t: `in garage but booked soon`, href: '#/garage', list: gb.map(x => ({ t: `${x.g.plate} in garage (${x.g.garage || ''}) — booked ${fmtDT(x.b.deliveryAt)} for ${x.b.clientName || ''}`, href: '#/booking/' + x.b.id })) }); }
   const sd = svcDue(); if (sd.length) out.push({ k: 'warn', n: sd.length, t: `service due${moveCount('garage') ? ` · ${moveCount('garage')} in garage` : ''}`, act: 'svc-hub', href: '#/service', list: sd.map(({ c, st }) => ({ href: '#/car/' + c.id, a: `${c.plate}, ${carTitle(c)}`, b: svcText(st) })) });
   const gl = [...S.garage.values()].filter(g => !isNrm(g) && g.expectedOut && g.expectedOut < t); if (gl.length) out.push({ k: 'warn', n: gl.length, t: `late from garage`, href: '#/garage', list: gl.map(g => ({ href: '#/job/' + g.id, a: `${g.plate}, ${g.garage}`, b: `expected ${fmtDate(g.expectedOut)}` })) });
-  const ex = expWhoOk() ? expiryItems() : []; if (ex.length) out.push({ k: 'info', n: ex.length, t: `registration / insurance`, href: '#/expiry', list: [] });
+  const ex = expWhoOk() ? expiryItems() : []; if (ex.length) out.push({ k: 'info', n: new Set(ex.map(x => x.c.id)).size, t: `car${new Set(ex.map(x => x.c.id)).size === 1 ? '' : 's'} registration / insurance`, href: '#/expiry', list: [] });
   return out;
 }
 function attentionPanel() {
@@ -5018,9 +5026,9 @@ function viewCarHistory(id) {
   const canEdit = c && (isAdmin() || isSub(c));
   const p = carParts(c || { name: (rows[0] || {}).carName });
   return { title: 'Car history', back: S.carBack && !/^#\/car\//.test(S.carBack) ? S.carBack : c && isSub(c) ? '#/sublease' : (isAdmin() ? '#/cars' : (S.listHash && !S.listHash.startsWith('#/car/') ? S.listHash : '#/home')), html: `<section class="card"><div class="t-top" style="justify-content:space-between"><h2 style="margin:0">${esc(p.make)} ${esc(p.model)} ${esc(p.year)}</h2>${c ? `<span class="plate">${esc(c.plate)}</span>` : ''}</div>
-    ${c ? `<p class="muted" style="margin:6px 0 10px">${esc([c.color, isSub(c) ? 'External (sub-lease) from ' + (c.supplier || '-') : OWN_LABEL[ownershipOf(c)] + (c.investor ? ': ' + c.investor : ''), c.category].filter(Boolean).join(', '))}${c.sold ? `, <strong>sold on ${esc(fmtDate(c.sold.date))}</strong>${c.sold.to ? ` to ${esc(c.sold.to)}` : ''}${c.sold.price ? `, AED ${money(c.sold.price)}` : ''}` : c.active === false ? `, <strong>${isSub(c) ? (c.retired ? 'inactive permanently' : 'returned to supplier') : 'inactive'}</strong>` : ''}</p>` : ''}
+    ${c ? `<p class="muted" style="margin:6px 0 10px">${esc([c.color, isSub(c) ? 'External (sub-lease) from ' + (c.supplier || '-') : OWN_LABEL[ownershipOf(c)] + (c.investor ? ': ' + c.investor : ''), c.category].filter(Boolean).join(', '))}${!isSub(c) && (c.boughtFrom || c.purchaseDate) ? `<br><span class="small">Bought ${c.purchaseDate ? 'on <b>' + esc(fmtDate(c.purchaseDate)) + '</b> ' : ''}${c.boughtFrom ? 'from <b>' + esc(c.boughtFrom) + '</b>' : ''}</span>` : ''}${c.sold ? `, <strong>sold on ${esc(fmtDate(c.sold.date))}</strong>${c.sold.to ? ` to ${esc(c.sold.to)}` : ''}${c.sold.price ? `, AED ${money(c.sold.price)}` : ''}` : c.active === false ? `, <strong>${isSub(c) ? (c.retired ? 'inactive permanently' : 'returned to supplier') : 'inactive'}</strong>` : ''}</p>` : ''}
     ${c && !isSub(c) ? `<div class="exp-cells" style="margin:0 0 10px">${[['Registration', c.regExpiry], ['Insurance', c.insExpiry]].map(([l, d]) => { const s = expState(d); return `<span class="exp-cell ${s ? s.k : 'none'}">${l}: <strong>${d ? esc(fmtDate(d)) : 'not set'}</strong>${s && s.k !== 'ok' ? ` <em>${esc(expText(s))}</em>` : ''}</span>`; }).join('')}</div>` : ''}
-    ${c && !isSub(c) && canRenew() ? `<div class="t-actions" style="margin:0 0 10px"><button class="btn sm" data-act="renew" data-car="${c.id}" data-what="Registration">Renew registration</button><button class="btn sm" data-act="renew" data-car="${c.id}" data-what="Insurance">Renew insurance</button></div>` : ''}
+    ${c && !isSub(c) && canRenew() ? `<div class="t-actions" style="margin:0 0 10px"><button class="btn sm" data-act="renew" data-car="${c.id}" data-what="Registration">Renew registration</button><button class="btn sm" data-act="renew" data-car="${c.id}" data-what="Insurance">Renew insurance</button>${paperBtn(c, 'Registration')}${paperBtn(c, 'Insurance')}</div>` : c && !isSub(c) && (c.regDoc || c.insDoc) ? `<div class="t-actions" style="margin:0 0 10px">${paperBtn(c, 'Registration')}${paperBtn(c, 'Insurance')}</div>` : ''}
     ${c && (c.renewals || []).length ? `<details class="more-f" style="margin:0 0 10px"><summary>Renewal history (${c.renewals.length})</summary>${c.renewals.slice().reverse().map(r => `<div class="small" style="padding:4px 0">${esc(r.what)}: ${r.from ? esc(fmtDate(r.from)) + ' → ' : ''}<strong>${esc(fmtDate(r.to))}</strong>, ${esc(r.by)}, ${esc(fmtDT(r.at))}</div>`).join('')}</details>` : ''}
     ${c ? carKpis(c, rows, fin) : histSummary(rows, fin)}
     ${c && inGarage(c.id) ? (g0 => `<div class="warn">${isNrm(g0) ? `On NRM: ${esc(g0.purpose)} with ${esc(g0.staff || '-')}` : `In the garage: ${esc(g0.purpose)} at ${esc(g0.garage)}`} since ${esc(fmtDT(g0.inAt))} (${esc(g0.no)})</div>`)(inGarage(c.id)) : ''}
@@ -5244,7 +5252,8 @@ ACT['w-edit'] = ({ car }) => {
   const cov = w.covered || W_PARTS.slice(0, 7), exc = w.excluded || W_EXCL;
   const chips = (id, all, on) => `<div class="gi-why" id="${id}">${[...new Set([...all, ...on])].map(p => `<button type="button" class="gi-wb ${on.includes(p) ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>`;
   openSheet(`<h2>🛡 Warranty</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}</p>
-    <div class="grid2"><label class="f">Provider (manufacturer / dealer)<input id="w-pr" value="${esc(w.provider || '')}"></label><label class="f">Start date<input type="date" id="w-st" value="${esc(w.start || '')}"></label></div>
+    <div class="grid2"><label class="f">Provider — dealer the car was bought from<input id="w-pr" value="${esc(w.provider || c.boughtFrom || '')}" placeholder="Arabian Automobiles Co. LLC"></label><label class="f">Start date — date of purchase<input type="date" id="w-st" value="${esc(w.start || c.purchaseDate || '')}"></label></div>
+    ${!c.boughtFrom || !c.purchaseDate ? `<p class="small muted" style="margin:2px 0 0">${c.boughtFrom || c.purchaseDate ? 'Part of the purchase details is missing' : 'Purchase details are not on this car yet'} — what you enter here is also saved on the car as <b>Bought from</b> and <b>Purchase date</b>.</p>` : `<p class="small muted" style="margin:2px 0 0">Filled from the car: bought from <b>${esc(c.boughtFrom)}</b> on <b>${esc(fmtDate(c.purchaseDate))}</b>.</p>`}
     <div class="grid3" style="grid-template-columns:1fr 1fr 1fr"><label class="f">Years<input id="w-y" inputmode="decimal" value="${esc(w.years || '')}" placeholder="5"></label><label class="f">or end date<input type="date" id="w-ed" value="${esc(w.endDate || '')}"></label><label class="f">or till KM<input id="w-ek" inputmode="numeric" value="${esc(w.endKm || '')}" placeholder="150000"></label></div>
     <div class="f"><span>Parts covered — can be replaced under warranty</span>${chips('w-cov', W_PARTS, cov)}<input id="w-cov-x" placeholder="＋ another covered part, press Enter" style="margin-top:6px"></div>
     <div class="f"><span>Not covered</span>${chips('w-exc', W_EXCL, exc)}<input id="w-exc-x" placeholder="＋ another part not covered, press Enter" style="margin-top:6px"></div>
@@ -5256,7 +5265,9 @@ ACT['w-edit'] = ({ car }) => {
   const d = $('#w-del'); if (d) d.onclick = async () => { await db.doc('carSvc/' + car).set({ warranty: FV.delete() }, { merge: true }); const l = { ...(S.svc.get(car) || {}) }; delete l.warranty; S.svc.set(car, l); closeSheet(); render(); };
   $('#w-save').onclick = async ev => { const st = $('#w-st').value; if (!st) { $('#w-err').textContent = 'Enter the start date.'; return; } if (!$('#w-y').value && !$('#w-ed').value && !kmNum($('#w-ek').value)) { $('#w-err').textContent = 'Enter the years, end date or KM.'; return; }
     const nw = { provider: $('#w-pr').value.trim(), start: st, years: +$('#w-y').value || '', endDate: $('#w-ed').value, endKm: kmNum($('#w-ek').value) || '', covered: pick('w-cov'), excluded: pick('w-exc'), cond: $('#w-cd').value.trim(), by: S.me.name, at: nowLocal() };
-    ev.target.disabled = true; try { await db.doc('carSvc/' + car).set({ plate: c.plate, warranty: nw }, { merge: true }); S.svc.set(car, { ...(S.svc.get(car) || {}), warranty: nw }); closeSheet(); toast('Warranty saved.', 'ok'); render(); } catch (e) { ev.target.disabled = false; $('#w-err').textContent = friendlyError(e); } };
+    ev.target.disabled = true; try { await db.doc('carSvc/' + car).set({ plate: c.plate, warranty: nw }, { merge: true });
+      const buy = {}; if (!c.boughtFrom && nw.provider) buy.boughtFrom = nw.provider; if (!c.purchaseDate && st) buy.purchaseDate = st;
+      if (Object.keys(buy).length) { try { await db.doc('cars/' + car).update(buy); Object.assign(c, buy); } catch (e2) { } } S.svc.set(car, { ...(S.svc.get(car) || {}), warranty: nw }); closeSheet(); toast('Warranty saved.', 'ok'); render(); } catch (e) { ev.target.disabled = false; $('#w-err').textContent = friendlyError(e); } };
 };
 /* list page */
 function viewContracts() {
@@ -5652,7 +5663,7 @@ function viewMore() {
   <div class="st-grid">
     ${sec('Own fleet', [
       a && item('#/cars', 'car', 'Own cars and plates', 'Add, edit, sell or deactivate company cars', badge(own + ' in fleet')),
-      item('#/expiry', 'shield', 'Registration and insurance', 'Expiry dates, reminders and renewals', due ? badge(due + ' due', 'warn') : badge('Up to date', 'ok')),
+      item('#/expiry', 'shield', 'Registration and insurance', 'Expiry dates, reminders and renewals', (() => { const ex = expCarCount(); return ex.exp ? badge(ex.exp + ' expired' + (ex.soon ? ' · ' + ex.soon + ' soon' : ''), 'warn') : ex.soon ? badge(ex.soon + ' due soon', 'warn') : badge('Up to date', 'ok'); })()),
       a && item('#/categories', 'tag', 'Car types', 'Luxury, Economy, Small… and their order', badge(catList().length)),
       item('#/photos', 'cam', 'Car photos and brochures', 'Photos and PDF brochures for WhatsApp', badge('Share PDF', 'gold'))
     ])}
@@ -5786,6 +5797,7 @@ function carFields(c, sub) {
     <div class="grid3"><label class="f">Make<input id="c-make" value="${esc(p.make)}" placeholder="GMC"></label><label class="f">Model<input id="c-model" value="${esc(p.model)}" placeholder="Yukon"></label><label class="f">Year<input id="c-year" inputmode="numeric" value="${esc(p.year)}" placeholder="2026"></label></div>
     <div class="grid2"><label class="f">Plate number<input id="c-plate" value="${esc(c.plate || '')}" placeholder="9185" autocapitalize="characters"></label><label class="f">Color<input id="c-color" value="${esc(c.color || '')}" placeholder="Black"></label></div>
     <div id="c-supbox" class="${own === 'external' ? '' : 'hidden'}"><label class="f">Supplier (owner company)<input id="c-sup" list="c-sups" value="${esc(c.supplier || '')}" placeholder="Al Futtaim Rent A Car"><datalist id="c-sups">${suppliers().map(s => `<option>${esc(s)}</option>`).join('')}</datalist></label></div>
+    <div id="c-buybox" class="grid2 ${own === 'external' ? 'hidden' : ''}"><label class="f">Bought from (dealer / seller)<input id="c-bf" value="${esc(c.boughtFrom || '')}" placeholder="Arabian Automobiles Co. LLC"></label><label class="f">Purchase date<input type="date" id="c-pd" value="${esc(c.purchaseDate || '')}"></label></div>
     <div id="c-invbox" class="${own === 'investor' ? '' : 'hidden'}"><label class="f">Investor name (optional)<input id="c-inv" value="${esc(c.investor || '')}" placeholder="Mr. Khalid"></label></div>
     <label class="f">Car type (category)${own === 'external' ? ', optional' : ''}<select id="c-cat"><option value="">${own === 'external' ? 'No car type' : 'Choose car type: Luxury, Economy, Small…'}</option>${catList().map(x => `<option ${x.name.toLowerCase() === String(c.category || '').toLowerCase() ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}${c.category && !catInfo(c.category) ? `<option selected>${esc(c.category)}</option>` : ''}</select></label>
     <label class="f">Fuel gauge<select id="c-fuelpts"><option value="8" ${+c.fuelPoints !== 4 ? 'selected' : ''}>8 points (1/8 to 8/8)</option><option value="4" ${+c.fuelPoints === 4 ? 'selected' : ''}>4 points (1/4 to 4/4)</option></select></label>
@@ -5798,6 +5810,7 @@ function wireOwnership(o) {
     const v = (o.querySelector('input[name=c-own]:checked') || {}).value;
     o.querySelector('#c-supbox').classList.toggle('hidden', v !== 'external');
     o.querySelector('#c-invbox').classList.toggle('hidden', v !== 'investor');
+    const bb = o.querySelector('#c-buybox'); if (bb) bb.classList.toggle('hidden', v === 'external');
   }));
 }
 function readCarFields(sub) {
@@ -5806,6 +5819,7 @@ function readCarFields(sub) {
   const d = { make: $('#c-make').value.trim(), model: $('#c-model').value.trim(), year: $('#c-year').value.trim(), plate: $('#c-plate').value.trim().toUpperCase(), color: $('#c-color').value.trim(), category: $('#c-cat').value.trim(),
     type: ext ? 'sublease' : 'own', ownership: ext ? 'sublease' : own, supplier: ext ? $('#c-sup').value.trim() : '', investor: own === 'investor' ? $('#c-inv').value.trim() : '',
     fuelPoints: +$('#c-fuelpts').value || 8, regExpiry: $('#c-reg').value, insExpiry: $('#c-ins').value, insurer: $('#c-insco').value.trim(), policyNo: $('#c-pol').value.trim() };
+  if (!ext && $('#c-bf')) { d.boughtFrom = $('#c-bf').value.trim(); d.purchaseDate = $('#c-pd').value; }
   d.name = carTitle(d);
   return d;
 }
@@ -6388,20 +6402,21 @@ async function pdfToWhatsApp(file, url, name, text, canShare) {
       <div class="btnrow"><button class="btn" data-act="close">Close</button></div>`); o.querySelector('#wa-go').onclick = fn; };
   if (canShare) {
     closeSheet();
-    const share = async () => { try { await navigator.share({ files: [file], title, text: text || title }); closeSheet(); } catch (e) { if (e && e.name === 'AbortError') { closeSheet(); return; } throw e; } };
+    const share = async () => { try { await navigator.share({ files: [file] }); closeSheet(); } catch (e) { if (e && e.name === 'AbortError') { closeSheet(); return; } throw e; } };
     try { await share(); }
     catch (e) { oneTap('🟢 Send on WhatsApp', () => share().catch(() => toast('Sharing was blocked on this phone.'))); }
     return;
   }
   download();
-  const w = window.open('https://wa.me/?text=' + encodeURIComponent((text || title) + '\n(PDF attached)'), '_blank');
+  const w = window.open('https://wa.me/?text=' + '', '_blank');
   if (w) { closeSheet(); toast(`PDF saved to Downloads. WhatsApp opened: pick the chat and attach ${name}.`); }
-  else oneTap('🟢 Open WhatsApp', () => { window.open('https://wa.me/?text=' + encodeURIComponent((text || title) + '\n(PDF attached)'), '_blank'); closeSheet(); }, `The PDF is saved in Downloads. Attach <b>${esc(name)}</b> in the chat.`);
+  else oneTap('🟢 Open WhatsApp', () => { window.open('https://wa.me/?text=' + '', '_blank'); closeSheet(); }, `The PDF is saved in Downloads. Attach <b>${esc(name)}</b> in the chat.`);
 }
 async function doPrint(html, landscape, fileName, forceFile, waText, opt) {
   const pvWa = opt && opt.wa;
   const name = (fileName || BR.short).replace(/[\\/:*?"<>|]+/g, '-').trim() + '.pdf';
   if (!forceFile && !useFilePdf()) return browserPrint(html, landscape);
+  /* 5.6.1: PDFs are shared as the file only — no message text with invoices, LPOs, receipts or reports */
   /* 4.84: one click — the report shows at once, with Share / WhatsApp, Download, Open and Print ready as soon as the PDF is made */
   const pv = waText != null ? null : openSheet(`<div class="pv-bar"><div><h2 style="margin:0">${esc(name.replace(/\.pdf$/, ''))}</h2><span class="small muted" id="pv-st"><span class="pdf-spin sm" aria-hidden="true"></span> Preparing PDF…</span></div>
       <div class="pv-acts"><button class="btn primary" id="pv-share" disabled>📤 Share / WhatsApp</button><a class="btn" id="pv-dl" aria-disabled="true">⬇ Download</a><a class="btn" id="pv-open" target="_blank" rel="noopener" aria-disabled="true">Open PDF</a><button class="btn" id="pv-print">🖨 Print</button></div></div>
@@ -6435,7 +6450,7 @@ async function doPrint(html, landscape, fileName, forceFile, waText, opt) {
       const st = pv.querySelector('#pv-st'); st.textContent = `PDF ready · ${Math.max(1, Math.round(blob.size / 1024))} KB`;
       const sh = pv.querySelector('#pv-share'), dl = pv.querySelector('#pv-dl'), op = pv.querySelector('#pv-open');
       dl.href = url; dl.download = name; dl.removeAttribute('aria-disabled'); op.href = url; op.removeAttribute('aria-disabled');
-      if (canShare) { sh.disabled = false; sh.onclick = async () => { try { await navigator.share({ files: [file], title: name, ...(pvWa ? { text: pvWa } : {}) }); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing was blocked. Use Download instead.'); } }; }
+      if (canShare) { sh.disabled = false; sh.onclick = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing was blocked. Use Download instead.'); } }; }
       else { sh.disabled = false; sh.textContent = '📤 WhatsApp'; sh.onclick = () => { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => window.open('https://wa.me/?text=' + encodeURIComponent((pvWa || name) + ' — the PDF is downloaded, attach it here.'), '_blank'), 400); }; }
       return;
     }
@@ -6445,7 +6460,7 @@ async function doPrint(html, landscape, fileName, forceFile, waText, opt) {
       <p class="small muted" style="margin:10px 0 0">${canShare ? 'Share or save sends it to WhatsApp, email, Files or Print.' : 'Open PDF shows it, and from there you can share or print it.'}</p>
       <div class="btnrow"><button class="btn" data-act="close">Close</button></div>`);
     const sh = o.querySelector('#pdf-share');
-    if (sh) sh.onclick = async () => { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing was blocked. Use Open PDF instead.'); } };
+    if (sh) sh.onclick = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing was blocked. Use Open PDF instead.'); } };
   } catch (e) {
     if (wrap) wrap.remove();
     closeSheet(); toast((e && e.message) || 'Could not make the PDF.'); console.error(e);
@@ -9267,6 +9282,7 @@ ACT.garageout = ({ car }) => {
       <div class="calc small" id="go-sum" style="margin-top:10px"></div></div>
     ${hasP(g, 'service') ? `<label class="cat-rent" style="margin:12px 0 0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="go-svc" checked> Service done: restart the service reminder from this KM</label>` : ''}
     <label class="f">Work done and notes<input id="go-notes" placeholder="${hasP(g, 'tyres') ? '4 new tyres, wheel alignment' : hasP(g, 'service') ? 'Oil and filters changed' : 'Front bumper replaced and painted'}"></label>
+    <label class="f">Remarks <span class="muted small">(optional — e.g. garage advice, parts to follow, warranty claim)</span><textarea id="go-rem" rows="3" placeholder="Rear brake pads at 30% — change at next service. Battery tested OK."></textarea></label>
     <p class="err" id="go-err"></p>
     <div class="btnrow"><button class="btn" data-act="close">Go back</button><button class="btn good" id="go-save">Close job, car is back</button></div>`);
   const box = o.querySelector('#go-lines');
@@ -9281,20 +9297,23 @@ ACT.garageout = ({ car }) => {
     if (outAt < g.inAt) return err('The date back can\'t be before the date in.');
     if ((hasP(g, 'service') || hasP(g, 'tyres')) && !km) return err('Enter the KM reading, so the next service can be worked out.');
     if (km && g.inKm && +km < +g.inKm) return err(`KM out is lower than KM in (${g.inKm}).`);
-    if (!bill.lines.length && !(await ask({ title: 'No amounts entered', text: 'Close the job with no cost?', ok: 'Close with no cost' }))) return;
+    /* 5.8.1: read everything from the form BEFORE the "no cost?" question — that question replaces the form */
     const tyres = hasP(g, 'tyres') ? { qty: +$('#go-tq').value, brand: $('#go-tb').value.trim(), size: $('#go-ts').value.trim(), pos: [...o.querySelectorAll('.go-tp:checked')].map(x => x.value) } : null;
     const svcDone = hasP(g, 'service') && ($('#go-svc') || {}).checked;
+    const fv = { inv: ($('#go-inv') || {}).value || '', notes: ($('#go-notes') || {}).value || '', rem: ($('#go-rem') || {}).value || '' };
+    const batF = $('#go-bb') ? { bb: $('#go-bb').value, bs: ($('#go-bs') || {}).value || '', bw: ($('#go-bw') || {}).value || '' } : null;
+    if (!bill.lines.length && !(await ask({ title: 'No amounts entered', text: 'Close the job with no cost?', ok: 'Close with no cost' }))) return;
     ev.target.disabled = true;
     try {
       const outDate = outAt.slice(0, 10);
-      await db.doc('garage/' + g.id).update({ status: 'closed', outAt, outDate, outKm: km, invoiceNo: $('#go-inv').value.trim(), lines: bill.lines, net: bill.net, vatAmt: bill.vat, actualCost: bill.total,
-        ...(tyres ? { tyres } : {}), serviceDone: !!svcDone, daysOff: Math.max(0, dayDiff(g.inAt.slice(0, 10), outDate)), outNotes: $('#go-notes').value.trim(), closedBy: S.me.name });
+      await db.doc('garage/' + g.id).update({ status: 'closed', outAt, outDate, outKm: km, invoiceNo: fv.inv.trim(), lines: bill.lines, net: bill.net, vatAmt: bill.vat, actualCost: bill.total,
+        ...(tyres ? { tyres } : {}), serviceDone: !!svcDone, daysOff: Math.max(0, dayDiff(g.inAt.slice(0, 10), outDate)), outNotes: fv.notes.trim(), closeRemarks: fv.rem.trim(), closedBy: S.me.name });
       const upd = {};
       if (svcDone) Object.assign(upd, { lastServiceKm: +km, lastServiceDate: outDate, lastServiceJob: g.no, nextServiceKm: FV.delete(), nextServiceDate: FV.delete(), lastServiceNote: [g.purpose, g.garage, ...(bill.lines || []).map(l => l.desc)].filter(Boolean).join(', ').slice(0, 160) });
       if (tyres) { const tl = (bill.lines || []).filter(l => /tyre|tire|alignment|balanc/i.test((l.cat || '') + ' ' + (l.desc || ''))), tc = tl.length ? r2(tl.reduce((a, l) => a + (+l.amount || 0) * (l.vat === false ? 1 : 1.05), 0)) : bill.total;
         Object.assign(upd, { lastTyreKm: +km, lastTyreDate: outDate, lastTyreJob: g.no, lastTyres: { ...tyres, cost: tc, garage: g.garage || '' }, lastTyreCost: tc }); }
-      if (hasP(g, 'battery') && $('#go-bb')) { const bl = (bill.lines || []).filter(l => /batter/i.test((l.cat || '') + ' ' + (l.desc || ''))), bc = bl.length ? r2(bl.reduce((a, l) => a + (+l.amount || 0) * (l.vat === false ? 1 : 1.05), 0)) : bill.total, m = +$('#go-bw').value || 0;
-        upd.lastBattery = { date: outDate, km: +km || '', brand: $('#go-bb').value.trim(), size: $('#go-bs').value.trim(), cost: bc, shop: g.garage || '', wMonths: m, wTill: m ? addDays(outDate, Math.round(m * 30.44)) : '', job: g.no, by: S.me.name }; }
+      if (hasP(g, 'battery') && batF) { const bl = (bill.lines || []).filter(l => /batter/i.test((l.cat || '') + ' ' + (l.desc || ''))), bc = bl.length ? r2(bl.reduce((a, l) => a + (+l.amount || 0) * (l.vat === false ? 1 : 1.05), 0)) : bill.total, m = +batF.bw || 0;
+        upd.lastBattery = { date: outDate, km: +km || '', brand: batF.bb.trim(), size: batF.bs.trim(), cost: bc, shop: g.garage || '', wMonths: m, wTill: m ? addDays(outDate, Math.round(m * 30.44)) : '', job: g.no, by: S.me.name }; }
       if (Object.keys(upd).length) await db.doc('carSvc/' + g.carId).set({ plate: g.plate, ...upd }, { merge: true });
       if (km) await bumpKm(g.carId, km, 'garage out');
       try { await scCloseJob(g.carId, g.id, km, outDate); } catch (e) { }
@@ -9489,6 +9508,11 @@ ACT['svc-hub'] = () => {
    resets the reminder, and keeps a closed garage record so it shows in the history and in the Reporting app */
 ACT['svc-done'] = async ({ car }) => {
   const c = S.cars.find(x => x.id === car); if (!c) return; const v = S.svc.get(car) || {};
+  /* 5.8.0: one garage visit = one job. If the car is in the garage now, the service is recorded when that job is closed — no second line. */
+  const og = inGarage(car);
+  if (og && !isNrm(og)) return openSheet(`<h2>Car is in the garage</h2><p style="margin:6px 0 0"><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))} is in the garage on job <b>${esc(og.no || '')}</b> since ${esc(fmtDate(String(og.inAt).slice(0, 10)))}.</p>
+    <p class="muted small" style="margin:8px 0 0">Record the service, charges and labour when the car comes back — tap <b>Back from garage</b>. That closes the same job, so the visit stays on one line.</p>
+    <div class="btnrow"><button class="btn" data-act="close">Close</button><a class="btn" href="#/job/${esc(og.id)}" data-act="close">Open job</a><button class="btn primary" data-act="garageout" data-car="${c.id}">Back from garage</button></div>`);
   openSheet(`<h2>✓ Last service done</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}${v.km ? ` · now ${money0(v.km)} km` : ''}</p>
     <div class="grid2"><label class="f">Date of service<input type="date" id="sdn-d" value="${todayStr()}"></label><label class="f">KM at service<input id="sdn-km" inputmode="numeric" value="${esc(v.km || '')}" placeholder="45310"></label></div>
     <div class="grid2"><label class="f">Type<select id="sdn-t"><option>Oil change</option><option>Service</option></select></label><label class="f">Garage<select id="sdn-g"><option value="">— Not recorded —</option>${(S.garages || []).filter(g => g.active !== false).map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select></label></div>
@@ -9509,9 +9533,12 @@ ACT['svc-done'] = async ({ car }) => {
     if (!km) { $('#sdn-err').textContent = 'Enter the KM at the service.'; return; }
     ev.target.disabled = true;
     try {
-      const no = await nextNo('GRG', true), at = d + 'T12:00';
+      /* 5.8.0: a garage job closed within 3 days of this date for service / oil is the same visit — update it instead of adding a new line */
+      let same = null; try { const q = await db.collection('garage').where('carId', '==', c.id).get(); same = q.docs.map(x => ({ id: x.id, ...x.data() })).find(g => g.status !== 'open' && !isNrm(g) && ['service'].includes(jobType(g)) && Math.abs(dayDiff(String(g.outAt || g.inAt).slice(0, 10), d)) <= 3); } catch (e0) { }
+      if (same) { const u = { serviceDone: true }; if (!same.outKm) u.outKm = km; if (!+same.actualCost && cost) u.actualCost = cost; if (note && !(same.remarks || '').includes(note)) u.remarks = [same.remarks, note].filter(Boolean).join(' · '); if (!same.garage && gg) { u.garage = gg.name; u.garageId = gg.id; } await db.doc('garage/' + same.id).update(u); S.hist = null; }
+      else { const no = await nextNo('GRG', true), at = d + 'T12:00';
       await db.collection('garage').add({ no, carId: c.id, plate: c.plate, carName: carTitle(c), garage: gg ? gg.name : '', garageId: gg ? gg.id : '', purpose: pur, inAt: at, inDate: d, outAt: at, outDate: d, inKm: km, outKm: km, estCost: 0, actualCost: cost,
-        remarks: note, status: 'closed', serviceDone: true, quick: true, daysOff: 0, createdBy: S.me.name, closedBy: S.me.name, createdAt: FV.serverTimestamp() });
+        remarks: note, status: 'closed', serviceDone: true, quick: true, daysOff: 0, createdBy: S.me.name, closedBy: S.me.name, createdAt: FV.serverTimestamp() }); }
       const nk = parseInt(($('#sdn-nk').value || '').replace(/[^\d]/g, ''), 10) || 0, nd = $('#sdn-nd').value, autoD = d && mon ? addDays(d, Math.round(mon * 30.4)) : '';
       const up = { plate: c.plate, lastServiceKm: km, lastServiceDate: d, lastServiceNote: [pur, gg && gg.name, note].filter(Boolean).join(', '), nextServiceKm: nk && nk !== km + every ? nk : FV.delete(), nextServiceDate: nd && nd !== autoD ? nd : FV.delete(), ...(!v.km || km > +v.km ? { km, kmAt: nowLocal(), kmSrc: 'service' } : {}) };
       await db.doc('carSvc/' + car).set(up, { merge: true });
@@ -9724,7 +9751,7 @@ function jobReportHtml(g, forPdf) {
   const days = g.daysOff ?? Math.max(0, dayDiff(g.inAt.slice(0, 10), (g.outAt || nowLocal()).slice(0, 10)));
   const kmRun = g.outKm && g.inKm ? +g.outKm - +g.inKm : null, vr = S.settings.vatRate ?? 5, lines = g.lines || [];
   const kv = (l, v) => `<div class="jr-kv"><span>${l}</span><strong>${v || '—'}</strong></div>`;
-  return `<div class="jr ${forPdf ? 'jr-pdf' : ''}">
+  return `<div class="jr ${forPdf ? 'jr-pdf' : ''}"><div style="text-align:right;margin:0 0 10px">${gjStamp(g, true)}</div>
     <div class="jr-band"><div><span class="jr-lbl">Job</span><strong>${esc(g.no)}</strong></div><div><span class="jr-lbl">Type</span><strong>${esc(jobName(g))}</strong></div><div><span class="jr-lbl">Status</span><strong>${g.status === 'open' ? 'In garage' : 'Completed'}</strong></div><div><span class="jr-lbl">Total cost</span><strong>AED ${money(g.actualCost || 0)}</strong></div></div>
     ${accidentHtml(g, forPdf)}
     <div class="jr-cols">
@@ -9736,7 +9763,8 @@ function jobReportHtml(g, forPdf) {
       ${g.accident || g.estCost ? `<p class="muted">${g.accident ? '💥 accident' : ''}${g.accident && g.estCost ? ' · ' : ''}${g.estCost ? `estimate AED ${money(g.estCost)}` : ''}</p>` : ''}
       ${g.remarks ? `<p><strong>Notes:</strong> ${esc(g.remarks)}</p>` : ''}
       ${g.tyrePlan && !g.tyres ? `<p class="muted">Tyres planned: ${esc([g.tyrePlan.qty ? g.tyrePlan.qty + ' tyres' : '', g.tyrePlan.size, g.tyrePlan.brand].filter(Boolean).join(' · '))}</p>` : ''}
-      ${g.outNotes ? `<p><strong>Work done:</strong> ${esc(g.outNotes)}</p>` : ''}</div></section>
+      ${g.outNotes ? `<p><strong>Work done:</strong> ${esc(g.outNotes)}</p>` : ''}
+      ${g.closeRemarks ? `<div class="jr-rem"><strong>Remarks on closing</strong><p>${esc(g.closeRemarks).replace(/\n/g, '<br>')}</p><em>${esc(g.closedBy || '')}${g.outAt ? ' · ' + esc(fmtDT(g.outAt)) : ''}</em></div>` : ''}</div></section>
     <section class="jr-time"><h3>Timeline</h3><div class="jr-tl">
       <div><span class="jr-lbl">Sent to garage</span><strong>${esc(fmtDT(g.inAt))}</strong><em>by ${esc(g.createdBy || '-')}</em></div>
       <div class="jr-days">${days ? `<strong>${days}</strong><span>day${days === 1 ? '' : 's'} off the road</span>` : `<strong>${esc(durText(parseDT(g.outAt || nowLocal()) - parseDT(g.inAt)))}</strong><span>off the road</span>`}</div>
@@ -9752,7 +9780,7 @@ function jobReportHtml(g, forPdf) {
 function viewJob(id) {
   if (!S.job || S.job.id !== id) { S.job = null; loadJob(id).then(render).catch(onErr); return { title: 'Garage job', back: '#/garage', html: loading() }; }
   const g = S.job; if (g.missing) return { title: 'Garage job', back: '#/garage', html: '<div class="empty"><h3>Job not found</h3></div>' };
-  const html = `<section class="card jr-card">${jobReportHtml(g)}<div class="btnrow">${isStaff() ? `<button class="btn" data-act="job-type" data-id="${g.id}">✎ Edit</button>` : ''}<button class="btn primary" data-act="job-pdf" data-id="${g.id}">Report PDF</button><a class="btn" href="#/car/${g.carId}">Car history</a>${g.status === 'open' ? `<button class="btn good" data-act="garageout" data-car="${g.carId}">Close job</button>` : ''}</div></section>`;
+  const html = `<section class="card jr-card">${jobReportHtml(g)}<div class="btnrow">${isAdmin() ? `<button class="btn danger-t" data-act="job-del" data-id="${g.id}">🗑 Delete</button>` : ''}${isStaff() ? `<button class="btn" data-act="job-type" data-id="${g.id}">✎ Edit</button>` : ''}<button class="btn primary" data-act="job-pdf" data-id="${g.id}">Report PDF</button><a class="btn" href="#/car/${g.carId}">Car history</a>${g.status === 'open' ? `<button class="btn good" data-act="garageout" data-car="${g.carId}">Close job</button>` : ''}</div></section>`;
   return { title: `Garage job ${g.no}`, back: S.listHash && /garage|service|car/.test(S.listHash) ? S.listHash : '#/garage', html, wide: true };
 }
 ACT['job-pdf'] = ({ id }) => { const g = S.job && S.job.id === id ? S.job : null; if (!g) return; doPrint(`${printHeader('Garage job report', `${g.no} · ${g.plate}`)}${jobReportHtml(g, true)}${printFoot()}`, false, `${g.no} ${g.plate} garage report`); };
@@ -9794,12 +9822,49 @@ function svcCard(c) {
       ${svBox('Tyres', '◎', isStaff() ? `<button class="btn sm" data-act="tyre-set" data-car="${c.id}">✎ Update</button>` : '', v.lastTyreDate ? esc(fmtDate(v.lastTyreDate)) : '', v.lastTyreDate ? [v.lastTyreKm ? `at <b>${money0(v.lastTyreKm)} km</b>` : '', [lt.qty ? lt.qty + ' tyres' : '', lt.brand, lt.size].filter(Boolean).map(esc).join(' · ')] : ['<span class="muted">Not recorded</span>'], (lt.cost || v.lastTyreCost) ? 'AED ' + money(lt.cost || v.lastTyreCost) : '')}
     </div>
     <div class="sv-sum"><span>Service <b>AED ${money(by('service'))}</b></span><span>Tyres <b>AED ${money(by('tyres'))}</b></span><span>Repairs <b>AED ${money(by('repair'))}</b></span><span>Accidents <b>AED ${money(by('accident'))}</b></span><span class="sv-tot">Total spent <b>AED ${money(total)}</b></span></div>
-    ${jobs.length ? `<div class="sv-tw"><table class="sv-t"><thead><tr><th>Date in</th><th>Job</th><th>Type</th><th>Garage</th><th class="r">KM</th><th class="r">Cost (AED)</th><th>Status</th>${isStaff() ? '<th></th>' : ''}</tr></thead><tbody>
-      ${jobs.slice(0, S.svcAll === c.id ? 999 : 6).map(g => `<tr data-href="#/job/${esc(g.id)}"><td>${esc(fmtDate(String(g.inAt).slice(0, 10)))}</td><td><a href="#/job/${esc(g.id)}">${esc(g.no || '')}</a></td><td>${esc(jobName(g) || JOB_LABEL[jobType(g)])}${g.accident ? ' 💥' : ''}</td><td>${esc(g.garage || '—')}</td><td class="r">${g.outKm || g.inKm ? money0(g.outKm || g.inKm) : '—'}</td><td class="r">${g.status === 'open' ? '<span class="muted">—</span>' : money(+g.actualCost || 0)}</td><td>${g.status === 'open' ? '<span class="chip pickup">In garage</span>' : '<span class="chip done">Done</span>'}</td>${isStaff() ? `<td class="r"><button class="btn sm" data-act="job-type" data-id="${esc(g.id)}" title="Change the type (Tyres, Service, Repair…) and its details">✎ Edit</button></td>` : ''}</tr>`).join('')}
+    ${jobs.length ? `<div class="sv-tw"><table class="sv-t gj-t"><colgroup><col style="width:12%"><col style="width:11%"><col style="width:12%"><col style="width:6%"><col style="width:18%"><col style="width:14%"><col style="width:9%"><col style="width:8%"><col style="width:10%"></colgroup><thead><tr><th>Job</th><th>Out to garage</th><th>Back in</th><th class="c">Days</th><th>Work</th><th>Garage</th><th class="r">KM</th><th class="r">Cost AED</th><th></th></tr></thead><tbody>
+      ${jobs.slice(0, S.svcAll === c.id ? 999 : 6).map(gjRow).join('')}
       </tbody></table>${jobs.length > 6 && S.svcAll !== c.id ? `<button class="btn sm" style="margin-top:6px" data-act="svc-all" data-car="${c.id}">Show all ${jobs.length} visits</button>` : ''}</div>` : '<p class="small muted" style="margin:8px 0 0">No garage visits recorded yet.</p>'}
     <div class="sv-acts"><button class="btn primary sm" data-act="svc-edit" data-car="${c.id}">✎ Edit service record</button><button class="btn sm" data-act="svc-done" data-car="${c.id}">✓ Last service done</button><button class="btn sm" data-act="svc-print" data-car="${c.id}">🖨 Print / PDF</button></div></section>`;
 }
+/* 5.8.0: one line per garage visit — job no. with OPEN / CLOSED stamp, out date, back date, days taken, work, garage, KM, cost */
+const gjDays = g => g.daysOff ?? Math.max(0, dayDiff(String(g.inAt).slice(0, 10), String(g.outAt || nowLocal()).slice(0, 10)));
+function gjStamp(g, big) { const open = g.status === 'open', d = gjDays(g);
+  return `<span class="gj-stamp ${open ? 'gj-open' : 'gj-closed'} ${big ? 'gj-big' : ''}">${open ? 'OPEN' : 'CLOSED'}${big ? `<small>Out ${esc(fmtDate(String(g.inAt).slice(0, 10)))}${g.outAt ? ' · In ' + esc(fmtDate(String(g.outAt).slice(0, 10))) : ''} · ${d} day${d === 1 ? '' : 's'}</small>` : ''}</span>`; }
+function gjRow(g) {
+  const open = g.status === 'open', d = gjDays(g), its = itemsOf(g), work = its.length ? its.map(x => x.p + (x.r ? ' – ' + x.r : '')).slice(0, 3).join(', ') + (its.length > 3 ? ` +${its.length - 3}` : '') : (jobName(g) || JOB_LABEL[jobType(g)]);
+  return `<tr data-href="#/job/${esc(g.id)}" class="${open ? 'gj-row-open' : ''}">
+    <td><a href="#/job/${esc(g.id)}" class="gj-no">${esc(g.no || '')}</a>${gjStamp(g)}</td>
+    <td><b>${esc(fmtDate(String(g.inAt).slice(0, 10)))}</b><small>${esc(String(g.inAt).slice(11, 16))}</small></td>
+    <td>${open ? `<b class="gj-wait">In garage</b><small>${g.expectedOut ? 'expected ' + esc(fmtDate(g.expectedOut)) : 'not back yet'}</small>` : `<b>${esc(fmtDate(String(g.outAt || g.inAt).slice(0, 10)))}</b><small>${esc(String(g.outAt || '').slice(11, 16))}</small>`}</td>
+    <td class="c"><b class="gj-days">${d}</b><small>${open ? 'so far' : 'day' + (d === 1 ? '' : 's')}</small></td>
+    <td><b style="white-space:normal">${esc(work)}${g.accident ? ' 💥' : ''}</b>${g.invoiceNo ? `<small>Inv ${esc(g.invoiceNo)}</small>` : ''}${g.closeRemarks ? `<small class="gj-rem" title="${esc(g.closeRemarks)}">📝 ${esc(g.closeRemarks.length > 60 ? g.closeRemarks.slice(0, 60) + '…' : g.closeRemarks)}</small>` : ''}</td>
+    <td style="white-space:normal">${esc(g.garage || '—')}</td>
+    <td class="r"><b>${g.inKm ? money0(g.inKm) : '—'}</b>${g.outKm && +g.outKm !== +g.inKm ? `<small>out ${money0(g.outKm)}</small>` : ''}</td>
+    <td class="r">${open ? '<span class="muted">—</span>' : `<b>${money(+g.actualCost || 0)}</b>`}</td>
+    <td class="r gj-act">${open && isStaff() ? `<button class="btn sm good" data-act="garageout" data-car="${esc(g.carId)}" title="Car is back — enter charges, labour and close the job">Back</button>` : ''}${isStaff() ? `<button class="btn sm" data-act="job-type" data-id="${esc(g.id)}" title="Edit — correct a wrong entry">✎</button>` : ''}${isAdmin() ? `<button class="btn sm danger-t" data-act="job-del" data-id="${esc(g.id)}" title="Delete — admin, needs the Cancel PIN">🗑</button>` : ''}</td></tr>`;
+}
 ACT['svc-all'] = ({ car }) => { S.svcAll = car; render(); };
+/* 5.8.0: delete a wrong garage entry — admin only, with the Cancel PIN. Anyone on the team can fix it with ✎ Edit instead. */
+ACT['job-del'] = async ({ id }) => {
+  if (!isAdmin()) return toast('Only the admin can delete a garage job. Use ✎ Edit to correct it.');
+  let g = (S.job && S.job.id === id ? S.job : null) || ((S.hist && S.hist.garage) || []).find(x => x.id === id);
+  if (!g) { try { const x = await db.doc('garage/' + id).get(); g = x.exists ? { id, ...x.data() } : null; } catch (e) { } } if (!g) return;
+  const o = openSheet(`<h2>🗑 Delete job ${esc(g.no || '')}?</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(g.plate || '')}</span> ${esc(g.carName || '')} · ${esc(jobName(g) || '')} · out ${esc(fmtDate(String(g.inAt).slice(0, 10)))}${g.actualCost ? ` · AED ${money(g.actualCost)}` : ''}</p>
+    <p class="small" style="margin:10px 0 0">Use this only for a wrong or double entry. It is removed completely, with its cost.${g.status === 'open' ? ' The car will no longer show as in the garage.' : ''} To correct details, use <b>✎ Edit</b> instead.</p>
+    <label class="f">Reason<input id="jd-r" placeholder="e.g. entered twice"></label>
+    <label class="f">Cancel PIN<input id="jd-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"></label>
+    <p class="err" id="jd-err"></p><div class="btnrow"><button class="btn" data-act="close">Keep it</button><button class="btn danger" id="jd-ok">Delete for good</button></div>`);
+  o.querySelector('#jd-ok').onclick = async ev => {
+    if (!o.querySelector('#jd-r').value.trim()) { o.querySelector('#jd-err').textContent = 'Write the reason.'; return; }
+    ev.target.disabled = true; if (!await cancelPinOk(o, '#jd-pin', '#jd-err')) { ev.target.disabled = false; return; }
+    try {
+      await db.doc('garage/' + id).delete();
+      S.hist = null; closeSheet(); toast(`${g.no || 'Job'} deleted.`, 'ok');
+      if (/^#\/job\//.test(location.hash)) location.hash = '#/car/' + g.carId; else render();
+    } catch (e) { ev.target.disabled = false; o.querySelector('#jd-err').textContent = friendlyError(e); }
+  };
+};
 document.addEventListener('click', e => { const tr = e.target.closest && e.target.closest('.sv-t tr[data-href]'); if (tr && !e.target.closest('a,button')) location.hash = tr.dataset.href; });
 /* 4.74: change a garage visit's type after the fact (e.g. it was tyres but saved as Repair) — tyres update the car's last tyre change */
 ACT['job-type'] = ({ id }) => {
@@ -9813,6 +9878,7 @@ ACT['job-type'] = ({ id }) => {
       <p class="small muted" style="margin:0">If this is the car's latest tyre change, the car's "Last tyres" is updated too.</p></div>
     <div id="jt-sv" class="jl-box" ${itemsOf(g).some(x => /^(Oil change|Service)$/.test(x.p)) ? '' : 'hidden'}><label class="check"><input type="checkbox" id="jt-svd" ${g.serviceDone ? 'checked' : ''}> <span>Count this as the car's last service (${esc(fmtDate(String(g.outAt || g.inAt).slice(0, 10)))}${g.outKm || g.inKm ? ', ' + money0(g.outKm || g.inKm) + ' km' : ''})</span></label></div>
     <label class="f">General notes — optional<textarea id="jt-rem" rows="2">${esc(g.remarks || '')}</textarea></label>
+    ${g.status !== 'open' ? `<label class="f">Remarks on closing<textarea id="jt-crem" rows="2">${esc(g.closeRemarks || '')}</textarea></label>` : ''}
     <p class="err" id="jt-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="jt-save">Save</button></div>`);
   const o = $('#overlay') || document; let purs = [], rts = [];
   const sync = () => { const it = readItems(o, 'jt'); purs = [...new Set(it.map(x => x.p))]; rts = [...new Set(it.filter(x => x.p === 'Repair').map(x => x.r))]; $('#jt-ty').hidden = !purs.includes('Tyres'); $('#jt-sv').hidden = !purs.some(p => /^(Oil change|Service)$/.test(p)); };
@@ -9820,7 +9886,7 @@ ACT['job-type'] = ({ id }) => {
   $('#jt-save').onclick = async ev => {
     sync(); if (!purs.length) { $('#jt-err').textContent = 'Add at least one item.'; return; }
     const rk = purs.includes('Repair') ? rts : [], pur = purposeText(purs, rk);
-    const upd = { purpose: pur, purposes: purs, items: readItems(o, 'jt'), repairTypes: rk.length ? rk : FV.delete(), repairType: rk.length ? rk[0] : FV.delete(), remarks: $('#jt-rem').value.trim(), editedBy: S.me.name, editedAt: nowLocal() };
+    const upd = { purpose: pur, purposes: purs, items: readItems(o, 'jt'), repairTypes: rk.length ? rk : FV.delete(), repairType: rk.length ? rk[0] : FV.delete(), remarks: $('#jt-rem').value.trim(), ...($('#jt-crem') ? { closeRemarks: $('#jt-crem').value.trim() } : {}), editedBy: S.me.name, editedAt: nowLocal() };
     const car = S.cars.find(x => x.id === g.carId), v = S.svc.get(g.carId) || {}, day = String(g.outAt || g.inAt).slice(0, 10), svcUp = {};
     if (purs.includes('Tyres')) {
       const ty = { qty: +$('#jt-tq').value, size: $('#jt-ts').value.trim(), brand: $('#jt-tb').value.trim(), cost: r2(parseFloat($('#jt-tc').value) || 0), garage: g.garage || '' }, tk = parseInt(($('#jt-tk').value || '').replace(/[^\d]/g, ''), 10) || 0;
@@ -10309,7 +10375,7 @@ async function backupAll() {
   const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
   const name = `${BR.short.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-backup-${todayStr()}.json`;
   const file = new File([blob], name, { type: 'application/json' });
-  if (useFilePdf() && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
+  if (useFilePdf() && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   return true;
 }
@@ -10404,9 +10470,68 @@ function expState(d) { if (!d) return null; const n = dayDiff(todayStr(), d); re
 const expText = s => !s ? 'not set' : s.k === 'expired' ? `expired ${-s.n} day${s.n === -1 ? '' : 's'} ago` : s.n === 0 ? 'expires today' : `in ${s.n} day${s.n === 1 ? '' : 's'}`;
 function expiryItems() {
   const out = [];
-  S.cars.filter(c => c.active !== false && !isSub(c)).forEach(c => [['Registration', c.regExpiry], ['Insurance', c.insExpiry]].forEach(([what, d]) => { const s = expState(d); if (s && s.k !== 'ok') out.push({ c, what, d, s }); }));
+  S.cars.filter(c => c.active !== false && !c.sold && !isSub(c)).forEach(c => [['Registration', c.regExpiry], ['Insurance', c.insExpiry]].forEach(([what, d]) => { const s = expState(d); if (s && s.k !== 'ok') out.push({ c, what, d, s }); }));
   return out.sort((a, b) => a.s.n - b.s.n);
 }
+/* 5.7.0: badges count CARS (not registration + insurance separately); sold cars left out */
+function expCarCount() { const m = new Map(); expiryItems().forEach(x => { const k = x.s.k === 'expired' ? 'exp' : 'soon'; if (m.get(x.c.id) !== 'exp') m.set(x.c.id, k); }); const v = [...m.values()]; return { exp: v.filter(x => x === 'exp').length, soon: v.filter(x => x === 'soon').length }; }
+/* 5.7.0: registration / insurance copies. Kept in their own collection (carPapers), read only when someone opens one —
+   never part of the live sync, so they cost no reads or data on normal use. Only the latest copy is kept (renewal replaces it).
+   Photos are shrunk in the phone (about 300 KB); PDFs up to 700 KB. */
+const PAPER_KEY = w => w === 'Insurance' ? 'insDoc' : 'regDoc';
+const paperId = (car, w) => car + (w === 'Insurance' ? '_ins' : '_reg');
+async function paperFromFile(file) {
+  if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name)) {
+    if (file.size > 700 * 1024) throw new Error(`This PDF is ${Math.round(file.size / 1024)} KB. The limit is 700 KB — take a photo of the card instead, or save a smaller PDF.`);
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('Could not read the file.')); r.readAsDataURL(file); });
+    return { data, type: 'pdf', kb: Math.round(file.size / 1024) };
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Choose a photo or a PDF.')); i.src = url; });
+    const k = Math.min(1, 1700 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+    let q = .72, data = cv.toDataURL('image/jpeg', q); while (data.length > 420000 && q > .35) { q -= .08; data = cv.toDataURL('image/jpeg', q); }
+    return { data, type: 'jpg', kb: Math.round(data.length * .75 / 1024) };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function paperSave(c, what, file) {
+  const p = await paperFromFile(file), exp = what === 'Insurance' ? c.insExpiry : c.regExpiry;
+  const meta = { at: nowLocal(), by: S.me.name, type: p.type, kb: p.kb, exp: exp || '' };
+  await db.doc('carPapers/' + paperId(c.id, what)).set({ carId: c.id, what, data: p.data, ...meta });
+  await db.doc('cars/' + c.id).update({ [PAPER_KEY(what)]: meta }); c[PAPER_KEY(what)] = meta;
+  return meta;
+}
+function paperBtn(c, what) {
+  const m = c[PAPER_KEY(what)], short = what === 'Insurance' ? 'Ins' : 'Reg', cur = what === 'Insurance' ? c.insExpiry : c.regExpiry, old = m && cur && m.exp && m.exp !== cur;
+  return m ? `<button class="btn sm pp-has ${old ? 'pp-old' : ''}" data-act="paper-view" data-car="${c.id}" data-what="${what}" title="${old ? 'Copy is for the old expiry ' + esc(fmtDate(m.exp)) : what + ' copy · ' + m.kb + ' KB'}">📄 ${short}${old ? ' (old)' : ''}</button>`
+    : canRenew() ? `<button class="btn sm pp-none" data-act="paper-up" data-car="${c.id}" data-what="${what}" title="Upload ${what.toLowerCase()} copy">⬆ ${short}</button>` : `<span class="muted small">no ${short}</span>`;
+}
+const paperPick = () => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,application/pdf'; i.onchange = () => res(i.files[0] || null); i.click(); });
+ACT['paper-up'] = async ({ car, what }) => {
+  const c = S.cars.find(x => x.id === car); if (!c || !canRenew()) return;
+  const f = await paperPick(); if (!f) return;
+  toast('Saving copy…');
+  try { const m = await paperSave(c, what, f); closeSheet(); toast(`${c.plate}: ${what.toLowerCase()} copy saved (${m.kb} KB).`, 'ok'); render(); }
+  catch (e) { toast(e.message || friendlyError(e)); }
+};
+ACT['paper-view'] = async ({ car, what }) => {
+  const c = S.cars.find(x => x.id === car); if (!c) return; const m = c[PAPER_KEY(what)] || {};
+  openSheet(`<h2>${what} copy</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))}</p><p class="muted" style="margin:14px 0">Loading…</p>`, { wide: true });
+  let d; try { d = (await db.doc('carPapers/' + paperId(car, what)).get()).data(); } catch (e) { return openSheet(`<h2>${what} copy</h2><p class="err">${esc(friendlyError(e))}</p><div class="btnrow"><button class="btn" data-act="close">Close</button></div>`); }
+  if (!d) return openSheet(`<h2>${what} copy</h2><p class="muted">No copy saved yet.</p><div class="btnrow"><button class="btn" data-act="close">Close</button></div>`);
+  const name = `${c.plate} ${what.toLowerCase()}.${d.type === 'pdf' ? 'pdf' : 'jpg'}`;
+  const blob = await (await fetch(d.data)).blob(), file = new File([blob], name, { type: blob.type }), url = URL.createObjectURL(blob);
+  const cur = what === 'Insurance' ? c.insExpiry : c.regExpiry, old = d.exp && cur && d.exp !== cur;
+  const o = openSheet(`<h2>${what} copy</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(c.plate)}</span> ${esc(carTitle(c))} · uploaded ${esc(fmtDate(String(d.at).slice(0, 10)))} by ${esc(d.by || '')} · ${d.kb} KB</p>
+    ${old ? `<p class="warn" style="margin:8px 0 0">This copy is for the old expiry (${esc(fmtDate(d.exp))}). Upload the renewed one with Replace.</p>` : ''}
+    <div class="pp-view">${d.type === 'pdf' ? `<iframe src="${url}" title="${esc(name)}"></iframe>` : `<img src="${url}" alt="${esc(what)} copy of ${esc(c.plate)}">`}</div>
+    <div class="btnrow"><button class="btn primary" id="pp-sh">📤 Share / WhatsApp</button><a class="btn" href="${url}" download="${esc(name)}">⬇ Download</a>${canRenew() ? `<button class="btn" data-act="paper-up" data-car="${c.id}" data-what="${what}">↻ Replace</button>` : ''}<button class="btn" data-act="close">Close</button></div>`, { wide: true });
+  o.querySelector('#pp-sh').onclick = async () => {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing was blocked. Use Download.'); } }
+    else { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); window.open('https://wa.me/?text=', '_blank'); toast(`Saved to Downloads. Attach ${name} in WhatsApp.`); }
+  };
+};
 function expChip(c) { const w = [expState(c.regExpiry), expState(c.insExpiry)].filter(s => s && s.k !== 'ok'); if (!w.length) return ''; return w.some(s => s.k === 'expired') ? '<span class="chip late">Papers expired</span>' : '<span class="chip soon">Papers due</span>'; }
 const canRenew = () => role() === 'admin' || role() === 'sales';
 function expRow(x) { return `<div class="alert-row exp-row ${x.s.k === 'expired' ? 'late' : ''}"><a href="#/car/${x.c.id}" class="exp-link"><strong>${esc(x.c.plate)}, ${esc(carTitle(x.c))}</strong><span>${x.what} ${esc(fmtDate(x.d))}: <b>${esc(expText(x.s))}</b>${x.what === 'Insurance' && x.c.insurer ? `, ${esc(x.c.insurer)}` : ''}</span></a>${canRenew() ? `<button class="btn sm primary" data-act="renew" data-car="${x.c.id}" data-what="${x.what}">Renew</button>` : ''}</div>`; }
@@ -10434,7 +10559,7 @@ function showExpirySheet() {
 }
 function viewExpiry() {
   const f = S.expF || 'all';
-  const cars = S.cars.filter(c => c.active !== false && !isSub(c)).map(c => ({ c, r: expState(c.regExpiry), i: expState(c.insExpiry) }));
+  const cars = S.cars.filter(c => c.active !== false && !c.sold && !isSub(c)).map(c => ({ c, r: expState(c.regExpiry), i: expState(c.insExpiry) }));
   const rank = x => Math.min(x.r ? x.r.n : 9999, x.i ? x.i.n : 9999);
   const q = (S.expQ || '').trim().toUpperCase().replace(/\s+/g, '');
   const list = cars.filter(x => f === 'all' ? true : f === 'missing' ? !x.r || !x.i : [x.r, x.i].some(s => s && s.k !== 'ok'))
@@ -10447,17 +10572,18 @@ function viewExpiry() {
       <td><a href="#/car/${x.c.id}" class="svl-car"><span class="plate">${esc(x.c.plate)}</span><span>${esc(carTitle(x.c))}</span></a></td>
       <td>${dcell(x.r, x.c.regExpiry)}</td><td>${dcell(x.i, x.c.insExpiry)}</td>
       <td>${x.c.insurer || x.c.policyNo ? `<b>${esc(x.c.insurer || '—')}</b><small>${x.c.policyNo ? 'Policy ' + esc(x.c.policyNo) : ''}</small>` : '<span class="muted">—</span>'}</td>
+      <td class="pp-cell">${paperBtn(x.c, 'Registration')}${paperBtn(x.c, 'Insurance')}</td>
       <td>${stChip(w)}</td>
       <td class="r svl-act">${canRenew() ? [['Registration', x.r], ['Insurance', x.i]].map(([w, st]) => st && st.k === 'ok' ? `<button class="btn sm" disabled title="Valid till ${esc(fmtDate(w === 'Insurance' ? x.c.insExpiry : x.c.regExpiry))} — not due yet">${w}</button>` : `<button class="btn sm primary" data-act="renew" data-car="${x.c.id}" data-what="${w}">${st ? w : 'Set ' + w.toLowerCase()}</button>`).join('') : ''}<button class="btn sm" data-act="exp-menu" data-car="${x.c.id}" aria-label="More for ${esc(x.c.plate)}">⋯</button></td></tr>`; };
   const groups = {}; list.forEach(x => { const k = x.c.category || 'Other'; (groups[k] = groups[k] || []).push(x); });
   const body = Object.keys(groups).sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b)).map(cat => { const g = groups[cat], bad = g.filter(x => ['expired', 'soon'].includes(worst(x))).length;
-    return `<tr class="svl-cat"><td colspan="6"><span class="dot" style="background:${catColor(cat)}"></span>${esc(cat)} <span class="muted small">${g.length}</span>${bad ? ` <span class="chip late" style="margin-left:6px">${bad} due</span>` : ''}</td></tr>` + g.map(row).join(''); }).join('');
+    return `<tr class="svl-cat"><td colspan="7"><span class="dot" style="background:${catColor(cat)}"></span>${esc(cat)} <span class="muted small">${g.length}</span>${bad ? ` <span class="chip late" style="margin-left:6px">${bad} due</span>` : ''}</td></tr>` + g.map(row).join(''); }).join('');
   const html = `<p class="small muted" style="margin:4px 0 10px">Own and investor cars. Reminders start ${expDays()} days before expiry${isAdmin() ? '. Change this and the reminder time in Company and VAT settings' : ''}. Tap <b>Registration</b> or <b>Insurance</b> to renew or set the date.</p>
     ${canRenew() ? `<div class="btnrow left" style="margin:0 0 10px;justify-content:flex-start"><button class="btn" data-act="exp-import">⬆ Import dates from Excel</button></div>` : ''}
     <div class="seg left" role="group" aria-label="Show">${[['all', `All ${cars.length}`], ['due', `Due or expired ${cars.filter(x => [x.r, x.i].some(s => s && s.k !== 'ok')).length}`], ['missing', `Dates missing ${cars.filter(x => !x.r || !x.i).length}`]].map(([k, l]) => `<button class="${f === k ? 'on' : ''}" data-act="expf" data-f="${k}">${l}</button>`).join('')}</div>
     <label class="f">Search by plate or car<input id="exp-q" value="${esc(S.expQ || '')}" placeholder="9185" autocomplete="off"></label>
-    ${list.length ? `<div class="svl-wrap"><table class="svl"><colgroup><col style="width:24%"><col style="width:15%"><col style="width:15%"><col style="width:17%"><col style="width:9%"><col style="width:20%"></colgroup>
-      <thead><tr><th>Car</th><th>Registration expiry</th><th>Insurance expiry</th><th>Insurer / policy</th><th>Status</th><th class="r">Renew</th></tr></thead><tbody>${body}</tbody></table></div>`
+    ${list.length ? `<div class="svl-wrap"><table class="svl"><colgroup><col style="width:21%"><col style="width:13%"><col style="width:13%"><col style="width:15%"><col style="width:13%"><col style="width:8%"><col style="width:17%"></colgroup>
+      <thead><tr><th>Car</th><th>Registration expiry</th><th>Insurance expiry</th><th>Insurer / policy</th><th>Copies</th><th>Status</th><th class="r">Renew</th></tr></thead><tbody>${body}</tbody></table></div>`
       : `<div class="empty"><h3>${f === 'due' ? 'Nothing due in the next ' + expDays() + ' days' : f === 'missing' ? 'All cars have both dates' : 'No cars found'}</h3></div>`}`;
   const fit = () => { const w = document.querySelector('.svl-wrap'); if (!w) return; const nav = document.querySelector('nav.nav'); w.style.maxHeight = Math.max(280, innerHeight - w.getBoundingClientRect().top - (nav ? nav.getBoundingClientRect().height : 0) - 14) + 'px'; };
   const mount = () => { fit(); setTimeout(fit, 120); let t; const qi = $('#exp-q'); if (qi) qi.oninput = () => { clearTimeout(t); t = setTimeout(() => { S.expQ = qi.value; render(); const n = $('#exp-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); }; };
@@ -10564,6 +10690,7 @@ ACT.renew = ({ car, what }) => {
     <label class="f">New expiry date<input type="date" id="rn-date" value="${addMonths(base, 12)}"></label>
     <div class="seg left" role="group" aria-label="Period" style="margin:8px 0 0">${[[6, '6 months'], [12, '1 year'], [13, '13 months'], [24, '2 years']].map(([n, l]) => `<button type="button" data-rn="${addMonths(base, n)}" class="${n === 12 ? 'on' : ''}">+ ${l}</button>`).join('')}</div>
     ${ins ? `<div class="grid2"><label class="f">Insurance company<input id="rn-co" value="${esc(c.insurer || '')}"></label><label class="f">Policy no.<input id="rn-pol" value="${esc(c.policyNo || '')}"></label></div>` : ''}
+    <label class="f">New ${ins ? 'insurance' : 'registration'} copy <span class="muted small">(photo or PDF, optional — replaces the old copy)</span><input type="file" id="rn-file" accept="image/*,application/pdf"></label>
     <p class="err" id="rn-err"></p>
     <div class="btnrow"><button class="btn" id="rn-back">Go back</button><button class="btn primary" id="rn-save">Save renewal</button></div>`);
   o.querySelectorAll('[data-rn]').forEach(bt => bt.onclick = () => { o.querySelector('#rn-date').value = bt.dataset.rn; o.querySelectorAll('[data-rn]').forEach(x => x.classList.toggle('on', x === bt)); });
@@ -10578,7 +10705,9 @@ ACT.renew = ({ car, what }) => {
     try {
       await db.doc('cars/' + car).update(d);
       Object.assign(c, ins ? { insExpiry: nd, insurer: d.insurer, policyNo: d.policyNo } : { regExpiry: nd });
-      toast(`${c.plate}: ${ins ? 'insurance' : 'registration'} renewed to ${fmtDate(nd)}.`);
+      const nf = o.querySelector('#rn-file').files[0]; let cp = '';
+      if (nf) { try { await paperSave(c, what, nf); cp = ' New copy saved.'; } catch (e2) { cp = ' Copy not saved: ' + (e2.message || friendlyError(e2)); } }
+      toast(`${c.plate}: ${ins ? 'insurance' : 'registration'} renewed to ${fmtDate(nd)}.${cp}`);
       if (fromPopup) showExpirySheet(); else { closeSheet(); if (S.route === 'car') S.hist = null; render(); }
     } catch (e) { ev.target.disabled = false; $('#rn-err').textContent = friendlyError(e); }
   };
