@@ -1922,7 +1922,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '5.9.1';
+const APP_VERSION = '5.10.0';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2466,7 +2466,7 @@ function startListeners() {
   L.push(db.collection('cars').onSnapshot(s => { S.loadedCars = true; S.cars = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => carTitle(a).localeCompare(carTitle(b)) || (a.plate || '').localeCompare(b.plate || '')); refresh(); if (typeof lpoFleetSync === 'function') lpoFleetSync(); }, onErr));
   L.push(db.collection('salespeople').onSnapshot(s => { S.loadedSales = true; S.sales = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || '')); refresh(); }, onErr));
   L.push(db.collection('users').onSnapshot(s => { S.users = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || '')); refresh(); }, onErr));
-  L.push(db.doc('meta/settings').onSnapshot(d => { S.settings = d.exists ? d.data() : {}; cacheEvents(); syncSound().then(() => { if (S.playSoundAfterLogin) { S.playSoundAfterLogin = false; playWelcome(); } }); refresh(); }, onErr));
+  L.push(db.doc('meta/settings').onSnapshot(d => { S.settings = d.exists ? d.data() : {}; cacheEvents(); if (!S.settings.carUpperDone) setTimeout(carNamesUpperOnce, 6000); syncSound().then(() => { if (S.playSoundAfterLogin) { S.playSoundAfterLogin = false; playWelcome(); } }); refresh(); }, onErr));
   L.push(db.collection('garage').where('status', '==', 'open').onSnapshot(s => { S.garage = new Map(s.docs.map(d => [d.data().carId, { id: d.id, ...d.data() }])); refresh(); }, onErr));
   if (isAdmin()) L.push(db.collection('bookings').where('disputeStatus', '==', 'pending').onSnapshot(s => { S.dispReq = s.docs.map(d => ({ id: d.id, ...d.data() })); s.docs.forEach(d => { const x = { id: d.id, ...d.data() }; if (!getB(x.id)) S.cache.set(x.id, x); }); refresh(); setTimeout(dispPopup, 3000); }, e => console.warn(e)));
   L.push(db.collection('garages').onSnapshot(s => { S.garages = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name).localeCompare(String(b.name))); refresh(); }, e => { S.garagesErr = true; console.warn(e); }));
@@ -2567,18 +2567,32 @@ function brand(cls = '') {
 const loading = () => `<div class="empty"><p>Loading…</p></div>`;
 const deny = () => ({ title: 'Not available', back: '#/home', html: `<div class="empty"><h3>This page isn't available for your role</h3><p><a href="#/home">Go to tasks</a></p></div>` });
 const statusChip = (s, b) => `<span class="chip ${esc(s)}">${esc(s === 'booked' ? 'Booked, to deliver' : STATUS[s] || s)}</span>`;
-const carLabel = b => b && b.carTba ? `<span class="chip docs">Car to assign</span> ${esc(b.carName || 'Car')}` : `<span class="plate big">${esc(b.plate || '?')}</span> ${esc(b.carName || 'Car')}`;
+const carLabel = b => b && b.carTba ? `<span class="chip docs">Car to assign</span> ${esc(String(b.carName || 'Car').toUpperCase())}` : `<span class="plate big">${esc(b.plate || '?')}</span> ${esc(String(b.carName || 'Car').toUpperCase())}`;
 /* important details still missing on a booking */
 const missingInfo = b => !b || ['cancelled', 'closed', 'returned', 'pending'].includes(b.status) ? [] : [b.carTba && 'Car and plate', !b.oldRef && 'Agreement No', !b.clientPhone && 'Client phone', !b.location && 'Location', b.status === 'booked' && !b.deliveryDriverId && 'Driver'].filter(Boolean);
 /* car naming: Make, Model, Year (older cars saved with one name are split automatically) */
+/* 5.10.0: one-time tidy (admin, runs once): car names in CAPITALS on cars, bookings and garage jobs. Only changed docs are written. */
+async function carNamesUpperOnce() {
+  if (!isAdmin() || (S.settings || {}).carUpperDone || S.carUpperRun) return; S.carUpperRun = true;
+  try {
+    let n = 0; const jobs = [];
+    const cs = await db.collection('cars').get();
+    cs.docs.forEach(d => { const x = d.data(), u = {}; ['make', 'model', 'name'].forEach(k => { if (typeof x[k] === 'string' && x[k] !== x[k].toUpperCase()) u[k] = x[k].toUpperCase(); }); if (Object.keys(u).length) jobs.push([d.ref, u]); });
+    for (const col of ['bookings', 'garage']) { const q = await db.collection(col).get(); q.docs.forEach(d => { const v = d.data().carName; if (typeof v === 'string' && v !== v.toUpperCase()) jobs.push([d.ref, { carName: v.toUpperCase() }]); }); }
+    for (let i = 0; i < jobs.length; i += 400) { const b = db.batch(); jobs.slice(i, i + 400).forEach(([r, u]) => b.update(r, u)); await b.commit(); n += Math.min(400, jobs.length - i); }
+    await db.doc('meta/settings').set({ carUpperDone: nowLocal() }, { merge: true });
+    if (n) toast(`Car names changed to capitals on ${n} record${n === 1 ? '' : 's'}.`, 'ok');
+  } catch (e) { S.carUpperRun = false; console.warn('car names tidy', e); }
+}
 function carParts(c) {
   if (!c) return { make: '', model: '', year: '' };
-  if (c.make || c.model) return { make: c.make || '', model: c.model || '', year: c.year ? String(c.year) : '' };
-  const name = String(c.name || '').trim(); const m = name.match(/^(.*?)\s+(\d{4})$/);
+  /* 5.10.0: car names always in CAPITALS everywhere */
+  if (c.make || c.model) return { make: String(c.make || '').toUpperCase(), model: String(c.model || '').toUpperCase(), year: c.year ? String(c.year) : '' };
+  const name = String(c.name || '').trim().toUpperCase(); const m = name.match(/^(.*?)\s+(\d{4})$/);
   const base = m ? m[1] : name, words = base.split(/\s+/);
   return { make: words[0] || '', model: words.slice(1).join(' '), year: m ? m[2] : '' };
 }
-const carTitle = c => { const p = carParts(c); return [p.make, p.model, p.year].filter(Boolean).join(' ') || c.name || 'Car'; };
+const carTitle = c => { const p = carParts(c); return [p.make, p.model, p.year].filter(Boolean).join(' ') || String(c.name || 'Car').toUpperCase(); };
 const isSub = c => c && c.type === 'sublease';
 /* ownership: Owned, Investor, or External (sub-lease from another company) */
 const OWN_LABEL = { owned: 'Owned', investor: 'Investor', external: 'External (sub-lease)' };
@@ -4668,7 +4682,7 @@ function viewForm(id) {
       ev.target.disabled = true;
       const sp = S.sales.find(s => s.id === x.sp) || {}, dr = S.users.find(u => u.id === x.drv) || {};
       const data = {
-        oldRef: x.agr, clientName: x.name, clientPhone: x.phone, clientPhoneKey: phoneKey(x.phone), location: x.loc, pickupLocation: x.ploc, carId: car.id, carName: tba ? tbaModel : carTitle(car), plate: car.plate || '',
+        oldRef: x.agr, clientName: x.name, clientPhone: x.phone, clientPhoneKey: phoneKey(x.phone), location: x.loc, pickupLocation: x.ploc, carId: car.id, carName: tba ? String(tbaModel || '').toUpperCase() : carTitle(car), plate: car.plate || '',
         carType: tba ? 'tba' : isSub(car) ? 'sublease' : 'own', supplier: isSub(car) ? car.supplier || '' : '', carTba: tba,
         carIds: [...new Set([...((b && b.legs) || []).map(l => l.carId), car.id].filter(Boolean))],
         deliveryAt: `${x.date}T${x.time}`, deliveryDate: x.date, pickupAt: pu, pickupDate: pu.slice(0, 10), days: x.days,
@@ -5833,7 +5847,7 @@ function wireOwnership(o) {
 function readCarFields(sub) {
   const own = sub ? 'external' : (($('input[name=c-own]:checked') || {}).value || 'owned');
   const ext = own === 'external';
-  const d = { make: $('#c-make').value.trim(), model: $('#c-model').value.trim(), year: $('#c-year').value.trim(), plate: $('#c-plate').value.trim().toUpperCase(), color: $('#c-color').value.trim(), category: $('#c-cat').value.trim(),
+  const d = { make: $('#c-make').value.trim().toUpperCase(), model: $('#c-model').value.trim().toUpperCase(), year: $('#c-year').value.trim(), plate: $('#c-plate').value.trim().toUpperCase(), color: $('#c-color').value.trim(), category: $('#c-cat').value.trim(),
     type: ext ? 'sublease' : 'own', ownership: ext ? 'sublease' : own, supplier: ext ? $('#c-sup').value.trim() : '', investor: own === 'investor' ? $('#c-inv').value.trim() : '',
     fuelPoints: +$('#c-fuelpts').value || 8, regExpiry: $('#c-reg').value, insExpiry: $('#c-ins').value, insurer: $('#c-insco').value.trim(), policyNo: $('#c-pol').value.trim() };
   if (!ext && $('#c-bf')) { d.boughtFrom = $('#c-bf').value.trim(); d.purchaseDate = $('#c-pd').value; }
@@ -7064,7 +7078,7 @@ function lpoLists() {
   return { suppliers: [...sup.values()].filter(x => x.name).sort(byName), types: [...types.values()].filter(x => x.name).sort(byName), cars: [...cars.values()] };
 }
 const lpoSupName = r => r.supplierName || ((lpoLists().suppliers.find(s => s.id === r.supplierId) || {}).name) || r.supplier && r.supplier.name || '';
-const lpoTypeName = r => r.vehicleTypeName || ((lpoLists().types.find(t => t.id === r.vehicleTypeId) || {}).name) || '';
+const lpoTypeName = r => String(r.vehicleTypeName || ((lpoLists().types.find(t => t.id === r.vehicleTypeId) || {}).name) || '').toUpperCase();
 const lpoCarName = r => [lpoTypeName(r), r.model].filter(Boolean).join(' ') || 'Car';
 /* LPOs saved by versions 3.88–3.92 of this app used other field names: read them the same way */
 function lpoNorm(id, d) {
@@ -7116,7 +7130,7 @@ function lpoSubscribe(L) {
   L.push(db.collection('lpos').where('openFlag', '==', true).onSnapshot(s => { m1.clear(); s.docs.forEach(d => m1.set(d.id, lpoNorm(d.id, d.data()))); put(); }, e => console.warn('lpos', e)));
   L.push(db.collection('lpos').where('date', '>=', addD(todayIso(), -45)).onSnapshot(s => { m2.clear(); s.docs.forEach(d => m2.set(d.id, lpoNorm(d.id, d.data()))); put(); }, e => console.warn('lpos recent', e)));
   L.push(db.doc('meta/places').onSnapshot(d => { S.places = d.exists ? d.data().list || [] : null; }, () => { }));
-  L.push(db.doc('meta/lpoLists').onSnapshot(d => { S.lpoLists = d.exists ? d.data() : {}; refresh(); }, () => { S.lpoLists = {}; }));
+  L.push(db.doc('meta/lpoLists').onSnapshot(d => { S.lpoLists = d.exists ? d.data() : {}; if (Array.isArray(S.lpoLists.types)) S.lpoLists.types = S.lpoLists.types.map(t => t && t.name ? { ...t, name: String(t.name).toUpperCase() } : t); refresh(); }, () => { S.lpoLists = {}; }));
   /* suppliers, cars and vehicle types added, edited or deleted here: shown at once, applied by the Reporting System */
   L.push(db.collection('lpoListEdits').where('done', '==', false).onSnapshot(s => { S.lpoEdits = s.docs.map(d => ({ _id: d.id, ...d.data() })).sort((a, b) => String(a.at || '').localeCompare(String(b.at || ''))); refresh(); }, e => console.warn('lpo list edits', e)));
   if (isAdmin()) setTimeout(lpoMigrateOld, 6000);
