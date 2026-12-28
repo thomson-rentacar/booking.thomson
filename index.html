@@ -1922,7 +1922,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '5.8.1';
+const APP_VERSION = '5.9.1';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2665,7 +2665,7 @@ function render() {
     home: viewHome, bookings: viewBookings, new: () => viewForm(null), edit: () => viewForm(id), booking: () => viewDetail(id),
     settle: () => viewSettle(id), onrent: viewOnRent, more: viewMore, cars: viewCars, sales: viewSales, users: viewUsers,
     settings: viewSettings, account: viewAccount, invoices: viewInvoices, receipts: viewReceipts, contracts: viewContracts, calendar: viewCalendar, sublease: viewSublease, lpos: viewLpos,
-    client: () => viewClient(id), agreements: viewAgreements, expiry: viewExpiry, car: () => viewCarHistory(id), quotes: viewQuotes, quote: () => viewQuote(id), events: viewEvents, photos: viewPhotoCars, service: viewService, garages: viewGarages, job: () => viewJob(id), import: viewImport, categories: viewCategories, garage: viewGarage, nrm: viewNrm, reset: viewReset
+    client: () => viewClient(id), agreements: viewAgreements, expiry: viewExpiry, car: () => viewCarHistory(id), quotes: viewQuotes, quote: () => viewQuote(id), events: viewEvents, photos: viewPhotoCars, service: viewService, garages: () => { S.garTab = 'list'; return viewGarage(); }, job: () => viewJob(id), import: viewImport, categories: viewCategories, garage: viewGarage, nrm: viewNrm, reset: viewReset
   };
   if (r !== 'cars') S.carSel = null;
   if (r !== 'new') S.prefillQ = null;
@@ -3596,6 +3596,24 @@ function waText(b, f) {
   if (f) { const e = estimate(b, f); lines.push(`Rate: ${rateText(f)} (${MODE_LABEL[f.vatMode]})`, ...chargeRows(f, allCharges(f)).map(r => `${r.label}: AED ${money(r.gross)}`), `Total: AED ${money(r2(e.gross + chargesGross(f)))} incl. VAT`); }
   return lines.join('\n');
 }
+/* 5.9.1: UAE numbers always saved with +971 — "050 123 4567", "0501234567", "971501234567", "00971…", "501234567" → "+971 50 123 4567".
+   Landlines: "04 123 4567" → "+971 4 123 4567". Foreign numbers that start with + or 00 are kept (00 becomes +). */
+function uaePhone(v) {
+  const raw = String(v || '').trim(); if (!raw) return '';
+  let d = raw.replace(/\D/g, ''); if (!d) return raw;
+  if (raw.startsWith('+') && !d.startsWith('971')) return '+' + d;
+  if (d.startsWith('00')) { d = d.slice(2); if (!d.startsWith('971')) return '+' + d; }
+  if (d.startsWith('971')) d = d.slice(3); else if (d.startsWith('0')) d = d.slice(1);
+  d = d.replace(/^0+/, '');
+  if (/^5\d{8}$/.test(d)) return `+971 ${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5)}`;
+  if (/^[2-9]\d{7}$/.test(d)) return `+971 ${d[0]} ${d.slice(1, 4)} ${d.slice(4)}`;
+  if (/^(800|600)\d{3,7}$/.test(d)) return `+971 ${d}`;
+  return raw;
+}
+const isPhoneInput = el => el && el.tagName === 'INPUT' && (el.type === 'tel' || el.inputMode === 'tel' || /(^|-)(phone|ph|mob|tel|mobile|whatsapp|wa)$/i.test(el.id || ''));
+document.addEventListener('focusout', e => { const el = e.target; if (!isPhoneInput(el)) return; const n = uaePhone(el.value); if (n && n !== el.value) { el.value = n; el.dispatchEvent(new Event('input', { bubbles: true })); } }, true);
+document.addEventListener('focusin', e => { const el = e.target; if (isPhoneInput(el) && !el.value) { el.value = '+971 '; requestAnimationFrame(() => { try { el.setSelectionRange(el.value.length, el.value.length); } catch (x) { } }); } }, true);
+document.addEventListener('focusout', e => { const el = e.target; if (isPhoneInput(el) && el.value.trim() === '+971') el.value = ''; }, true);
 const waNum = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = '971' + d.slice(1); return d; };
 ACT.wa = args => ACT.bkmsg(args);
 ACT.waclient = async ({ id }) => {
@@ -4507,8 +4525,8 @@ function viewForm(id) {
     <div class="btnrow"><button class="btn primary" type="button" id="b-fill">Fill the form</button><button class="btn" type="button" id="b-tpl">Reset lines</button></div><div id="b-fillmsg"></div></section></details>`}
   <div class="bf-cols"><div class="bf-col">
   <section class="bsec bs1"><h3><i>👤</i> Client</h3><div class="bd">
-    ${id ? `<div class="bf-r c3"><label class="f">Agreement No<input id="b-agr" inputmode="numeric" value="${esc(v.agr)}" placeholder="15797"></label><label class="f">Client name <b class="rq">*</b><input id="b-name" value="${esc(v.clientName)}" autocomplete="off" placeholder="Mohammed Khan"></label><label class="f">Phone <b class="rq">*</b><input id="b-phone" type="tel" value="${esc(v.clientPhone)}" placeholder="050 123 4567"></label></div><div class="bf-r c1"><label class="f">Broker / Agent<input id="b-broker" list="b-brokers" autocomplete="off" value="${esc(v.broker)}" placeholder="Direct client"></label><datalist id="b-brokers">${brokerList().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>` : `<div class="bf-r c21"><div class="f-find">${id ? '' : `<label class="f">Find existing client<input id="b-find" type="search" autocomplete="off" placeholder="Type name, part of name or phone"></label><div id="b-found" class="found-list"></div>`}</div><label class="f">Agreement No<input id="b-agr" inputmode="numeric" value="${esc(v.agr)}" placeholder="15797"></label></div>
-    <div class="bf-r c3"><label class="f">Client name <b class="rq">*</b><input id="b-name" value="${esc(v.clientName)}" autocomplete="off" placeholder="Mohammed Khan"></label><label class="f">Phone <b class="rq">*</b><input id="b-phone" type="tel" value="${esc(v.clientPhone)}" placeholder="050 123 4567"></label><label class="f">Broker / Agent<input id="b-broker" list="b-brokers" autocomplete="off" value="${esc(v.broker)}" placeholder="Direct client"></label><datalist id="b-brokers">${brokerList().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>`}
+    ${id ? `<div class="bf-r c3"><label class="f">Agreement No<input id="b-agr" inputmode="numeric" value="${esc(v.agr)}" placeholder="15797"></label><label class="f">Client name <b class="rq">*</b><input id="b-name" value="${esc(v.clientName)}" autocomplete="off" placeholder="Mohammed Khan"></label><label class="f">Phone <b class="rq">*</b><input id="b-phone" type="tel" value="${esc(v.clientPhone)}" placeholder="+971 50 123 4567"></label></div><div class="bf-r c1"><label class="f">Broker / Agent<input id="b-broker" list="b-brokers" autocomplete="off" value="${esc(v.broker)}" placeholder="Direct client"></label><datalist id="b-brokers">${brokerList().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>` : `<div class="bf-r c21"><div class="f-find">${id ? '' : `<label class="f">Find existing client<input id="b-find" type="search" autocomplete="off" placeholder="Type name, part of name or phone"></label><div id="b-found" class="found-list"></div>`}</div><label class="f">Agreement No<input id="b-agr" inputmode="numeric" value="${esc(v.agr)}" placeholder="15797"></label></div>
+    <div class="bf-r c3"><label class="f">Client name <b class="rq">*</b><input id="b-name" value="${esc(v.clientName)}" autocomplete="off" placeholder="Mohammed Khan"></label><label class="f">Phone <b class="rq">*</b><input id="b-phone" type="tel" value="${esc(v.clientPhone)}" placeholder="+971 50 123 4567"></label><label class="f">Broker / Agent<input id="b-broker" list="b-brokers" autocomplete="off" value="${esc(v.broker)}" placeholder="Direct client"></label><datalist id="b-brokers">${brokerList().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>`}
   </div></section>
   <section class="bsec bs2"><h3><i>🚗</i> Car, dates &amp; place</h3><div class="bd">
     <div class="bf-r c12"><label class="f">Plate search<input id="b-pq" type="search" autocomplete="off" autocapitalize="characters" placeholder="🔍 Plate number, e.g. 7280"><span class="bf-pqm" id="b-pqm"></span></label><label class="f">Car <b class="rq">*</b><select id="b-car">${carOptions(b ? b.deliveryAt : '', b ? b.pickupAt : '', v.carId, id)}</select></label></div>
@@ -5673,17 +5691,16 @@ function viewMore() {
     ])}
     ${sec('Service and repair', [
       item('#/service', 'wrench', 'Service and tyres', 'KM, service reminders, tyre changes, old records', svcDue().length ? badge(svcDue().length + ' due', 'warn') : badge('Up to date', 'ok')),
-      item('#/garage', 'wrench', 'Garage jobs', 'Cars in the garage, job reports and costs', gar ? badge(gar + ' in garage', 'warn') : ''),
+      item('#/garage', 'wrench', 'Garages and garage jobs', 'Cars in the garage, job reports, costs, garage list and contacts', gar ? badge(gar + ' in garage', 'warn') : badge((S.garages || []).filter(g => g.active !== false).length + ' garages')),
       item('#/contracts', 'doc', 'Service contracts & warranty', 'Contract checklists, warranty parts, end dates', (() => { const n = svcCars().reduce((a, c) => a + scList(c.id).length, 0); return badge(n + ' contract' + (n === 1 ? '' : 's')); })()),
-      item('#/garages', 'build', 'Garages', 'Garage names, locations and contacts', badge((S.garages || []).filter(g => g.active !== false).length)),
-      item('#/nrm', 'badge', 'NRM, staff use', 'Cars used by staff, no revenue', nrm ? badge(nrm + ' out', 'warn') : '')
     ])}
     ${sec('Operations', [
       a && item('#/quotes', 'doc', 'Quotes', 'Free cars for dates, with prices, for a client', badge('Admin', 'gold')),
       item('#/calendar', 'cal', 'Car calendar', 'Two-week view of every car', ''),
       item('#/agreements', 'doc', 'Agreements', 'Cars delivered to clients', ''),
       item('#/receipts', 'doc', 'Receipts', 'Payments received: Rcpt numbers, totals by day, method and staff', badge('Rcpt', 'ok')),
-      item('#/onrent', 'key', 'Cars with clients', 'Who has which car, and free cars on a date', '')
+      item('#/onrent', 'key', 'Cars with clients', 'Who has which car, and free cars on a date', ''),
+      item('#/nrm', 'badge', 'NRM, staff use', 'Cars used by staff, no revenue', nrm ? badge(nrm + ' out', 'warn') : '')
     ])}
     ${a ? sec('Team and company', [
       item('#/users', 'users', 'Users and roles', 'Logins for admin, sales and drivers', badge(S.users.length)),
@@ -6142,7 +6159,7 @@ ACT['sp-edit'] = ({ id }) => {
   const cands = S.users.filter(u => u.role !== 'driver');
   const o = openSheet(`<h2>${id ? 'Edit salesperson' : 'Add salesperson'}</h2>
     <label class="f">Name<input id="sp-name" value="${esc(s.name || '')}" placeholder="Rashid"></label>
-    <label class="f">Phone<input id="sp-phone" type="tel" value="${esc(s.phone || '')}" placeholder="050 123 4567"></label>
+    <label class="f">Phone<input id="sp-phone" type="tel" value="${esc(s.phone || '')}" placeholder="+971 50 123 4567"></label>
     <label class="f">Linked login, for reminders<select id="sp-uid"><option value="">None</option>${cands.map(u => `<option value="${u.id}" ${u.id === s.uid ? 'selected' : ''}>${esc(u.name)} (${esc(u.username)})</option>`).join('')}</select></label>
     <label class="f"><select id="sp-active"><option value="1" ${s.active !== false ? 'selected' : ''}>Active</option><option value="0" ${s.active === false ? 'selected' : ''}>Inactive</option></select></label>
     <p class="err" id="sp-err"></p>
@@ -6268,7 +6285,7 @@ function viewSettings() {
   const html = `<section class="card"><h2>Company details for PDFs</h2>
     <label class="f">Company name<input id="st-name" value="${esc(s.companyName || COMPANY)}"></label>
     <label class="f">Address<input id="st-addr" value="${esc(s.address || '')}" placeholder="Al Qusais, Dubai, UAE"></label>
-    <div class="grid2"><label class="f">Phone<input id="st-phone" value="${esc(s.phone || '')}" placeholder="04 123 4567"></label><label class="f">TRN<input id="st-trn" value="${esc(s.trn || '')}" placeholder="100XXXXXXXXXXXX"></label></div></section>
+    <div class="grid2"><label class="f">Phone<input id="st-phone" value="${esc(s.phone || '')}" placeholder="+971 4 123 4567"></label><label class="f">TRN<input id="st-trn" value="${esc(s.trn || '')}" placeholder="100XXXXXXXXXXXX"></label></div></section>
   <section class="card"><h2>Registration and insurance reminders</h2>
     <div class="grid2"><label class="f">Show the reminder at<input type="time" id="st-extime" value="${esc(s.expiryTime || '12:00')}"></label><label class="f">Start reminding (days before)<input id="st-exdays" type="number" inputmode="numeric" min="1" max="60" value="${esc(s.expiryDays ?? 7)}"></label></div>
     <label class="f">Who sees the reminder<select id="st-exwho">${[['staff', 'Admin and sales'], ['admin', 'Admin only'], ['all', 'Everyone, including drivers']].map(([v, l]) => `<option value="${v}" ${(s.expiryWho || 'staff') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -7834,7 +7851,7 @@ ACT['lpol-edit'] = ({ k, id }) => {
     const x = isNew ? {} : L.suppliers.find(z => z.id === id) || {};
     const o = openSheet(`<h2>${isNew ? 'Add supplier' : 'Edit supplier'}</h2>
       <label class="f">Company name <span class="req-mark">*</span><input id="ls-name" value="${esc(x.name || '')}" placeholder="Armeny Rent A Car LLC"></label>
-      <div class="grid2"><label class="f">Contact person <span class="req-mark">*</span><input id="ls-cp" value="${esc(x.contactPerson || '')}"></label><label class="f">Contact phone <span class="req-mark">*</span><input id="ls-ph" type="tel" value="${esc(x.contactPhone || '')}" placeholder="050 123 4567"></label></div>
+      <div class="grid2"><label class="f">Contact person <span class="req-mark">*</span><input id="ls-cp" value="${esc(x.contactPerson || '')}"></label><label class="f">Contact phone <span class="req-mark">*</span><input id="ls-ph" type="tel" value="${esc(x.contactPhone || '')}" placeholder="+971 50 123 4567"></label></div>
       <div class="grid2"><label class="f">Company phone<input id="ls-tel" type="tel" value="${esc(x.phone || '')}"></label><label class="f">Address<input id="ls-addr" value="${esc(x.address || '')}"></label></div>
       <div class="grid2"><label class="f">Trade licence no.<input id="ls-tl" value="${esc(x.tradeLicenseNo || '')}"></label><label class="f">Trade licence expiry<input id="ls-tle" type="date" value="${esc(x.tradeLicenseExpiry || '')}"></label></div>
       <p class="err" id="ls-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ls-save">${isNew ? 'Add supplier' : 'Save'}</button></div>`, { wide: true });
@@ -8559,8 +8576,8 @@ ACT['lpo-edit'] = async ({ id } = {}) => {
         <p class="small muted" id="lf-supinfo" style="margin:-4px 0 6px"></p>
         <div id="lf-newsup" class="lf-newcar hidden"><h4>🏢 Add supplier</h4>
           <label class="f">Company name <span class="req-mark">*</span><input id="ns-name" placeholder="Ghazala Rent A Car LLC"></label>
-          <div class="grid2"><label class="f">Contact person <span class="req-mark">*</span><input id="ns-cp" placeholder="Rami"></label><label class="f">Contact phone <span class="req-mark">*</span><input id="ns-ph" inputmode="tel" placeholder="050 123 4567"></label></div>
-          <div class="grid2"><label class="f">Company phone<input id="ns-tel" inputmode="tel" placeholder="04 123 4567"></label><label class="f">Address<input id="ns-addr" placeholder="Al Qusais, Dubai"></label></div>
+          <div class="grid2"><label class="f">Contact person <span class="req-mark">*</span><input id="ns-cp" placeholder="Rami"></label><label class="f">Contact phone <span class="req-mark">*</span><input id="ns-ph" inputmode="tel" placeholder="+971 50 123 4567"></label></div>
+          <div class="grid2"><label class="f">Company phone<input id="ns-tel" inputmode="tel" placeholder="+971 4 123 4567"></label><label class="f">Address<input id="ns-addr" placeholder="Al Qusais, Dubai"></label></div>
           <div class="grid2"><label class="f">Trade licence no.<input id="ns-tl"></label><label class="f">Trade licence expiry<input type="date" id="ns-tle"></label></div>
           <p class="err" id="ns-err"></p>
           <div class="btnrow"><button type="button" class="btn" id="ns-cancel">Cancel</button><button type="button" class="btn primary" id="ns-save">Add supplier</button></div></div>
@@ -9018,9 +9035,9 @@ function garageOptions(sel) {
   return `<option value="">Choose the garage</option>${list.map(g => `<option value="${g.id}" ${sel === g.id || sel === g.name ? 'selected' : ''}>${esc(g.name)}${g.location ? ' · ' + esc(g.location) : ''}</option>`).join('')}`;
 }
 function garageFieldsHtml(p, opt = {}) {
-  return `<div class="f" style="margin-top:12px"><div style="display:flex;gap:8px;align-items:flex-end"><label class="f" style="flex:1;margin:0">Garage<select id="${p}-gid">${garageOptions(opt.garage)}</select></label><button type="button" class="btn" data-act="gar-new" data-p="${p}" style="flex:none">+ Add garage</button></div>
-    <div id="${p}-gnew" class="gar-new" hidden><div class="grid2"><label class="f">Garage name<input id="${p}-gn-name" placeholder="Al Futtaim Service Centre"></label><label class="f">Location<input id="${p}-gn-loc" placeholder="Al Quoz 3, Dubai"></label></div>
-      <div class="grid2"><label class="f">Contact person<input id="${p}-gn-who" placeholder="Rashid"></label><label class="f">Mobile<input id="${p}-gn-mob" inputmode="tel" placeholder="050 123 4567"></label></div>
+  return `<div class="f" style="margin-top:12px"><div style="display:flex;gap:8px;align-items:flex-end"><label class="f" style="flex:1;margin:0">Garage<select id="${p}-gid">${garageOptions(opt.garage)}</select></label><button type="button" class="btn" data-act="gar-new" data-p="${p}" style="flex:none" title="Add a new garage">＋ New garage</button></div>
+    <div id="${p}-gnew" class="gar-new" hidden><div class="grid2"><label class="f">Garage name <b style="color:#B42318">*</b><input id="${p}-gn-name" placeholder="Al Futtaim Service Centre"></label><label class="f">Location <span class="muted small">(recommended)</span><input id="${p}-gn-loc" placeholder="Al Quoz 3, Dubai"></label></div>
+      <div class="grid2"><label class="f">Contact person<input id="${p}-gn-who" placeholder="Rashid"></label><label class="f">Mobile <b style="color:#B42318">*</b><input id="${p}-gn-mob" inputmode="tel" placeholder="+971 50 123 4567"></label></div>
       <p class="err" id="${p}-gn-err"></p><div class="btnrow" style="margin-top:6px"><button type="button" class="btn primary sm" data-act="gar-new-save" data-p="${p}">Save garage</button><button type="button" class="btn sm" data-act="gar-new" data-p="${p}">Cancel</button></div></div></div>
     <div class="grid2"><label class="f">KM reading in<input id="${p}-gkm" inputmode="numeric" placeholder="45310" value="${esc(opt.km || '')}"></label><label class="f">Expected back<input type="date" id="${p}-gback" value="${esc(opt.back || '')}"></label></div>
     <div class="grid2"><label class="f">Estimated cost (AED)<input id="${p}-gcost" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
@@ -9028,15 +9045,25 @@ function garageFieldsHtml(p, opt = {}) {
     <label class="f">Details — what to do, quoted cost, anything to note<textarea id="${p}-grem" rows="2" placeholder="e.g. Front brake noise, check pads · quoted AED 450 · client complaint"></textarea></label>`;
 }
 const garageRead = p => { const id = $('#' + p + '-gid').value, g = (S.garages || []).find(x => x.id === id); return { garageId: id, garage: g ? g.name : '', inKm: ($('#' + p + '-gkm').value || '').replace(/[^\d]/g, ''), expectedOut: $('#' + p + '-gback').value, estCost: parseFloat($('#' + p + '-gcost').value) || 0, remarks: $('#' + p + '-grem').value.trim() }; };
+/* 5.9.0: one garage check for every form — name and mobile required, no duplicates (same name ignoring LLC/Co./spaces, or same mobile) */
+const garKey = n => String(n || '').toLowerCase().replace(/\b(llc|l\.l\.c|co|company|est|establishment|fze|fzco|trading|the)\b/g, '').replace(/[^a-z0-9\u0600-\u06ff]/g, '');
+const mobKey = m => { const d = String(m || '').replace(/\D/g, ''); return d.replace(/^(00971|971|0)/, ''); };
+function garageCheck(d, id) {
+  if (!d.name) return 'Type the garage name.';
+  if (!d.mobile) return 'Mobile number is required.';
+  if (mobKey(d.mobile).length < 8 || mobKey(d.mobile).length > 12) return 'Check the mobile number — e.g. 050 123 4567.';
+  const same = (S.garages || []).find(x => x.id !== id && (garKey(x.name) === garKey(d.name) || (x.mobile && mobKey(x.mobile) === mobKey(d.mobile))));
+  if (same) return `Already in the list: <b>${esc(same.name)}</b>${same.mobile ? ' · ' + esc(same.mobile) : ''}${same.location ? ' · ' + esc(same.location) : ''}${garKey(same.name) !== garKey(d.name) ? ' (same mobile number)' : ''}.`;
+  return '';
+}
 ACT['gar-new'] = ({ p }) => { const b = $('#' + p + '-gnew'); if (b) { b.hidden = !b.hidden; if (!b.hidden) $('#' + p + '-gn-name').focus(); } };
 ACT['gar-new-save'] = async ({ p }, el) => {
   const v = k => $('#' + p + '-gn-' + k).value.trim(), name = v('name'), err = $('#' + p + '-gn-err');
-  if (!name) { err.textContent = 'Type the garage name.'; return; }
-  if ((S.garages || []).some(g => g.name.toLowerCase() === name.toLowerCase())) { err.textContent = 'That garage is already in the list.'; return; }
+  const ce = garageCheck({ name, mobile: v('mob') }); if (ce) { err.innerHTML = ce; const same = (S.garages || []).find(x => garKey(x.name) === garKey(name) || (x.mobile && mobKey(x.mobile) === mobKey(v('mob')))); if (same && same.active !== false) { $('#' + p + '-gid').innerHTML = garageOptions(same.id); err.innerHTML += ' It is now selected.'; } return; }
   el.disabled = true;
   try {
-    const r = await db.collection('garages').add({ name, location: v('loc'), contact: v('who'), mobile: v('mob'), active: true, at: nowLocal(), by: S.me.name });
-    S.garages = [...(S.garages || []), { id: r.id, name, location: v('loc'), contact: v('who'), mobile: v('mob'), active: true }].sort((a, b) => a.name.localeCompare(b.name));
+    const r = await db.collection('garages').add({ name, location: v('loc'), contact: v('who'), mobile: uaePhone(v('mob')), active: true, at: nowLocal(), by: S.me.name });
+    S.garages = [...(S.garages || []), { id: r.id, name, location: v('loc'), contact: v('who'), mobile: uaePhone(v('mob')), active: true }].sort((a, b) => a.name.localeCompare(b.name));
     $('#' + p + '-gid').innerHTML = garageOptions(r.id); $('#' + p + '-gnew').hidden = true; toast(`${name} added to the garage list.`);
   } catch (e) { el.disabled = false; err.textContent = friendlyError(e); }
 };
@@ -9691,9 +9718,9 @@ function viewGarages() {
   if (!S.garageAll) loadGarageAll().then(render).catch(onErr);
   const jobs = (S.garageAll || []).filter(g => !isNrm(g)), stat = gr => { const j = jobs.filter(g => g.garageId === gr.id || g.garage === gr.name); return { n: j.length, cost: j.reduce((a, g) => a + (+g.actualCost || 0), 0) }; };
   const html = `${S.garagesErr ? '<p class="warn">The garage list is blocked by the database rules. The admin needs to publish the new Firestore rules (3.62).</p>' : ''}
-    <div class="toolbar"><button class="btn primary" data-act="gar-edit" data-id="">+ Add garage</button></div>
+    <div class="toolbar"><button class="btn primary" data-act="gar-edit" data-id="">＋ New garage</button></div>
     ${(S.garages || []).length ? S.garages.map(g => { const t = stat(g); return `<div class="list-row"><div class="lr-top"><strong>${esc(g.name)}</strong>${g.active === false ? '<span class="chip cancelled">Not used</span>' : ''}</div>
-      <div class="lr-sub">${esc([g.location, g.contact].filter(Boolean).join(' · ') || 'No details yet')}${g.mobile ? ` · <a href="tel:${esc(g.mobile.replace(/\s/g, ''))}">${esc(g.mobile)}</a>` : ''}</div>
+      <div class="lr-sub">${esc([g.location, g.contact].filter(Boolean).join(' · ') || 'No details yet')}${g.mobile ? ` · <a href="tel:${esc(uaePhone(g.mobile).replace(/\s/g, ''))}">${esc(uaePhone(g.mobile))}</a>` : ''}</div>
       <div class="lr-sub muted">${t.n} job${t.n === 1 ? '' : 's'}${t.n ? `, AED ${money(t.cost)} in total` : ''}</div>
       <div class="t-actions"><button class="btn sm" data-act="gar-edit" data-id="${g.id}">Edit</button>${g.mobile ? `<a class="btn sm" href="https://wa.me/${esc(waNum(g.mobile))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${isAdmin() ? `<button class="btn sm danger-soft" data-act="gar-del" data-id="${g.id}">Delete</button>` : ''}</div></div>`; }).join('')
       : '<div class="empty"><h3>No garages yet</h3><p>Add the garages you use. A car can only be sent to a garage from this list.</p></div>'}`;
@@ -9702,16 +9729,15 @@ function viewGarages() {
 ACT['gar-edit'] = ({ id }) => {
   const g = (S.garages || []).find(x => x.id === id) || {};
   openSheet(`<h2>${id ? 'Edit ' + esc(g.name) : 'Add garage'}</h2>
-    <label class="f">Garage name<input id="ge-name" value="${esc(g.name || '')}" placeholder="Al Futtaim Service Centre"></label>
-    <label class="f">Location<input id="ge-loc" value="${esc(g.location || '')}" placeholder="Al Quoz 3, Dubai"></label>
-    <div class="grid2"><label class="f">Contact person<input id="ge-who" value="${esc(g.contact || '')}" placeholder="Rashid"></label><label class="f">Mobile<input id="ge-mob" inputmode="tel" value="${esc(g.mobile || '')}" placeholder="050 123 4567"></label></div>
+    <label class="f">Garage name <b style="color:#B42318">*</b><input id="ge-name" value="${esc(g.name || '')}" placeholder="Al Futtaim Service Centre"></label>
+    <div class="grid2"><label class="f">Mobile <b style="color:#B42318">*</b><input id="ge-mob" inputmode="tel" value="${esc(g.mobile || '')}" placeholder="+971 50 123 4567"></label><label class="f">Contact person<input id="ge-who" value="${esc(g.contact || '')}" placeholder="Rashid"></label></div>
+    <label class="f">Location <span class="muted small">(recommended — area, city or a Google Maps link)</span><input id="ge-loc" value="${esc(g.location || '')}" placeholder="Al Quoz 3, Dubai"></label>
     <label class="f">Notes<input id="ge-notes" value="${esc(g.notes || '')}" placeholder="Tyres and alignment, credit 30 days"></label>
     ${id ? `<label class="cat-rent" style="margin:10px 0 0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ge-off" ${g.active === false ? 'checked' : ''}> Not used any more (hide from the list)</label>` : ''}
     <p class="err" id="ge-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ge-save">Save</button></div>`);
   $('#ge-save').onclick = async ev => {
-    const v = k => $('#ge-' + k).value.trim(), d = { name: v('name'), location: v('loc'), contact: v('who'), mobile: v('mob'), notes: v('notes'), active: !($('#ge-off') || {}).checked };
-    if (!d.name) { $('#ge-err').textContent = 'Type the garage name.'; return; }
-    if ((S.garages || []).some(x => x.id !== id && x.name.toLowerCase() === d.name.toLowerCase())) { $('#ge-err').textContent = 'That garage is already in the list.'; return; }
+    const v = k => $('#ge-' + k).value.trim(), d = { name: v('name'), location: v('loc'), contact: v('who'), mobile: uaePhone(v('mob')), notes: v('notes'), active: !($('#ge-off') || {}).checked };
+    const ce = garageCheck(d, id); if (ce) { $('#ge-err').innerHTML = ce; return; }
     ev.target.disabled = true;
     try { if (id) await db.doc('garages/' + id).update(d); else await db.collection('garages').add({ ...d, at: nowLocal(), by: S.me.name }); closeSheet(); toast(`${d.name} saved.`); }
     catch (e) { ev.target.disabled = false; $('#ge-err').textContent = friendlyError(e); }
@@ -9984,7 +10010,7 @@ function viewQuoteNew() {
     return `${head}<label class="q-row ${on ? 'on' : ''} ${hint ? 'busy' : ''}"><input type="checkbox" class="q-pick" data-id="${c.id}" ${on ? 'checked' : ''}><span class="q-car"><strong>${esc(carTitle(c))}</strong><small><span class="plate">${esc(c.plate)}</span> ${esc([c.color, isSub(c) ? c.supplier : ''].filter(Boolean).join(', '))}</small>${hint ? `<em class="q-hint">⚠ ${esc(hint)}. Hire a sub-lease if the client chooses it.</em>` : ''}</span>
       <span class="q-price"><input class="q-amt num" data-id="${c.id}" type="number" inputmode="decimal" min="0" step="1" placeholder="Price" value="${esc(on ? d.pick[c.id] : qPrice(c.id))}">${vatSel('q-vat-c', `data-id="${c.id}"`, d.vat[c.id] || d.vatMode)}</span></label>`; };
   const html = `<section class="card"><h2>Client and dates</h2>
-    <div class="grid2"><label class="f">Reference (client or company)<input id="q-client" value="${esc(d.client)}" placeholder="Mr. Ahmed / ABC Trading"></label><label class="f">Phone (for WhatsApp)<input id="q-phone" type="tel" value="${esc(d.phone)}" placeholder="050 123 4567"></label></div>
+    <div class="grid2"><label class="f">Reference (client or company)<input id="q-client" value="${esc(d.client)}" placeholder="Mr. Ahmed / ABC Trading"></label><label class="f">Phone (for WhatsApp)<input id="q-phone" type="tel" value="${esc(d.phone)}" placeholder="+971 50 123 4567"></label></div>
     <div class="grid2"><label class="f">From date<input id="q-date" type="date" value="${d.from.slice(0, 10)}"></label><label class="f">Time<input id="q-time" type="time" value="${tOf(d.from)}"></label></div>
     <div class="grid3"><label class="f">Price per<select id="q-rt"><option value="day" ${per === 'day' ? 'selected' : ''}>Day</option><option value="month" ${per === 'month' ? 'selected' : ''}>Month</option></select></label>
       <label class="f">${per === 'day' ? 'Days' : 'Months'}<input id="q-len" type="number" inputmode="numeric" min="1" value="${per === 'day' ? d.days : d.months}"></label>
@@ -10175,8 +10201,10 @@ function viewGarage() {
   const open = [...S.garage.values()].filter(g => !isNrm(g)).filter(match).sort((a, b) => a.inAt.localeCompare(b.inAt));
   const hist = (S.garageAll || []).filter(g => !isNrm(g)).filter(match);
   const cost = hist.reduce((s, g) => s + (+g.actualCost || 0), 0);
-  const html = `<div class="toolbar"><button class="btn primary" data-act="garagein">Send a car to garage</button></div>
-    <div class="seg left" role="group" aria-label="Show"><button class="${tab === 'in' ? 'on' : ''}" data-act="gartab" data-t="in">In garage ${moveCount('garage')}</button><button class="${tab === 'hist' ? 'on' : ''}" data-act="gartab" data-t="hist">History</button></div>
+  if (tab === 'list') { const v = viewGarages(); return { ...v, title: 'Garage', html: `<div class="toolbar"><button class="btn" data-act="garagein">Send a car to garage</button></div>
+    <div class="seg left" role="group" aria-label="Show"><button data-act="gartab" data-t="in">In garage ${moveCount('garage')}</button><button class="on" data-act="gartab" data-t="list">Garages ${(S.garages || []).filter(g => g.active !== false).length}</button><button data-act="gartab" data-t="hist">History</button></div>` + v.html }; }
+  const html = `<div class="toolbar"><button class="btn primary" data-act="garagein">Send a car to garage</button>${isStaff() ? '<button class="btn" data-act="gar-edit" data-id="">＋ New garage</button>' : ''}</div>
+    <div class="seg left" role="group" aria-label="Show"><button class="${tab === 'in' ? 'on' : ''}" data-act="gartab" data-t="in">In garage ${moveCount('garage')}</button>${isStaff() ? `<button class="${tab === 'list' ? 'on' : ''}" data-act="gartab" data-t="list">Garages ${(S.garages || []).filter(g => g.active !== false).length}</button>` : ''}<button class="${tab === 'hist' ? 'on' : ''}" data-act="gartab" data-t="hist">History</button></div>
     <label class="f">Search by plate, garage or GRG number<input id="gar-q" type="search" value="${esc(q)}" placeholder="9185"></label>
     ${tab === 'in' ? (open.length ? open.map(garageRow).join('') : `<div class="empty"><h3>${q ? 'No car in the garage matches' : 'No cars in the garage'}</h3><p>Cars you send for repair or service show here until they're back.</p></div>`)
       : !S.garageAll ? loading() : `<p class="small muted" style="margin:10px 0 0">${hist.length} garage visit${hist.length === 1 ? '' : 's'}${isStaff() ? `, actual cost AED ${money(cost)}` : ''}</p>${hist.map(garageRow).join('') || '<div class="empty"><h3>No garage history yet</h3></div>'}`}`;
