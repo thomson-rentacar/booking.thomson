@@ -406,6 +406,7 @@ div.car-tile{cursor:default}
 .gj-t{table-layout:fixed;width:100%}.gj-t td{vertical-align:middle}.gj-t td small{display:block;font-size:11.5px;color:#6B7280;margin-top:1px}.gj-t .c{text-align:center}
 .pl-left{font-weight:700;color:#15803D!important}.pl-soon{color:#B45309!important}.pl-exp{color:#B42318!important}
 .gj-rem{white-space:normal;color:#8A6A26!important}.jr-rem{margin-top:10px;border:1px solid #E3CD92;background:#FFFBEB;border-radius:10px;padding:8px 12px}.jr-rem p{margin:4px 0}.jr-rem em{font-size:12px;color:#6B7280}
+tr.pi-pend td{background:#FDECEC!important;color:#8A1414}tr.pi-pend td:first-child{box-shadow:inset 4px 0 0 #D92D20}tr.pi-pend:hover td{background:#FAD7D7!important}
 .km-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.km-box{border-radius:10px;padding:8px 12px;border:1.5px solid;display:flex;flex-direction:column;gap:3px}
 .km-box>span{font-size:12px;font-weight:800;letter-spacing:.04em}.km-box>span small{font-weight:600;letter-spacing:0}.km-box b{font-size:20px}.km-box>small{font-size:11.5px;color:#6B7280}.km-box input{font-size:17px;font-weight:700}
 .km-box.km-in{background:#FFF7ED!important;border:1.5px solid #F5B971!important}.km-in>span{color:#9A3412}.km-box.km-out{background:#ECFDF3!important;border:1.5px solid #86D3A6!important}.km-out>span{color:#166534}.km-box input{background:#fff}
@@ -1929,7 +1930,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '5.11.2';
+const APP_VERSION = '5.12.0';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -4035,8 +4036,32 @@ function histSummaryHtml(b) {
 /* 4.66: payment / receipt at any time — numbered Rcpt-YEAR-001 (restarts each year), shown under Charges, with a receipt PDF */
 function rcptSave(b, id, p) {
   return db.doc('receipts/' + p.rcpt.replace(/[\/#?]/g, '-')).set({ rcpt: p.rcpt, bookingId: id, ref: b.ref || '', ra: b.oldRef || '', client: b.clientName || '', plate: b.plate || '', car: b.carName || '',
-    amount: +p.amount || 0, method: p.method || '', date: String(p.at || '').slice(0, 10), at: p.at || '', by: p.by || '', stage: p.stage || 'receipt', note: p.note || '', createdAt: FV.serverTimestamp() }).catch(e => console.warn('receipt list', e));
+    amount: +p.amount || 0, method: p.method || '', date: String(p.at || '').slice(0, 10), at: p.at || '', by: p.by || '', stage: p.stage || 'receipt', note: p.note || '', ...(p.piId ? { piId: p.piId, piNo: p.piNo || '' } : {}), ...(p.ref ? { ref2: p.ref } : {}), createdAt: FV.serverTimestamp() }).catch(e => console.warn('receipt list', e));
 }
+/* 5.12.0: every payment is a receipt. A receipt can be allocated to a pending proforma invoice —
+   the invoice then shows the payment with the receipt no., and its balance goes down. */
+const PI_M2C = m => { const t = String(m || '').toLowerCase(); return /card|link/.test(t) ? 'card' : /bank|transfer|tfr/.test(t) ? 'bank' : /cheq|chq/.test(t) ? 'cheque' : 'cash'; };
+const PI_C2M = { cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' };
+async function piReady() { piListen(); for (let i = 0; i < 20 && !S.pis; i++) await new Promise(r => setTimeout(r, 150)); return S.pis || []; }
+function piPendingFor(b) { return (S.pis || []).filter(x => x.status !== 'cancelled' && !x.deleted && (x.bookingId === b.id || (b.oldRef && String(x.raNumber || '') === String(b.oldRef)))).map(x => ({ inv: x, bal: Math.round(piCalc(x).balance * 100) / 100 })).filter(x => x.bal > 0.005).sort((a, z) => String(a.inv.date).localeCompare(String(z.inv.date))); }
+async function piBookingOf(inv) {
+  if (inv.bookingId) { const b = getB(inv.bookingId); if (b) return b; try { const d = await db.doc('bookings/' + inv.bookingId).get(); if (d.exists) { const x = { id: d.id, ...d.data() }; S.cache.set(x.id, x); return x; } } catch (e) { } }
+  const ra = String(inv.raNumber || '').trim(); if (!ra) return null;
+  const loc = [...S.active.values(), ...(S.rnClosed || [])].find(b => String(b.oldRef || '') === ra); if (loc) return loc;
+  try { const q = await db.collection('bookings').where('oldRef', '==', ra).limit(1).get(); if (!q.empty) { const x = { id: q.docs[0].id, ...q.docs[0].data() }; S.cache.set(x.id, x); return x; } } catch (e) { }
+  return null;
+}
+/* put / change / take off a receipt's payment line on its invoice */
+async function piRcptLine(piId, rcpt, line) {
+  await piReady(); const inv = piById(piId) || (S.pis || []).find(x => (x.payments || []).some(p => p.rcpt === rcpt)); if (!inv) return;
+  let pays = (inv.payments || []).filter(p => p.rcpt !== rcpt); if (line) pays = [...pays, { id: piUid('pp'), rcpt, ...line }];
+  const n = { ...inv, payments: pays }, bal = piCalc(n).balance;
+  if (bal <= 0.005 && n.status !== 'paid') { n.status = 'paid'; n.paidAt = new Date().toISOString(); n.paidOn = (line && line.date) || todayIso(); }
+  else if (bal > 0.005 && n.status === 'paid') { n.status = 'issued'; n.paidAt = ''; n.paidOn = ''; }
+  await piWrite(n);
+}
+/* 5.12.0: phone on printed documents is masked — "+971 50 123 4567" → "+97150******7" */
+function maskPhone(v) { const n = uaePhone(v || ''); const d = String(n).replace(/[^\d+]/g, ''); if (d.length < 7) return v || ''; const keep = d.startsWith('+971') ? 6 : 4; return d.slice(0, keep) + '*'.repeat(Math.max(3, d.length - keep - 1)) + d.slice(-1); }
 async function rcptNext() {
   const yr = new Date().getFullYear(), k = 'rcpt' + yr, ref = db.doc('meta/counter');
   const n = await db.runTransaction(async tx => { const d = await tx.get(ref); const next = d.exists && d.data()[k] ? +d.data()[k] : 1; tx.set(ref, { [k]: next + 1 }, { merge: true }); return next; });
@@ -4070,22 +4095,29 @@ ACT.addpay = async ({ id }) => {
   const b = getB(id); if (!b) return;
   let f = S.fin.get(id); if (!f) { try { const d = await db.doc('finance/' + id).get(); f = d.exists ? d.data() : {}; } catch (e) { f = {}; } }
   const due = r2(r2(estimate(b, f).gross + chargesGross(f)) - paidSoFar(f));
-  const now = nowLocal();
+  const now = nowLocal(); await piReady(); const pend = piPendingFor(b), pre = S.rcPi && pend.find(x => x.inv.id === S.rcPi) ? S.rcPi : pend.length === 1 ? pend[0].inv.id : ''; S.rcPi = null;
   const o = openSheet(`<h2>＋ Add payment / receipt</h2><p class="muted" style="margin:4px 0 0">${b.oldRef ? agrTitle(b) : esc(b.ref + ', ' + b.clientName)} · ${carLabel(b)}<br>Balance due <b>AED ${money(Math.max(0, due))}</b></p>
     <div class="grid2"><label class="f">Amount (AED)<input id="ap-a" type="number" inputmode="decimal" step="0.01" value="${due > 0 ? due : ''}"></label><label class="f">Date<input id="ap-d" type="date" value="${now.slice(0, 10)}" max="${now.slice(0, 10)}"></label></div>
     <div class="grid2"><label class="f">Method<select id="ap-m"><option value="cash">Cash</option><option value="card">Card</option><option value="bank">Bank transfer</option><option value="cheque">Cheque</option></select></label>
       <label class="f">Receipt no.<input id="ap-r" class="ro-auto" value="Rcpt-${new Date().getFullYear()}-… (automatic)" readonly tabindex="-1" aria-readonly="true"><span class="small muted">The next number is given on save</span></label></div>
+    ${pend.length ? `<label class="f">Allocate to invoice <span class="muted small">(${pend.length} pending)</span><select id="ap-pi"><option value="">— Agreement balance (not against an invoice)</option>${pend.map(x => `<option value="${esc(x.inv.id)}" data-bal="${x.bal}" ${x.inv.id === pre ? 'selected' : ''}>${esc(x.inv.number)} · ${esc(piDmy(x.inv.date))} · balance AED ${pi2(x.bal)}</option>`).join('')}</select></label>` : ''}
+    <label class="f">Reference <span class="muted small">(card slip, cheque no., transfer ref.)</span><input id="ap-ref" placeholder="e.g. ADCB TFR 22831"></label>
     <label class="f">Description <input id="ap-n" placeholder="e.g. rent for Dec, security deposit, traffic fine, cheque no. 123456"></label>
     <p class="err" id="ap-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ap-ok">Save receipt</button></div>`);
+  const piSel = o.querySelector('#ap-pi');
+  if (piSel) { const setA = () => { const op = piSel.selectedOptions[0]; if (op && op.dataset.bal) o.querySelector('#ap-a').value = op.dataset.bal; }; piSel.onchange = setA; if (pre) setA(); }
   o.querySelector('#ap-ok').onclick = async ev => {
     const a = r2(parseFloat(o.querySelector('#ap-a').value) || 0); if (!(a > 0)) { o.querySelector('#ap-err').textContent = 'Enter the amount received.'; return; }
+    const piId = piSel ? piSel.value : '', piX = piId ? pend.find(x => x.inv.id === piId) : null;
+    if (piX && a > piX.bal + 0.005 && !(await ask({ title: 'More than the invoice balance', text: `${esc(piX.inv.number)} has AED ${pi2(piX.bal)} left. Allocate AED ${money(a)} anyway?`, ok: 'Yes, save' }))) return;
     const d = o.querySelector('#ap-d').value || now.slice(0, 10);
     ev.target.disabled = true;
     try {
       const rcpt = await rcptNext();  /* 4.98: always automatic */
-      const p = { id: 'rc' + Date.now().toString(36), amount: a, method: o.querySelector('#ap-m').value, stage: 'receipt', by: S.me.name || '', at: d + 'T' + (d === now.slice(0, 10) ? now.slice(11, 16) : '12:00'), rcpt, note: o.querySelector('#ap-n').value.trim() };
+      const p = { id: 'rc' + Date.now().toString(36), amount: a, method: o.querySelector('#ap-m').value, stage: 'receipt', by: S.me.name || '', at: d + 'T' + (d === now.slice(0, 10) ? now.slice(11, 16) : '12:00'), rcpt, note: o.querySelector('#ap-n').value.trim() || (piX ? 'Against invoice ' + piX.inv.number : ''), ref: (o.querySelector('#ap-ref') || {}).value ? o.querySelector('#ap-ref').value.trim() : '', ...(piX ? { piId: piX.inv.id, piNo: piX.inv.number } : {}) };
       await db.doc('finance/' + id).set({ payments: FV.arrayUnion(p) }, { merge: true });
       await rcptSave(b, id, p); S.rcAll = null; S.rcFor = null; S.rcTodayD = null;
+      if (piX) { try { await piRcptLine(piX.inv.id, rcpt, { date: d, amount: a, method: PI_C2M[p.method] || p.method, ref: [rcpt, p.ref].filter(Boolean).join(' · ') }); } catch (x) { toast('Receipt saved, but the invoice could not be updated: ' + friendlyError(x)); } }
       try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${rcpt}: AED ${money(a)} ${p.method}` }) }); } catch (x) { }
       closeSheet(); toast(`✓ ${rcpt} saved · AED ${money(a)}`, 'ok');
       if (await ask({ title: `Receipt ${esc(rcpt)}`, text: 'Print it or send it to the client now?', ok: '🧾 Open receipt' })) ACT['rcpt-view']({ id, r: rcpt });
@@ -4098,7 +4130,7 @@ ACT['rcpt-view'] = async ({ id, r }) => {
   const p = (f.payments || []).find(x => x.rcpt === r) || (f.voidPayments || []).find(x => x.rcpt === r); if (!p) return toast('Receipt not found.');
   const M = { cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' }, tot = r2(estimate(b, f).gross + chargesGross(f)), paid = paidSoFar(f);
   const per = `${esc(fmtDate(String(b.deliveredAt || b.deliveryAt || '').slice(0, 10)))} – ${esc(fmtDate(String(b.pickedUpAt || b.pickupAt || '').slice(0, 10)))}`, bal = Math.max(0, r2(tot - paid));
-  doPrint(`${printHeader('Receipt voucher', `${p.rcpt} · ${fmtDate(String(p.at || '').slice(0, 10))}`)}
+  doPrint(`${printHeader('Receipt voucher', '')}
     <style>.rv-doc{position:relative}.rv-wm{position:absolute;left:50%;top:50%;width:66%;transform:translate(-50%,-50%);opacity:.07;pointer-events:none;z-index:0}.rv-doc>*:not(.rv-wm):not(.rv-void){position:relative;z-index:1}
     .rv-void{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-12deg);border:3px double #C8102E;color:#C8102E;font-size:28px;font-weight:900;letter-spacing:.14em;padding:4px 16px;border-radius:8px;opacity:.7;z-index:2;white-space:nowrap}
     .rv-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 4px;font-size:12px;color:#5b6472}.rv-meta b{color:#16324F;font-size:13px}
@@ -4112,12 +4144,12 @@ ACT['rcpt-view'] = async ({ id, r }) => {
     .rv-sum span{display:block;font-size:10.5px;color:#5b6472}.rv-sum b{display:block;font-size:14px;margin-top:3px}.rv-h{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#16324F;margin:0 0 6px}</style>
     <div class="rv-doc">${LOGO_URL ? `<img class="rv-wm" src="${esc(LOGO_URL)}" alt="">` : ''}${p.void ? `<div class="rv-void">CANCELLED</div>` : ''}
     <div class="rv-meta"><span>Receipt no. <b>${esc(p.rcpt)}</b></span><span>Date <b>${esc(fmtDate(String(p.at || '').slice(0, 10)))}</b></span>${p.void ? `<span style="color:#C8102E">Cancelled ${esc(fmtDate(String(p.voidAt || '').slice(0, 10)))}${p.voidWhy ? ' — ' + esc(p.voidWhy) : ''}</span>` : ''}</div>
-    <div class="rv-top"><div class="rv-from"><span>Received from</span><b>${esc(b.clientName || '')}</b>${b.clientPhone ? `<em>${esc(b.clientPhone)}</em>` : ''}</div>
+    <div class="rv-top"><div class="rv-from"><span>Received from</span><b>${esc(b.clientName || '')}</b></div>
       <div class="rv-amt"><span>Amount in AED</span><b>${money(p.amount)}</b></div></div>
     <p style="margin:-6px 0 12px;font-size:11.5px;color:#5b6472;text-align:right"><i>${esc(aedWords(p.amount))}</i></p>
     <table class="rv-t"><tr><th>Payment method</th><td>${esc(M[p.method] || p.method || '')}${p.ref ? ` · ref ${esc(p.ref)}` : ''}</td></tr>
       <tr><th>Description</th><td>${esc(p.note || 'Rental charges')}</td></tr>
-      <tr><th>${b.oldRef ? 'Rental agreement' : 'Booking'}</th><td>${esc(b.oldRef || b.ref)}</td></tr>
+      <tr><th>${b.oldRef ? 'Rental agreement' : 'Booking'}</th><td>${esc(b.oldRef || b.ref)}</td></tr>${p.piNo ? `<tr><th>Against invoice</th><td>${esc(p.piNo)}</td></tr>` : ''}
       <tr><th>Vehicle</th><td>${esc(b.plate || '')} · ${esc(b.carName || '')}</td></tr>
       <tr><th>Rental period</th><td>${per}</td></tr></table>
     <div class="rv-h">Payment summary</div>
@@ -5675,6 +5707,7 @@ ACT['rc-edit'] = async ({ id, r }) => {
       const np = list.find(x => x.rcpt === r);
       await db.doc(rcDocId(r)).set({ amount: a, method: np.method, ref: np.ref, note: np.note, date: d, at: np.at, editedBy: S.me.name, editedAt: nowLocal() }, { merge: true });
       try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${r} changed: AED ${money(p.amount)} → ${money(a)}` }) }); } catch (x) { }
+      if (np.piId) { try { await piRcptLine(np.piId, r, { date: d, amount: a, method: PI_C2M[np.method] || np.method, ref: [r, np.ref].filter(Boolean).join(' · ') }); } catch (x) { } }
       toast(`${r} updated.`, 'ok'); rcAfter(r, { amount: a, method: np.method, ref: np.ref, note: np.note, date: d, at: np.at, editedBy: S.me.name });
     } catch (e) { ev.target.disabled = false; $('#re-err').textContent = friendlyError(e); }
   };
@@ -5689,7 +5722,8 @@ ACT['rc-void'] = async ({ id, r }) => {
     await db.doc('finance/' + id).update({ payments: (f.payments || []).filter(x => x.rcpt !== r), voidPayments: FV.arrayUnion(vp) });
     await db.doc(rcDocId(r)).set({ void: true, voidAt: vp.voidAt, voidBy: S.me.name, voidWhy: why }, { merge: true });
     try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${r} cancelled (AED ${money(p.amount)}): ${why}` }) }); } catch (x) { }
-    toast(`${r} cancelled. AED ${money(p.amount)} is back as balance due.`, 'ok'); rcAfter(r, { void: true, voidAt: vp.voidAt, voidBy: S.me.name, voidWhy: why });
+    if (p.piId) { try { await piRcptLine(p.piId, r, null); } catch (x) { } }
+    toast(`${r} cancelled. AED ${money(p.amount)} is back as balance due${p.piNo ? ' (and on ' + p.piNo + ')' : ''}.`, 'ok'); rcAfter(r, { void: true, voidAt: vp.voidAt, voidBy: S.me.name, voidWhy: why });
   } catch (e) { toast(friendlyError(e)); }
 };
 ACT['rc-del'] = ({ id, r }) => {
@@ -5708,6 +5742,7 @@ ACT['rc-del'] = ({ id, r }) => {
     try {
       const f = await rcFin(id), p = (f.payments || []).find(x => x.rcpt === r);
       await Promise.all([db.doc('finance/' + id).update({ payments: (f.payments || []).filter(x => x.rcpt !== r), voidPayments: (f.voidPayments || []).filter(x => x.rcpt !== r) }), db.doc(rcDocId(r)).delete()]);
+      if (p && p.piId) { try { await piRcptLine(p.piId, r, null); } catch (x) { } }
       db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${r} deleted${p ? ` (AED ${money(p.amount)})` : ''}` }) }).catch(() => { });
     } catch (e) { S.rcList = keep.list; S.rcAll = keep.all; render(); toast(`${r} could not be deleted: ${friendlyError(e)}`); }
   };
@@ -8218,7 +8253,7 @@ function piDocHtml(inv) {
     <div class="pi-meta">
       <div class="pi-bx"><h4>Bill To</h4><div class="pi-name">${esc(inv.customerName || '—')}</div>
         ${inv.hirerName && hk(inv.hirerName) !== hk(inv.customerName) ? `<div class="pi-hirer">Hirer: <b>${esc(inv.hirerName)}</b></div>` : ''}
-        <div class="pi-kv"><span>Address</span><b>${esc(inv.customerAddress || '—')}</b><span>Phone</span><b>${esc(inv.customerPhone || '—')}</b><span>Customer TRN</span><b>${esc(inv.customerTrn || '—')}</b></div></div>
+        <div class="pi-kv"><span>Address</span><b>${esc(inv.customerAddress || '—')}</b><span>Phone</span><b>${esc(maskPhone(inv.customerPhone) || '—')}</b><span>Customer TRN</span><b>${esc(inv.customerTrn || '—')}</b></div></div>
       <div class="pi-bx"><h4>Invoice Details</h4><div class="pi-kv"><span>Proforma No.</span><b class="pi-no">${esc(inv.number || 'Draft')}</b><span>Date</span><b>${piDate(inv.date)}</b><span>Valid until</span><b>${piDate(inv.validUntil)}</b><span>Agreement (RA#)</span><b>${esc(inv.raNumber || '—')}</b><span>Prepared by</span><b>${esc(inv.createdBy || S.me.name || '—')}</b></div></div>
     </div>
     <div class="pi-rent"><div><span>Vehicle</span><b>${esc(inv.vehicleName || '—')}</b></div><div><span>Plate No.</span><b>${inv.plate ? esc(formatPlateR(inv.plate)) : '—'}</b></div>
@@ -8226,7 +8261,7 @@ function piDocHtml(inv) {
     <table class="pi-items"><thead><tr><th style="width:26px">#</th><th>Description</th><th class="c" style="width:44px">Qty</th><th class="n" style="width:74px">Rate${k.lines.length && k.lines.every(l => l.incl || !pnum(l.vat)) && k.lines.some(l => l.incl) ? '<br><span style="font-weight:400;font-size:8.5px">incl. VAT</span>' : ''}</th><th class="n" style="width:82px">Amount<br><span style="font-weight:400;font-size:8.5px">excl. VAT</span></th><th class="c" style="width:52px">VAT</th><th class="n" style="width:66px">VAT Amt</th><th class="n" style="width:84px">Total</th></tr></thead>
       <tbody>${k.lines.map((l, i) => `<tr><td>${i + 1}</td><td>${esc((inv.rentMode === 'monthly' && l.rent ? String(l.description || '').replace(/\s*·\s*[\d.]+\s*days\)/i, ')') : l.description) || '—')}${l.detail && !(l.rent && !l.customDetail) ? `<span class="pi-sub pi-inl"> · ${esc(l.detail)}</span>` : ''}</td><td class="c">${pnum(l.qty) || ''}</td><td class="n">${pi2(l.rate)}</td><td class="n">${pi2(l.amount)}</td><td class="c nw">${pnum(l.vat)}%${l.incl && pnum(l.vat) ? '<span class="pi-sub"> incl.</span>' : ''}</td><td class="n">${l.vatAmount ? pi2(l.vatAmount) : '—'}</td><td class="n"><b>${pi2(l.total)}</b></td></tr>`).join('')}</tbody></table>
     <div class="pi-totals"><div><div class="pi-words"><span>Amount in words</span><b>${piWords(k.total)}</b></div>
-        ${k.payments.length ? `<table class="pi-pay"><thead><tr><th>Payment received</th><th>Method / Ref.</th><th class="n">Amount</th></tr></thead><tbody>${k.payments.map(pm => `<tr><td>${piDmy(pm.date)}</td><td>${esc([pm.method, pm.ref].filter(Boolean).join(' · ') || '—')}</td><td class="n">${pi2(pm.amount)}</td></tr>`).join('')}</tbody></table>` : ''}</div>
+        ${k.payments.length ? `<table class="pi-pay"><thead><tr><th>Payment received</th><th>Receipt no.</th><th>Method / Ref.</th><th class="n">Amount</th></tr></thead><tbody>${k.payments.map(pm => `<tr><td>${piDmy(pm.date)}</td><td><b>${esc(pm.rcpt || '—')}</b></td><td>${esc([pm.method, String(pm.ref || '').replace(pm.rcpt || '§', '').replace(/^\s*·\s*/, '')].filter(Boolean).join(' · ') || '—')}</td><td class="n">${pi2(pm.amount)}</td></tr>`).join('')}</tbody></table>` : ''}</div>
       <table class="pi-tot"><tbody><tr><td>Subtotal (excl. VAT)</td><td>${pi2(k.sub)}</td></tr><tr><td>VAT 5%</td><td>${pi2(k.vat)}</td></tr><tr class="g"><td>Total (AED)</td><td>${pi2(k.total)}</td></tr>
         <tr><td>Less: ${k.payments.length ? 'payments received' : 'advance received'}</td><td>(${pi2(k.advance)})</td></tr><tr class="bal"><td>Balance Due (AED)</td><td>${pi2(k.balance)}</td></tr></tbody></table></div>
     <div class="pi-space"></div>
@@ -8278,7 +8313,7 @@ function viewInvoices() {
       <input id="pi-q" type="search" value="${esc(F.q)}" placeholder="Search number, customer, RA#, plate…">
     </div>
     <div class="pi-tw"><table class="lp-table pi-list"><thead><tr><th>Date</th><th>Proforma No.</th><th>Customer</th><th>RA#</th><th>Vehicle</th><th class="r">Total</th><th class="r">Paid</th><th class="r">Balance</th><th>Status</th><th>Remarks</th></tr></thead>
-      <tbody>${rows.map(({ i, k }) => { const c = PI_ST[piSt(i)]; return `<tr data-act="pi-view" data-id="${esc(i.id)}" class="${i.status === 'cancelled' ? 'pi-off' : ''}">
+      <tbody>${rows.map(({ i, k }) => { const c = PI_ST[piSt(i)]; return `<tr data-act="pi-view" data-id="${esc(i.id)}" class="${i.status === 'cancelled' ? 'pi-off' : k.balance > 0.005 ? 'pi-pend' : ''}" ${i.status !== 'cancelled' && k.balance > 0.005 ? `title="Pending — AED ${pi2(k.balance)} not received"` : ''}>
         <td class="nw">${piDmy(i.date)}</td><td class="nw"><b class="pi-num">${esc(i.number)}</b></td><td>${esc(i.customerName || '')}${i.hirerName && i.hirerName.trim().toUpperCase() !== String(i.customerName || '').trim().toUpperCase() ? `<div class="pi-s2">Hirer: ${esc(i.hirerName)}</div>` : ''}</td>
         <td class="nw">${esc(i.raNumber || '—')}</td><td>${esc(i.vehicleName || '—')}${i.plate ? `<div class="pi-s2">${esc(formatPlateR(i.plate))}</div>` : ''}</td>
         <td class="r nw">${pi2(k.total)}</td><td class="r nw">${pi2(Math.min(k.advance, k.total))}</td><td class="r nw"><b>${i.status === 'cancelled' ? '—' : pi2(piIsPaid(i, k) ? 0 : Math.max(0, k.balance))}</b></td>
@@ -8360,12 +8395,16 @@ ACT['pi-mark'] = async ({ id, s }) => {
   }
   try { await piWrite({ ...inv, status: s, [s + 'At']: new Date().toISOString() }); toast(`✓ ${inv.number} marked ${PI_ST[s][0]}`, 'ok'); ACT['pi-view']({ id }); } catch (e) { toast(friendlyError(e)); }
 };
-ACT['pi-pay'] = ({ id }) => {
-  const inv = piById(id); if (!inv) return; const k = piCalc(inv);
+ACT['pi-pay'] = async ({ id }) => {
+  /* 5.12.0: a payment on an invoice is always a receipt — saved on the agreement (RA#) and in Receipts, with its no. on the invoice */
+  const inv = piById(id); if (!inv) return; const b = await piBookingOf(inv);
+  if (b) { S.rcPi = inv.id; S.cache.set(b.id, b); return ACT.addpay({ id: b.id }); }
+  const k = piCalc(inv);
   const o = openSheet(`<h2>💵 Add payment</h2><p class="muted small">${esc(inv.number)} · ${esc(inv.customerName || '')} · balance due <b>AED ${pi2(k.balance)}</b></p>
+    <p class="warn small" style="margin:8px 0 0">This invoice is not linked to an agreement (RA#), so no receipt can be made. Edit the invoice and add the RA# to issue a receipt — or save the payment on the invoice only.</p>
     <div class="grid2"><label class="f">Date<input id="pp-d" type="date" value="${todayIso()}"></label><label class="f">Amount (AED)<input id="pp-a" type="number" inputmode="decimal" step="0.01" value="${k.balance > 0 ? Math.round(k.balance * 100) / 100 : ''}"></label></div>
     <div class="grid2"><label class="f">Method<select id="pp-m"><option value="">—</option>${PI_METHODS.map(m => `<option>${m}</option>`).join('')}</select></label><label class="f">Reference / note<input id="pp-r" placeholder="optional"></label></div>
-    <p class="err" id="pp-err"></p><div class="btnrow"><button class="btn" data-act="pi-view" data-id="${esc(id)}">Back</button><button class="btn primary" id="pp-ok">Save payment</button></div>`);
+    <p class="err" id="pp-err"></p><div class="btnrow"><button class="btn" data-act="pi-view" data-id="${esc(id)}">Back</button><button class="btn" data-act="pi-edit" data-id="${esc(id)}">✎ Add RA#</button><button class="btn primary" id="pp-ok">Save on invoice only</button></div>`);
   o.querySelector('#pp-ok').onclick = async ev => {
     const a = pnum(o.querySelector('#pp-a').value); if (!a) { o.querySelector('#pp-err').textContent = 'Enter the amount.'; return; }
     ev.target.disabled = true;
