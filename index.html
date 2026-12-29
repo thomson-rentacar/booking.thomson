@@ -1931,7 +1931,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '5.12.2';
+const APP_VERSION = '5.12.3';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -4177,7 +4177,7 @@ ACT.addcharge = ({ id }) => {
   const sum = () => { const r = chargeRows(f0, readCharges(o, 'ac', 'later')); o.querySelector('#ac-sum').innerHTML = r.length ? r.map(x => `<div class="r"><span>${esc(x.label)}</span><span>AED ${money(x.gross)}</span></div>`).join('') + `<div class="r t"><span>Charges total</span><strong>AED ${money(r.reduce((s, x) => s + x.gross, 0))}</strong></div>` : '<div class="r">Enter an amount.</div>'; };
   wireCharges(o, 'ac', sum); sum();
   o.querySelector('#ac-save').onclick = async ev => {
-    const items = readCharges(o, 'ac', 'later');
+    const items = readCharges(o, 'ac', 'later').map((c, n) => ({ ...c, cid: 'ch' + Date.now().toString(36) + n }));
     if (!items.length) { o.querySelector('#ac-err').textContent = 'Enter at least one amount.'; return; }
     if (items.some(c => c.type === 'other' && !c.label)) { o.querySelector('#ac-err').textContent = 'Give the "Other" charge a name.'; return; }
     ev.target.disabled = true;
@@ -4186,7 +4186,8 @@ ACT.addcharge = ({ id }) => {
       batch.update(db.doc('finance/' + id), { extras: FV.arrayUnion(...items) });
       batch.update(db.doc('bookings/' + id), { updatedAt: FV.serverTimestamp(), updatedBy: S.me.name, log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Charge added: ${items.map(c => `${chargeName(c)} AED ${money(c.amount)}`).join(', ')}` }) });
       await batch.commit();
-      const f = S.fin.get(id); if (f) f.extras = [...(f.extras || []), ...items];
+      /* 5.12.3: the live listener has usually added them already — only add what is still missing (this was doubling charges) */
+      const f = S.fin.get(id); if (f) { const have = new Set((f.extras || []).map(x => x.cid).filter(Boolean)); f.extras = [...(f.extras || []), ...items.filter(x => !have.has(x.cid))]; }
       closeSheet(); toast(`${items.length} charge${items.length === 1 ? '' : 's'} added.`); render();
     } catch (e) { ev.target.disabled = false; o.querySelector('#ac-err').textContent = friendlyError(e); }
   };
@@ -5651,7 +5652,7 @@ function viewReceipts() {
       <td><b>${esc(r.client)}</b>${r.void && r.voidWhy ? `<small>${esc(r.voidWhy)}</small>` : r.note ? `<small>${esc(r.note)}</small>` : ''}</td>
       <td class="nw"><a href="#/booking/${esc(r.bookingId)}">${esc(r.ra || r.ref)}</a>${r.stage && r.stage !== 'receipt' ? `<small>at ${esc(r.stage)}</small>` : ''}</td><td class="nw">${esc(r.plate)}</td>
       <td class="nw">${esc(M[r.method] || r.method)}${r.ref ? `<small>${esc(r.ref)}</small>` : ''}</td><td class="nw">${esc(r.by)}</td><td class="r nw"><b>${money(r.amount)}</b></td>
-      <td class="r svl-act"><button class="btn sm" data-act="rcpt-view" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" title="View / print / WhatsApp">🧾</button>${!r.void && rcCanEdit(r) ? `<button class="btn sm" data-act="rc-edit" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}">✎ Edit</button>` : ''}${!r.void && isAdmin() ? `<button class="btn sm" data-act="rc-void" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}">⊘ Cancel</button>` : ''}${isAdmin() ? `<button class="btn sm danger-t" data-act="rc-del" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" title="Delete">🗑</button>` : ''}</td></tr>`;
+      <td class="r svl-act"><button class="btn sm" data-act="rcpt-view" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" title="View / print / WhatsApp">🧾</button>${!r.void && rcCanEdit(r) ? `<button class="btn sm" data-act="rc-edit" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}">✎ Edit</button>` : ''}${!r.void && isStaff() ? `<button class="btn sm" data-act="rc-void" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}">⊘ Cancel</button>` : ''}${isAdmin() ? `<button class="btn sm danger-t" data-act="rc-del" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" title="Delete">🗑</button>` : ''}</td></tr>`;
   const body = list.map(row).join('');  /* 4.93: plain list — filter by month / day / method / staff / search on top */
   const table = `<table class="svl rc-tbl"><colgroup><col style="width:8.5%"><col style="width:13%"><col style="width:17%"><col style="width:9%"><col style="width:7.5%"><col style="width:8%"><col style="width:11%"><col style="width:8%"><col style="width:18%"></colgroup>
     <thead><tr><th>Date</th><th>Receipt</th><th>Client</th><th>RA# / booking</th><th>Car</th><th>Method</th><th>Received by</th><th class="r">Amount AED</th><th class="r">Actions</th></tr></thead><tbody>${body}</tbody>
@@ -5685,12 +5686,13 @@ function viewReceipts() {
 ACT['rc-print'] = () => S.rcPrint && S.rcPrint();
 /* 4.91: receipt edit / cancel / delete */
 const rcDocId = r => 'receipts/' + String(r).replace(/[\/#?]/g, '-');
-const rcCanEdit = r => isAdmin() || (r && r.by === S.me.name && String(r.date || r.at || '').slice(0, 10) === todayStr());
+/* 5.12.3: every team member can edit or cancel a receipt (with a reason, kept in the log); delete stays admin + PIN */
+const rcCanEdit = r => isStaff();
 async function rcFin(bookingId) { const d = await db.doc('finance/' + bookingId).get(); return d.exists ? d.data() : {}; }
 function rcAfter(r, patch) { [S.rcList, S.rcAll].forEach(l => (l || []).forEach(x => { if (x.rcpt === r && patch) Object.assign(x, patch); })); S.rcTodayD = null; S.fin && S.fin.clear && S.fin.clear(); closeSheet(); render(); }
 ACT['rc-edit'] = async ({ id, r }) => {
   const f = await rcFin(id), p = (f.payments || []).find(x => x.rcpt === r); if (!p) return toast('Receipt not found (it may be cancelled).');
-  const row = { by: p.by, date: String(p.at || '').slice(0, 10) }; if (!rcCanEdit(row)) return toast('Only the admin can change this receipt (staff can edit their own receipts on the same day).');
+  const row = { by: p.by, date: String(p.at || '').slice(0, 10) }; if (!rcCanEdit(row)) return toast('You cannot change receipts.');
   const M = { cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' };
   openSheet(`<h2>✎ Edit receipt ${esc(r)}</h2><p class="small muted" style="margin:4px 0 0">Received by ${esc(p.by || '')} · ${esc(fmtDT(p.at))}</p>
     <div class="grid2"><label class="f">Amount (AED)<input id="re-a" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(String(p.amount))}"></label><label class="f">Date<input id="re-d" type="date" value="${esc(String(p.at || '').slice(0, 10))}"></label></div>
@@ -5714,7 +5716,7 @@ ACT['rc-edit'] = async ({ id, r }) => {
   };
 };
 ACT['rc-void'] = async ({ id, r }) => {
-  if (!isAdmin()) return toast('Only the admin can cancel a receipt.');
+  if (!isStaff()) return toast('You cannot cancel receipts.');
   const why = await ask({ title: `Cancel receipt ${esc(r)}?`, text: 'The amount comes off what the client has paid (it goes back to balance due). The receipt number is kept and shows as <b>CANCELLED</b>.', ok: 'Cancel receipt', input: { label: 'Reason', placeholder: 'e.g. made by mistake at closing', required: 'Enter the reason.' } });
   if (why == null) return;
   try {
