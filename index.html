@@ -406,7 +406,9 @@ div.car-tile{cursor:default}
 .gj-t{table-layout:fixed;width:100%}.gj-t td{vertical-align:middle}.gj-t td small{display:block;font-size:11.5px;color:#6B7280;margin-top:1px}.gj-t .c{text-align:center}
 .pl-left{font-weight:700;color:#15803D!important}.pl-soon{color:#B45309!important}.pl-exp{color:#B42318!important}
 .gj-rem{white-space:normal;color:#8A6A26!important}.jr-rem{margin-top:10px;border:1px solid #E3CD92;background:#FFFBEB;border-radius:10px;padding:8px 12px}.jr-rem p{margin:4px 0}.jr-rem em{font-size:12px;color:#6B7280}
-.gj-no{font-weight:800;display:block}.gj-act{white-space:nowrap}.gj-act .btn{margin-left:3px;padding:3px 8px}.gj-days{font-size:16px}.gj-wait{color:#B45309}.gj-row-open td{background:#FFFBEB}
+.gj-one{min-width:1100px}.gj-one td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:9px;padding-bottom:9px}.gj-one .gj-stamp{margin-top:0;vertical-align:1px}.gj-no1{font-weight:800}
+.gj-no{font-weight:800;display:block}.gj-link{color:var(--navy,#0B3D6E);text-decoration:underline}tr[data-pdf]{cursor:pointer}tr[data-pdf]:hover td{background:#F2F6FB}
+.chips-row{display:flex;gap:6px;flex-wrap:wrap}.chip-f{border:1px solid #CBD3DD;background:#fff;border-radius:16px;padding:4px 12px;font-size:12.5px;cursor:pointer}.chip-f span{color:#6B7280;margin-left:2px}.chip-f.on{background:#0F2547;color:#fff;border-color:#0F2547}.chip-f.on span{color:#C9D3E0}.gj-act{white-space:nowrap}.gj-act .btn{margin-left:3px;padding:3px 8px}.gj-days{font-size:16px}.gj-wait{color:#B45309}.gj-row-open td{background:#FFFBEB}
 .gj-stamp{display:inline-block;margin-top:3px;border:2px double currentColor;border-radius:5px;padding:0 6px;font-size:10px;font-weight:800;letter-spacing:.08em;transform:rotate(-4deg)}
 .gj-open{color:#15803D}.gj-closed{color:#1F5FBF}
 .gj-big{margin-top:0;font-size:20px;padding:4px 12px;border-width:3px;transform:rotate(-8deg);background:rgba(255,255,255,.75);text-align:center;line-height:1.1}.gj-big small{display:block;font-size:10.5px;letter-spacing:.02em;font-weight:700}
@@ -1923,7 +1925,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '5.10.3';
+const APP_VERSION = '5.11.1';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -5265,7 +5267,7 @@ function scCard(c) {
       <table class="sc-t"><colgroup><col style="width:5%"><col style="width:25%"><col style="width:12%"><col style="width:13%"><col style="width:12%"><col style="width:14%"><col style="width:12%"><col></colgroup><thead><tr><th>#</th><th>Type</th><th class="r">Due at KM</th><th>Done</th><th class="r">Done at KM</th><th>Date</th><th>Job</th>${isStaff() ? '<th></th>' : ''}</tr></thead><tbody>
       ${(ct.items || []).map((x, k) => `<tr class="${x.done ? 'sc-done' : ''}"><td>${k + 1}</td><td>${esc(x.type)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</td><td class="r">${x.dueKm ? money0(x.dueKm) : '—'}</td>
         <td>${x.done ? (x.done.st === 'garage' ? '☑ <span class="chip pickup">in garage</span>' : '☑') : '☐'}</td><td class="r">${x.done ? money0(x.done.kmOut || x.done.km || 0) || '—' : ''}</td><td>${x.done ? esc(fmtDate(x.done.closed || x.done.date)) : ''}</td>
-        <td>${x.done && x.done.gid ? `<a href="#/job/${esc(x.done.gid)}">${esc(x.done.job || '')}</a>` : x.done ? '<span class="muted small">by hand</span>' : ''}</td>
+        <td>${x.done && x.done.gid ? `<a href="javascript:void 0" data-act="job-view" data-id="${esc(x.done.gid)}">${esc(x.done.job || '')}</a>` : x.done ? '<span class="muted small">by hand</span>' : ''}</td>
         ${isStaff() ? `<td class="r">${!x.done ? `<button class="btn sm" data-act="sc-tick" data-car="${c.id}" data-i="${ci}" data-k="${k}">✓ Tick</button>` : adm ? `<button class="btn sm" data-act="sc-untick" data-car="${c.id}" data-i="${ci}" data-k="${k}" title="Untick">↺</button>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table>${ct.note ? `<p class="small muted" style="margin:6px 0 0">${esc(ct.note)}</p>` : ''}</div>`; }).join('');
   const wb = w && w.start ? `<div class="sc-box"><div class="sc-hd"><div><b>🛡 Warranty — ${esc(w.provider || '')}</b><div class="small muted">From ${esc(fmtDate(w.start))} · valid till <b>${esc(fmtDate(ws.end))}</b>${w.endKm ? ' or <b>' + money0(w.endKm) + ' km</b>' : ''}${ws.dLeft != null && ws.dLeft >= 0 ? ` · ${ws.dLeft} days left` : ''}${ws.kLeft != null && kmNow(c.id) && ws.kLeft >= 0 ? ` · ${money0(ws.kLeft)} km left` : ''}</div></div>
       <div class="sc-act">${ws.k === 'exp' ? '<span class="chip late">Expired</span>' : ws.k === 'soon' ? '<span class="chip pickup">Ending soon</span>' : '<span class="chip done">Valid</span>'}<button class="btn sm" data-act="w-print" data-car="${c.id}" title="Warranty report">📄</button>${adm ? `<button class="btn sm" data-act="w-edit" data-car="${c.id}">✎</button>` : ''}</div></div>
@@ -9653,7 +9655,7 @@ function viewService() {
         <td>${(() => { const b = v.lastBattery, bw = batWarn(b); return b ? `<b>${esc(fmtDate(b.date))}</b><small>${b.wTill ? (bw.k === 'exp' ? 'warranty ended' : '🛡 till ' + esc(fmtDate(b.wTill))) : esc(b.brand || '')}</small>` : '<span class="muted">—</span>'; })()}</td>
         <td>${wcCell(c)}</td>
         <td>${gar && !isNrm(gar) ? '<span class="chip pickup">In garage</span>' : chip(st)}${zz ? `<small title="${esc(st.v.svcSnoozeWhy || '')}">⏰ till ${esc(fmtDate(zz))}</small>` : ''}</td>
-        <td class="r svl-act">${gar ? `<a class="btn sm" href="#/job/${esc(gar.id)}">Job</a>` : `<button class="btn sm ${st.k === 'due' ? 'primary' : ''}" data-act="svc-send" data-car="${c.id}">Send</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}" title="Last service done">✓ Done</button><button class="btn sm" data-act="svc-menu" data-car="${c.id}" aria-label="More actions for ${esc(c.plate)}">⋯</button></td></tr>`; };
+        <td class="r svl-act">${gar ? `<button class="btn sm" data-act="job-view" data-id="${esc(gar.id)}">📄 Job</button>` : `<button class="btn sm ${st.k === 'due' ? 'primary' : ''}" data-act="svc-send" data-car="${c.id}">Send</button>`}<button class="btn sm" data-act="svc-done" data-car="${c.id}" title="Last service done">✓ Done</button><button class="btn sm" data-act="svc-menu" data-car="${c.id}" aria-label="More actions for ${esc(c.plate)}">⋯</button></td></tr>`; };
   const html = `${S.svcErr ? '<p class="warn">Service data is blocked by the database rules. The admin needs to publish the new Firestore rules (3.62), then reopen the app.</p>' : ''}
     <p class="small muted" style="margin:4px 0 10px">KM is updated from every delivery, return, garage job and NRM. Default: service every <strong>${money0(d.km)} km</strong>, reminder ${money0(d.warn)} km before. The KM decides; ${d.months} months is used only when a car's KM is not known, or when you set a date by hand. After a late service, use <b>⋯ → Set next service</b>.</p>
     <div class="toolbar">${isAdmin() ? '<button class="btn" data-act="svc-defaults">Default interval</button>' : ''}<button class="btn" data-act="svc-import">Import old records</button><a class="btn" href="#/contracts">🧾 Service contracts &amp; warranty</a><a class="btn" href="#/garages">Garages</a></div>
@@ -9864,8 +9866,50 @@ function viewJob(id) {
   if (!S.job || S.job.id !== id) { S.job = null; loadJob(id).then(render).catch(onErr); return { title: 'Garage job', back: '#/garage', html: loading() }; }
   const g = S.job; if (g.missing) return { title: 'Garage job', back: '#/garage', html: '<div class="empty"><h3>Job not found</h3></div>' };
   const html = `<section class="card jr-card">${jobReportHtml(g)}<div class="btnrow">${isAdmin() ? `<button class="btn danger-t" data-act="job-del" data-id="${g.id}">🗑 Delete</button>` : ''}${isStaff() ? `<button class="btn" data-act="job-type" data-id="${g.id}">✎ Edit</button>` : ''}<button class="btn primary" data-act="job-pdf" data-id="${g.id}">Report PDF</button><a class="btn" href="#/car/${g.carId}">Car history</a>${g.status === 'open' ? `<button class="btn good" data-act="garageout" data-car="${g.carId}">Close job</button>` : ''}</div></section>`;
-  return { title: `Garage job ${g.no}`, back: S.listHash && /garage|service|car/.test(S.listHash) ? S.listHash : '#/garage', html, wide: true };
+  return { title: `Garage job ${g.no}`, back: S.jobBack || (S.listHash && /garage|service|car/.test(S.listHash) ? S.listHash : '#/garage'), html, wide: true };
 }
+/* 5.11.0: tap a garage visit anywhere → its job report opens straight as a PDF preview (you stay on the same screen) */
+ACT['job-view'] = async ({ id }) => {
+  let g = (S.garageAll || []).find(x => x.id === id) || (S.garage && S.garage.get ? S.garage.get(id) : null) || ((S.hist && S.hist.garage) || []).find(x => x.id === id);
+  if (!g) { try { const d = await db.doc('garage/' + id).get(); g = d.exists ? { id, ...d.data() } : null; } catch (e) { } }
+  if (!g) return toast('Job not found.');
+  const long = (g.lines || []).length > 12 || itemsOf(g).length > 10;
+  doPrint(`${printHeader('Garage job report', `${g.no || ''} · ${g.plate || ''}`)}${jobReportHtml(g, true)}${printFoot()}`, long, `${g.no || 'Job'} ${g.plate || ''} garage report`, true);
+};
+const GJ_KINDS = [['', 'All'], ['service', 'Service / oil'], ['repair', 'Repair'], ['tyres', 'Tyres'], ['battery', 'Battery'], ['accident', 'Accident'], ['paint', 'Body / paint']];
+const gjHas = (g, k) => !k || jobType(g) === k || hasP(g, k) || (k === 'accident' && !!g.accident);
+function gjListRow(g) {
+  const open = g.status === 'open', d = gjDays(g), its = itemsOf(g), work = its.length ? its.map(x => x.p + (x.r ? ' – ' + x.r : '')).join(', ') : (jobName(g) || JOB_LABEL[jobType(g)] || g.purpose || '');
+  const tt = v => ` title="${esc(v)}"`;
+  return `<tr data-pdf="${esc(g.id)}" class="${open ? 'gj-row-open' : ''}" title="Open the job report (PDF)">
+    <td><b class="gj-no1">${esc(g.no || '')}</b> ${gjStamp(g)}</td>
+    <td${tt(g.carName || '')}><span class="plate">${esc(g.plate || '')}</span> ${esc(g.carName || '')}</td>
+    <td>${esc(fmtDate(String(g.inAt).slice(0, 10)))} <span class="muted">${esc(String(g.inAt).slice(11, 16))}</span></td>
+    <td>${open ? `<b class="gj-wait">In garage</b>${g.expectedOut ? ` <span class="muted">exp. ${esc(fmtDate(g.expectedOut))}</span>` : ''}` : `${esc(fmtDate(String(g.outAt || g.inAt).slice(0, 10)))} <span class="muted">${esc(String(g.outAt || '').slice(11, 16))}</span>`}</td>
+    <td class="c"><b>${d}</b></td>
+    <td${tt(work + (g.closeRemarks ? ' — ' + g.closeRemarks : ''))}><b>${esc(work)}</b>${g.accident ? ' 💥' : ''}${g.closeRemarks ? ' <span class="muted">· 📝</span>' : ''}</td>
+    <td${tt(g.garage || '')}>${esc(g.garage || '—')}</td>
+    <td class="r">${open ? (g.estCost ? `<span class="muted">est. ${money(g.estCost)}</span>` : '<span class="muted">—</span>') : `<b>${money(+g.actualCost || 0)}</b>`}</td>
+    <td class="r gj-act"><button class="btn sm" data-act="job-view" data-id="${esc(g.id)}" title="Job report PDF">📄</button>${open && isStaff() ? `<button class="btn sm good" data-act="garageout" data-car="${esc(g.carId)}">Back</button>` : ''}</td></tr>`;
+}
+const gjTable = rows => `<div class="sv-tw svl-wrap" style="min-height:0"><table class="sv-t gj-t gj-one"><colgroup><col style="width:14%"><col style="width:17%"><col style="width:10%"><col style="width:11%"><col style="width:4%"><col style="width:17%"><col style="width:13%"><col style="width:8%"><col style="width:6%"></colgroup>
+  <thead><tr><th>Job</th><th>Car</th><th>Out to garage</th><th>Back in</th><th class="c">Days</th><th>Work</th><th>Garage</th><th class="r">Cost AED</th><th></th></tr></thead><tbody>${rows.map(gjListRow).join('')}</tbody></table></div>`;
+/* 5.11.1: the filtered garage history as an A4 LANDSCAPE report (one line per visit, totals at the bottom) */
+ACT['gj-list-pdf'] = () => {
+  const q = (S.garQ || '').trim(), k = S.garKind || '';
+  const match = g => !q || plateMatches(q).some(c => c.id === g.carId) || String(g.garage).toLowerCase().includes(q.toLowerCase()) || String(g.no).toLowerCase().includes(q.toLowerCase());
+  const hs = (S.garageAll || []).filter(g => !isNrm(g)).filter(match).filter(g => gjHas(g, k)); if (!hs.length) return;
+  const tot = hs.reduce((a, g) => a + (+g.actualCost || 0), 0), days = hs.reduce((a, g) => a + gjDays(g), 0), kl = (GJ_KINDS.find(x => x[0] === k) || [, 'All'])[1];
+  const rows = hs.map(g => { const its = itemsOf(g), work = its.length ? its.map(x => x.p + (x.r ? ' – ' + x.r : '') + (x.d ? ': ' + x.d : '')).join('; ') : (jobName(g) || g.purpose || '');
+    return `<tr><td style="white-space:nowrap"><b>${esc(g.no || '')}</b></td><td><b>${esc(g.plate || '')}</b> ${esc(g.carName || '')}</td><td>${esc(fmtDate(String(g.inAt).slice(0, 10)))}</td><td>${esc(fmtDate(String(g.outAt || g.inAt).slice(0, 10)))}</td><td class="c">${gjDays(g)}</td><td>${esc(work)}${g.closeRemarks ? `<div class="gl-rem">${esc(g.closeRemarks)}</div>` : ''}</td><td>${esc(g.garage || '')}</td><td class="r">${g.inKm ? money0(g.inKm) : ''}</td><td>${esc(g.invoiceNo || '')}</td><td class="r"><b>${money(+g.actualCost || 0)}</b></td></tr>`; }).join('');
+  const html = `${printHeader('Garage history', `${kl}${q ? ' · ' + q : ''} · ${hs.length} visit${hs.length === 1 ? '' : 's'} · printed ${fmtDate(todayIso())}`)}
+  <style>.gl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px}.gl th{background:#0F2547;color:#fff;text-align:left;padding:5px 6px;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase}.gl td{padding:5px 6px;border-bottom:1px solid #E3E8EE;vertical-align:top;overflow-wrap:anywhere}.gl tr:nth-child(even) td{background:#F8FAFC}.gl .r{text-align:right}.gl .c{text-align:center}.gl tfoot td{background:#F8F3E8;font-weight:800;border-top:2px solid #0F2547}.gl-rem{color:#8A6A26;font-size:9.5px;margin-top:2px}</style>
+  <table class="gl"><colgroup><col style="width:10.5%"><col style="width:16.5%"><col style="width:8%"><col style="width:8%"><col style="width:4%"><col style="width:23%"><col style="width:13%"><col style="width:6%"><col style="width:5%"><col style="width:6%"></colgroup>
+  <thead><tr><th>Job</th><th>Car</th><th>Out</th><th>Back in</th><th class="c">Days</th><th>Work done</th><th>Garage</th><th class="r">KM</th><th>Inv.</th><th class="r">AED</th></tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><td colspan="4">Total · ${hs.length} visits</td><td class="c">${days}</td><td colspan="4"></td><td class="r">${money(tot)}</td></tr></tfoot></table>${printFoot()}`;
+  doPrint(html, true, `Garage history ${kl}${q ? ' ' + q : ''}`, true);
+};
+ACT['gj-kind'] = ({ k }) => { S.garKind = k || ''; render(); };
 ACT['job-pdf'] = ({ id }) => { const g = S.job && S.job.id === id ? S.job : null; if (!g) return; doPrint(`${printHeader('Garage job report', `${g.no} · ${g.plate}`)}${jobReportHtml(g, true)}${printFoot()}`, false, `${g.no} ${g.plate} garage report`); };
 
 /* 5.6.0: every box the same shape — header (icon, title, button) · big value · detail lines · footer line */
@@ -9926,8 +9970,8 @@ function gjStamp(g, big) { const open = g.status === 'open', d = gjDays(g);
   return `<span class="gj-stamp ${open ? 'gj-open' : 'gj-closed'} ${big ? 'gj-big' : ''}">${open ? 'OPEN' : 'CLOSED'}${big ? `<small>Out ${esc(fmtDate(String(g.inAt).slice(0, 10)))}${g.outAt ? ' · In ' + esc(fmtDate(String(g.outAt).slice(0, 10))) : ''} · ${d} day${d === 1 ? '' : 's'}</small>` : ''}</span>`; }
 function gjRow(g) {
   const open = g.status === 'open', d = gjDays(g), its = itemsOf(g), work = its.length ? its.map(x => x.p + (x.r ? ' – ' + x.r : '')).slice(0, 3).join(', ') + (its.length > 3 ? ` +${its.length - 3}` : '') : (jobName(g) || JOB_LABEL[jobType(g)]);
-  return `<tr data-href="#/job/${esc(g.id)}" class="${open ? 'gj-row-open' : ''}">
-    <td><a href="#/job/${esc(g.id)}" class="gj-no">${esc(g.no || '')}</a>${gjStamp(g)}</td>
+  return `<tr data-pdf="${esc(g.id)}" class="${open ? 'gj-row-open' : ''}" title="Open the job report (PDF)">
+    <td><b class="gj-no gj-link">${esc(g.no || '')}</b>${gjStamp(g)}</td>
     <td><b>${esc(fmtDate(String(g.inAt).slice(0, 10)))}</b><small>${esc(String(g.inAt).slice(11, 16))}</small></td>
     <td>${open ? `<b class="gj-wait">In garage</b><small>${g.expectedOut ? 'expected ' + esc(fmtDate(g.expectedOut)) : 'not back yet'}</small>` : `<b>${esc(fmtDate(String(g.outAt || g.inAt).slice(0, 10)))}</b><small>${esc(String(g.outAt || '').slice(11, 16))}</small>`}</td>
     <td class="c"><b class="gj-days">${d}</b><small>${open ? 'so far' : 'day' + (d === 1 ? '' : 's')}</small></td>
@@ -9959,6 +10003,8 @@ ACT['job-del'] = async ({ id }) => {
   };
 };
 document.addEventListener('click', e => { const tr = e.target.closest && e.target.closest('.sv-t tr[data-href]'); if (tr && !e.target.closest('a,button')) location.hash = tr.dataset.href; });
+window.addEventListener('hashchange', e => { if (/^#\/job\//.test(location.hash)) { const o = (e.oldURL || '').split('#')[1]; if (o && !/^\/job\//.test(o)) S.jobBack = '#' + o; } });
+document.addEventListener('click', e => { const tr = e.target.closest && e.target.closest('tr[data-pdf]'); if (tr && !e.target.closest('a,button,input,select')) ACT['job-view']({ id: tr.dataset.pdf }); });
 /* 4.74: change a garage visit's type after the fact (e.g. it was tyres but saved as Repair) — tyres update the car's last tyre change */
 ACT['job-type'] = ({ id }) => {
   const g = (S.job && S.job.id === id ? S.job : null) || ((S.hist && S.hist.garage) || []).find(x => x.id === id); if (!g) return;
@@ -10258,7 +10304,7 @@ function garageRow(g) {
     <div class="lr-sub">${esc(g.no)}, ${esc(g.purpose)} at <strong>${esc(g.garage)}</strong>${g.bookingRef ? `, replaced on ${esc(g.bookingRef)}` : ''}</div>
     <div class="lr-when num">${esc(fmtDT(g.inAt))}${g.outAt ? ` to ${esc(fmtDT(g.outAt))}` : g.expectedOut ? `, expected back ${esc(fmtDate(g.expectedOut))}` : ''} <span class="muted small">(${days} day${days === 1 ? '' : 's'})</span></div>
     <div class="lr-sub">${g.status === 'open' ? `Estimated AED ${money(g.estCost)}` : `Actual AED ${money(g.actualCost)}${g.estCost ? `, estimated ${money(g.estCost)}` : ''}`}${g.remarks ? `. ${esc(g.remarks)}` : ''}${g.outNotes ? `. ${esc(g.outNotes)}` : ''}</div>
-    <div class="t-actions"><a class="btn sm" href="#/job/${g.id}">Report</a><a class="btn sm" href="#/car/${g.carId}">Car history</a>${g.status === 'open' ? `<button class="btn sm good" data-act="garageout" data-car="${g.carId}">Close job</button>` : ''}</div></div>`;
+    <div class="t-actions"><button class="btn sm" data-act="job-view" data-id="${g.id}">📄 Report</button><a class="btn sm" href="#/car/${g.carId}">Car history</a>${g.status === 'open' ? `<button class="btn sm good" data-act="garageout" data-car="${g.carId}">Close job</button>` : ''}</div></div>`;
 }
 async function loadGarageAll() { const s = await db.collection('garage').where('status', '==', 'closed').get(); S.garageAll = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.outAt.localeCompare(a.outAt)); }
 function viewGarage() {
@@ -10273,8 +10319,10 @@ function viewGarage() {
   const html = `<div class="toolbar"><button class="btn primary" data-act="garagein">Send a car to garage</button>${isStaff() ? '<button class="btn" data-act="gar-edit" data-id="">＋ New garage</button>' : ''}</div>
     <div class="seg left" role="group" aria-label="Show"><button class="${tab === 'in' ? 'on' : ''}" data-act="gartab" data-t="in">In garage ${moveCount('garage')}</button>${isStaff() ? `<button class="${tab === 'list' ? 'on' : ''}" data-act="gartab" data-t="list">Garages ${(S.garages || []).filter(g => g.active !== false).length}</button>` : ''}<button class="${tab === 'hist' ? 'on' : ''}" data-act="gartab" data-t="hist">History</button></div>
     <label class="f">Search by plate, garage or GRG number<input id="gar-q" type="search" value="${esc(q)}" placeholder="9185"></label>
-    ${tab === 'in' ? (open.length ? open.map(garageRow).join('') : `<div class="empty"><h3>${q ? 'No car in the garage matches' : 'No cars in the garage'}</h3><p>Cars you send for repair or service show here until they're back.</p></div>`)
-      : !S.garageAll ? loading() : `<p class="small muted" style="margin:10px 0 0">${hist.length} garage visit${hist.length === 1 ? '' : 's'}${isStaff() ? `, actual cost AED ${money(cost)}` : ''}</p>${hist.map(garageRow).join('') || '<div class="empty"><h3>No garage history yet</h3></div>'}`}`;
+    ${tab === 'in' ? (open.length ? gjTable(open) : `<div class="empty"><h3>${q ? 'No car in the garage matches' : 'No cars in the garage'}</h3><p>Cars you send for repair or service show here until they're back.</p></div>`)
+      : !S.garageAll ? loading() : (() => { const k = S.garKind || '', hs = hist.filter(g => gjHas(g, k)), cs = hs.reduce((a, g) => a + (+g.actualCost || 0), 0);
+        return `<div class="chips-row" style="margin:10px 0 0">${GJ_KINDS.map(([kk, l]) => `<button class="chip-f ${k === kk ? 'on' : ''}" data-act="gj-kind" data-k="${kk}">${l} <span>${hist.filter(g => gjHas(g, kk)).length}</span></button>`).join('')}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0;flex-wrap:wrap"><p class="small muted" style="margin:0">${hs.length} garage visit${hs.length === 1 ? '' : 's'}${isStaff() ? `, actual cost AED ${money(cs)}` : ''} · tap a line for its report</p>${hs.length ? '<button class="btn sm" data-act="gj-list-pdf">🖨 Print / PDF list</button>' : ''}</div>${hs.length ? gjTable(hs) : '<div class="empty"><h3>No garage visits match</h3></div>'}`; })()}`;
   const mount = () => { let t; $('#gar-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { S.garQ = e.target.value; render(); const i = $('#gar-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); }); };
   return { title: 'Garage', back: '#/more', html, mount };
 }
