@@ -408,6 +408,11 @@ div.car-tile{cursor:default}
 .gj-rem{white-space:normal;color:#8A6A26!important}.jr-rem{margin-top:10px;border:1px solid #E3CD92;background:#FFFBEB;border-radius:10px;padding:8px 12px}.jr-rem p{margin:4px 0}.jr-rem em{font-size:12px;color:#6B7280}
 td.pi-act{text-align:right}td.pi-act .btn{margin-left:4px;padding:3px 9px}
 tr.pi-pend td{background:#FDECEC!important;color:#8A1414}tr.pi-pend td:first-child{box-shadow:inset 4px 0 0 #D92D20}tr.pi-pend:hover td{background:#FAD7D7!important}
+.km-av{border:2px solid #86D3A6;background:#ECFDF3;border-radius:12px;padding:12px 14px;margin-top:10px}.km-av>span{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#166534}
+.km-av-n{font-size:18px;margin:4px 0 8px}.km-av-n b{font-size:22px;color:#166534}.km-av-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.km-av-row>div{background:#fff;border-radius:8px;padding:6px 8px;border:1px solid #D7EEDF}
+.km-av-row small{display:block;font-size:11px;color:#6B7280}.km-av-row b{font-size:15px}.km-av-row em{display:block;font-style:normal;font-size:10.5px;color:#6B7280}
+.km-av.over{border-color:#D92D20;background:#FDECEC}.km-av.over>span,.km-av.over .km-av-n b{color:#B42318}.km-av.over .km-av-row>div{border-color:#F5C2C0}.km-red{color:#B42318}
+@media(max-width:600px){.km-av-row{grid-template-columns:1fr 1fr}}
 .kml-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kml-b{border:2px solid #CBD3DD;border-radius:12px;background:#fff;padding:14px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}.kml-b b{font-size:28px;color:#0F2547}.kml-b span{font-size:12px;color:#6B7280}.kml-b:hover,.kml-b.on{border-color:#C29B40;background:#FFF9EC}
 .adj-opt{border:1px solid #E3E8EF;border-radius:10px;padding:10px 12px;margin:10px 0 0;background:#FBFCFD}.adj-main{border:2px solid #15803D;background:#F0FBF4}.adj-opt .btn{margin-top:6px}
 .km-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.km-box{border-radius:10px;padding:8px 12px;border:1.5px solid;display:flex;flex-direction:column;gap:3px}
@@ -1933,7 +1938,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '5.13.2';
+const APP_VERSION = '5.13.3';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -4261,6 +4266,7 @@ function viewDetail(id) {
   if (!isAdmin() && b.deliveredAt && b.status === 'onrent') acts.push(`<button class="btn" data-act="needadmin" data-id="${id}">🔒 Correct delivery</button>`);
   if (isAdmin() && b.deliveredAt && b.status !== 'cancelled') acts.push(`<button class="btn" data-act="ho-fix" data-id="${id}" data-type="delivery">✎ Correct delivery</button>`);
   if (isAdmin() && b.pickedUpAt && b.status !== 'cancelled') acts.push(`<button class="btn" data-act="ho-fix" data-id="${id}" data-type="pickup">✎ Correct return</button>`);
+  if (b.oldRef || ['onrent', 'returned', 'pending', 'closed'].includes(b.status)) acts.push(`<button class="btn" data-act="agr-pdf" data-id="${id}">📄 Agreement PDF / Print</button>`);
   acts.push(`<button class="btn" data-act="slip" data-id="${id}">Booking slip PDF</button>`);
   if (f && f.settlement && f.settlement.totals) acts.push(`<button class="btn" data-act="bill" data-id="${id}">Final bill PDF</button>`);
   if (b.status !== 'cancelled') acts.push(`<button class="btn wa" data-act="bkmsg" data-id="${id}">Booking message</button>`);
@@ -5184,14 +5190,25 @@ ACT['km-defaults'] = () => { const d = kmDef();
     <div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="kd-save">Save</button></div>`);
   $('#kd-save').onclick = async () => { await db.doc('meta/settings').set({ kmMonth: kmNum($('#kd-m').value) || 5000, kmDay: kmNum($('#kd-d').value) || 300 }, { merge: true }); closeSheet(); toast('Default KM limits saved.', 'ok'); };
 };
-/* agreement page card */
+/* agreement page card — 5.13.3: while the car is out it shows the AVAILABLE KM for the rental (e.g. 3 × 300 = 900);
+   the verdict (within the limit / extra KM) is given only once the car is back */
 function kmCard(b) {
   if (!['onrent', 'closed', 'returned', 'pending'].includes(b.status)) return '';
-  const open = b.status === 'onrent', v = open ? (S.svc.get(b.carId) || {}) : null;
-  const readOk = open && v && v.km && v.kmAt && String(v.kmAt) >= String(b.legStart || b.deliveredAt || '');
-  const u = kmUseHtml(b, open ? (readOk ? v.km : '') : (b.pickupHandover || {}).km, open ? (readOk ? v.kmAt : null) : (b.pickedUpAt || b.closedAt));
-  return `<section class="card"><div class="t-top" style="justify-content:space-between;align-items:center"><h2 style="margin:0">KM limit</h2><span>${isStaff() ? `<button class="btn sm" data-act="km-limit" data-id="${b.id}">✎ ${esc(kmLimitTxt(b))}</button>` : `<span class="chip">${esc(kmLimitTxt(b))}</span>`}</span></div>
-    ${open && !readOk ? `<p class="small muted" style="margin:8px 0 0">No KM reading since delivery. Use <b>Update KM</b> when the client sends the reading, to check the KM used so far.</p>${isStaff() ? `<button class="btn sm" style="margin-top:6px" data-act="km-set" data-car="${b.carId}">✎ Update KM</button>` : ''}` : u.html}${open && readOk ? `<p class="small muted" style="margin:6px 0 0">So far, from the reading of ${esc(fmtDate(String(v.kmAt).slice(0, 10)))}.</p>` : ''}</section>`;
+  const open = b.status === 'onrent', head = `<section class="card"><div class="t-top" style="justify-content:space-between;align-items:center"><h2 style="margin:0">KM limit</h2><span>${isStaff() ? `<button class="btn sm" data-act="km-limit" data-id="${b.id}">✎ ${esc(kmLimitTxt(b))}</button>` : `<span class="chip">${esc(kmLimitTxt(b))}</span>`}</span></div>`;
+  if (!open) { const u = kmUseHtml(b, (b.pickupHandover || {}).km, b.pickedUpAt || b.closedAt); return head + u.html + '</section>'; }
+  const l = kmLimitOf(b), days = Math.max(1, +b.days || kmDaysFor(b, b.pickupAt)), allowed = l ? kmAllowed(b, days) : null;
+  const v = S.svc.get(b.carId) || {}, out = kmNum((b.legOutHandover || b.deliveryHandover || {}).km);
+  const newer = v.km && v.kmAt && String(v.kmAt) > String(b.legStart || b.deliveredAt || '') && kmNum(v.km) > out;
+  const d = newer ? kmDriven(b, v.km) : null, driven = d && !d.missing ? d.total : null;
+  const over = allowed != null && driven != null && driven > allowed;
+  const sum = !l ? '<b>Unlimited KM</b>' : l.per === 'month' ? `${money0(l.val)} km/month × ${days} days ÷ 30 = <b>${money0(allowed)} km</b>` : `${days} day${days === 1 ? '' : 's'} × ${money0(l.val)} km = <b>${money0(allowed)} km</b>`;
+  return head + `<div class="km-av ${over ? 'over' : ''}"><span>Available KM for this rental</span><div class="km-av-n">${sum}</div>
+    <div class="km-av-row"><div><small>Out at delivery</small><b>${out ? money0(out) + ' km' : '—'}</b></div>
+      <div><small>Latest reading</small><b>${newer ? money0(kmNum(v.km)) + ' km' : '—'}</b>${newer ? `<em>${esc(fmtDate(String(v.kmAt).slice(0, 10)))}</em>` : ''}</div>
+      <div><small>Driven so far</small><b>${driven != null ? money0(driven) + ' km' : '—'}</b></div>
+      <div><small>${over ? 'Over by' : 'Left'}</small><b class="${over ? 'km-red' : ''}">${allowed != null && driven != null ? money0(Math.abs(allowed - driven)) + ' km' : allowed != null ? money0(allowed) + ' km' : '—'}</b></div></div>
+    ${over ? `<div class="km-alert" style="margin-top:8px">⚠ Already over the allowed KM by <b>${money0(driven - allowed)} km</b> — extra KM will be charged at return</div>` : ''}
+    <p class="small muted" style="margin:8px 0 0">${newer ? 'From the client\'s reading.' : 'No KM reading since delivery yet.'} Within limit / extra KM is decided when the car is returned.${isStaff() ? ` <a href="#" data-act="km-set" data-car="${b.carId}">✎ Update KM</a>` : ''}</p></div></section>`;
 }
 
 /* ========================================================= 5.2.0: battery — last change and its own warranty (usually 1 year), not part of the service contract */
@@ -6645,6 +6662,33 @@ ACT.slip = ({ id }) => {
       <p style="font-size:9.5px;color:#555">Salik, parking, traffic fines and other charges during the rental are billed at return. Card payments carry a card charge.</p></div>` : ''}
     ${b.notes ? `<div class="p-sec"><h2>Notes</h2><p>${esc(b.notes)}</p></div>` : ''}
     <div class="p-sign"><div>Client signature</div><div>For ${esc(S.settings.companyName || COMPANY)}</div></div>${printFoot()}`, false, `${b.ref}-booking${b.oldRef ? '-agr-' + b.oldRef : ''}`);
+};
+/* 5.13.3: Agreement statement PDF — the agreement screen on paper: client, car(s), out / in, period, KM, charges, receipts, balance */
+ACT['agr-pdf'] = async ({ id }) => {
+  const b = getB(id) || S.cache.get(id); if (!b) return; let f = S.fin.get(id); if (!f) { try { const d = await db.doc('finance/' + id).get(); f = d.exists ? d.data() : {}; } catch (e) { f = {}; } }
+  const vr = S.settings.vatRate ?? 5, e = estimate(b, f), rows = chargeRows(f, allCharges(f)), total = r2(e.gross + chargesGross(f)), paid = paidSoFar(f), bal = r2(total - paid);
+  const st = b.status === 'onrent' ? ['OPEN', '#15803D'] : ['closed', 'returned', 'pending'].includes(b.status) ? ['CLOSED', '#1F5FBF'] : [String(b.status || '').toUpperCase(), '#6B7280'];
+  const ho = (x, l) => `<dt>${l}</dt><dd>${x ? `KM <b>${esc(x.km ? money0(kmNum(x.km)) : '-')}</b>, fuel ${esc(x.fuel || '-')}` : '—'}</dd>`;
+  const l = kmLimitOf(b), days = Math.max(1, +b.days || 1), allowed = l ? kmAllowed(b, days) : null;
+  const ku = b.status !== 'onrent' && (b.pickupHandover || {}).km ? kmUseHtml(b, b.pickupHandover.km, b.pickedUpAt || b.closedAt) : null;
+  const pays = (f.payments || []).slice().sort((a, z) => String(a.at).localeCompare(String(z.at)));
+  doPrint(`${printHeader('Rental agreement', '')}
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin:0 0 6px"><div style="font-size:15px"><b>RA# ${esc(b.oldRef || '—')}</b> <span style="color:#6B7280">· ${esc(b.ref || '')}</span></div><div style="border:3px double ${st[1]};color:${st[1]};font-weight:800;letter-spacing:.1em;padding:2px 12px;border-radius:6px;transform:rotate(-4deg)">${st[0]}</div></div>
+    <div class="p-sec"><h2>Client</h2><dl class="p-kv"><dt>Name</dt><dd class="p-big">${esc(b.clientName || '')}</dd><dt>Phone</dt><dd>${esc(maskPhone(b.clientPhone) || '-')}</dd>${b.viaName || b.via ? `<dt>Via</dt><dd>${esc(b.viaName || b.via)}</dd>` : ''}<dt>Delivery at</dt><dd>${esc(b.location || '-')}</dd><dt>Salesperson</dt><dd>${esc(b.salespersonName || '-')}</dd></dl></div>
+    <div class="p-sec"><h2>Vehicle</h2><dl class="p-kv"><dt>Car</dt><dd class="p-big">${esc(b.carName || '')}</dd><dt>Plate</dt><dd class="p-big">${esc(b.plate || '')}</dd>${(b.legs || []).length ? `<dt>Cars used</dt><dd>${[...b.legs.map(x => x.plate), b.plate].map(esc).join(' → ')}</dd>` : ''}${ho(b.deliveryHandover, 'Out (delivery)')}${ho(b.pickupHandover, 'In (return)')}</dl></div>
+    <div class="p-sec"><h2>Rental period</h2><dl class="p-kv"><dt>Delivered</dt><dd class="p-big">${esc(fmtDT(b.deliveredAt || b.deliveryAt))}</dd><dt>${b.pickedUpAt ? 'Returned' : 'Return due'}</dt><dd class="p-big">${esc(fmtDT(b.pickedUpAt || b.pickupAt))}</dd><dt>Days</dt><dd>${esc(String(b.days || ''))} (${rtypeOf(b) === 'month' ? 'monthly' : 'daily'})</dd>
+      <dt>KM allowed</dt><dd>${l ? `${money0(allowed)} km (${esc(kmLimitTxt(b))})` : 'Unlimited'}${ku && !ku.missing ? ` · driven <b>${money0(ku.total)} km</b>${ku.extra > 0 ? ` · <b style="color:#B42318">extra ${money0(ku.extra)} km</b>` : ' · within the limit'}` : ''}</dd></dl></div>
+    <div class="p-sec"><h2>Charges</h2><table class="p-tbl"><thead><tr><th>Description</th><th class="r">Amount</th><th class="r">VAT ${vr}%</th><th class="r">Total AED</th></tr></thead><tbody>
+      <tr><td>${f.rateType === 'month' ? `Rent ${chargeDays(b)} days at ${rateText(f)}` : `Rent ${chargeDays(b)} days × AED ${money(f.rate)}`} (${MODE_LABEL[f.vatMode || 'plus']})</td><td class="r">${money(e.net)}</td><td class="r">${money(e.vat)}</td><td class="r">${money(e.gross)}</td></tr>
+      ${rows.map(r => `<tr><td>${esc(r.label)}</td><td class="r">${money(r.net)}</td><td class="r">${money(r.vat)}</td><td class="r">${money(r.gross)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr class="p-total"><td colspan="3">Total</td><td class="r">${money(total)}</td></tr></tfoot></table></div>
+    <div class="p-sec"><h2>Payments received</h2>${pays.length || +f.advance ? `<table class="p-tbl"><thead><tr><th>Date</th><th>Receipt no.</th><th>Method</th><th>Note</th><th class="r">Amount AED</th></tr></thead><tbody>
+      ${+f.advance && !pays.some(p => p.stage === 'booking') ? `<tr><td>—</td><td>—</td><td>${esc(f.advanceMethod || '')}</td><td>Advance</td><td class="r">${money(f.advance)}</td></tr>` : ''}
+      ${pays.map(p => `<tr><td>${esc(fmtDate(String(p.at || '').slice(0, 10)))}</td><td><b>${esc(p.rcpt || '—')}</b></td><td>${esc(({ cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' })[p.method] || p.method || '')}</td><td>${esc([p.note, p.piNo].filter(Boolean).join(' · '))}</td><td class="r">${money(p.amount)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="4">Total received</td><td class="r">${money(paid)}</td></tr></tfoot></table>` : '<p>No payment received yet.</p>'}
+      <table class="p-tbl" style="margin-top:8px"><tfoot><tr class="p-total"><td>${bal > 0.005 ? 'Balance due' : bal < -0.005 ? 'Paid in excess' : 'Balance'}</td><td class="r" style="${bal > 0.005 ? 'color:#B42318' : ''}">AED ${money(Math.abs(bal))}</td></tr></tfoot></table></div>
+    ${b.notes ? `<div class="p-sec"><h2>Notes</h2><p>${esc(b.notes)}</p></div>` : ''}
+    <div class="p-sign"><div>Client signature</div><div>For ${esc(S.settings.companyName || COMPANY)}</div></div>${printFoot()}`, false, `RA-${b.oldRef || b.ref}-agreement`, true);
 };
 ACT.bill = ({ id }) => {
   const b = getB(id), f = S.fin.get(id); if (!f || !f.settlement) return;
