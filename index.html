@@ -408,6 +408,8 @@ div.car-tile{cursor:default}
 .gj-rem{white-space:normal;color:#8A6A26!important}.jr-rem{margin-top:10px;border:1px solid #E3CD92;background:#FFFBEB;border-radius:10px;padding:8px 12px}.jr-rem p{margin:4px 0}.jr-rem em{font-size:12px;color:#6B7280}
 td.pi-act{text-align:right}td.pi-act .btn{margin-left:4px;padding:3px 9px}
 tr.pi-pend td{background:#FDECEC!important;color:#8A1414}tr.pi-pend td:first-child{box-shadow:inset 4px 0 0 #D92D20}tr.pi-pend:hover td{background:#FAD7D7!important}
+.kml-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kml-b{border:2px solid #CBD3DD;border-radius:12px;background:#fff;padding:14px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}.kml-b b{font-size:28px;color:#0F2547}.kml-b span{font-size:12px;color:#6B7280}.kml-b:hover,.kml-b.on{border-color:#C29B40;background:#FFF9EC}
+.adj-opt{border:1px solid #E3E8EF;border-radius:10px;padding:10px 12px;margin:10px 0 0;background:#FBFCFD}.adj-main{border:2px solid #15803D;background:#F0FBF4}.adj-opt .btn{margin-top:6px}
 .km-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.km-box{border-radius:10px;padding:8px 12px;border:1.5px solid;display:flex;flex-direction:column;gap:3px}
 .km-box>span{font-size:12px;font-weight:800;letter-spacing:.04em}.km-box>span small{font-weight:600;letter-spacing:0}.km-box b{font-size:20px}.km-box>small{font-size:11.5px;color:#6B7280}.km-box input{font-size:17px;font-weight:700}
 .km-box.km-in{background:#FFF7ED!important;border:1.5px solid #F5B971!important}.km-in>span{color:#9A3412}.km-box.km-out{background:#ECFDF3!important;border:1.5px solid #86D3A6!important}.km-out>span{color:#166534}.km-box input{background:#fff}
@@ -1931,7 +1933,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '5.12.3';
+const APP_VERSION = '5.13.2';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -2049,7 +2051,7 @@ const estimate = (b, f) => lineCalc(rentAmount(b, f), f.vatMode);
 const rateText = f => `AED ${money(f.rate)} per ${f.rateType === 'month' ? 'month' : 'day'}`;
 const paidSoFar = f => r2((+(f && f.advance) || 0) + ((f && f.payments) || []).reduce((s, p) => s + (+p.amount || 0), 0));
 /* extra charges: delivery or pickup charge, cleaning, fuel and so on. They follow the booking's VAT; traffic fines carry no VAT */
-const CHARGE_TYPES = [['delivery', 'Delivery charge'], ['pickup', 'Pickup charge'], ['cleaning', 'Cleaning'], ['fuel', 'Fuel'], ['salik', 'Salik'], ['parking', 'Parking'], ['fine', 'Traffic fine'], ['damage', 'Damage'], ['card', 'Card charges'], ['other', 'Other']];
+const CHARGE_TYPES = [['delivery', 'Delivery charge'], ['pickup', 'Pickup charge'], ['cleaning', 'Cleaning'], ['fuel', 'Fuel'], ['salik', 'Salik'], ['parking', 'Parking'], ['fine', 'Traffic fine'], ['damage', 'Damage'], ['card', 'Card charges'], ['discount', 'Discount'], ['other', 'Other']];
 const chargeType = t => (CHARGE_TYPES.find(x => x[0] === t) || [])[1] || 'Other';
 const chargeName = c => c.type === 'other' ? (c.label || 'Other') : chargeType(c.type) + (c.label ? `: ${c.label}` : '');
 const chargeMode = (c, f) => c.type === 'fine' ? 'none' : (c.mode || (f && f.vatMode) || 'plus');
@@ -3454,7 +3456,7 @@ ACT.done = ({ id, type }) => {
     const upd = del ? { status: 'onrent', deliveredAt: at, deliveryHandover: ho } : { status: 'closed', pickedUpAt: at, pickupHandover: ho, closedAt: at, closedRecAt: nowLocal(), closedBy: S.me.name };
     if (!del) { const u = kmUseHtml(b, ho.km, at); if (!u.missing) upd.kmUse = { driven: u.total, allowed: u.allowed, extra: Math.max(0, u.extra), days: u.days };
       const charged = (pc && pc.extras || []).some(c => /extra km/i.test(c.label || ''));
-      if (u.extra > 0 && !charged && o.dataset.kmOk !== '1') { o.dataset.kmOk = '1'; ev.target.disabled = false; $('#h-err').innerHTML = `<span class="km-alert" style="display:block">⚠ ALERT &nbsp;Extra KM usage ${money0(u.extra)} KM — driven ${money0(u.total)} km, allowed ${money0(u.allowed)} km. No extra KM charge is added.</span><span class="small">Add the charge above, or press <b>Save</b> again to close without it.</span>`; o.querySelector('#h-kmu').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } }
+      if (u.extra > 0 && !charged && o.dataset.kmOk !== '1') { o.dataset.kmOk = '1'; ev.target.disabled = false; $('#h-err').innerHTML = `<span class="km-alert" style="display:block">⚠ ALERT &nbsp;Extra KM usage ${money0(u.extra)} KM — driven ${money0(u.total)} km, allowed ${money0(u.allowed)} km${(l => l ? ` (${money0(l.val)} km per ${l.per === 'month' ? 'month' : 'day'})` : '')(kmLimitOf(b))}. No extra KM charge is added.</span><span class="small">Add the charge above, or press <b>Save</b> again to close without it.</span>`; o.querySelector('#h-kmu').scrollIntoView({ block: 'center', behavior: 'smooth' }); toast(`⚠ Extra KM usage ${money0(u.extra)} KM on ${b.plate || 'this car'}`); return; } }
     const moveLog = [];
     if (del && at.slice(0, 10) !== b.deliveryDate) {
       upd.plannedDeliveryAt = b.plannedDeliveryAt || b.deliveryAt; upd.deliveryAt = at; upd.deliveryDate = at.slice(0, 10);
@@ -3494,6 +3496,7 @@ ACT.done = ({ id, type }) => {
       if (Object.keys(fu).length) batch.update(db.doc('finance/' + id), fu);
       await batch.commit();
       if (hoPay && hoPay.rcpt) rcptSave(b, id, hoPay);
+      if (del) setTimeout(() => kmLuxAsk(id), 700);
       closeSheet(); toast((del ? 'Marked delivered. Pickup task added.' : 'Marked picked up.') + (payAmt ? ` AED ${money(payAmt)} recorded.` : '')); if (S.route === 'booking') backToList();
       const info = { at, ho, payAmt, payM, pc, early: upd.returnedEarly || 0, planned: upd.plannedPickupAt || '', docs: del && b.collectDocs ? !!upd.docsCollected : null, agr: upd.oldRef || b.oldRef || '' };
       if (custEmpty) setTimeout(() => toast('Documents collected. Customer details are not filled in yet: you can add them from the agreement (optional).'), 1200);
@@ -4096,12 +4099,12 @@ ACT.addpay = async ({ id }) => {
   const b = getB(id); if (!b) return;
   let f = S.fin.get(id); if (!f) { try { const d = await db.doc('finance/' + id).get(); f = d.exists ? d.data() : {}; } catch (e) { f = {}; } }
   const due = r2(r2(estimate(b, f).gross + chargesGross(f)) - paidSoFar(f));
-  const now = nowLocal(); await piReady(); const pend = piPendingFor(b), pre = S.rcPi && pend.find(x => x.inv.id === S.rcPi) ? S.rcPi : pend.length === 1 ? pend[0].inv.id : ''; S.rcPi = null;
+  const now = nowLocal(); await piReady(); const pend = piPendingFor(b), pre = S.rcPi && pend.find(x => x.inv.id === S.rcPi) ? S.rcPi : pend.length ? pend[0].inv.id : ''; S.rcPi = null;
   const o = openSheet(`<h2>＋ Add payment / receipt</h2><p class="muted" style="margin:4px 0 0">${b.oldRef ? agrTitle(b) : esc(b.ref + ', ' + b.clientName)} · ${carLabel(b)}<br>Balance due <b>AED ${money(Math.max(0, due))}</b></p>
     <div class="grid2"><label class="f">Amount (AED)<input id="ap-a" type="number" inputmode="decimal" step="0.01" value="${due > 0 ? due : ''}"></label><label class="f">Date<input id="ap-d" type="date" value="${now.slice(0, 10)}" max="${now.slice(0, 10)}"></label></div>
     <div class="grid2"><label class="f">Method<select id="ap-m"><option value="cash">Cash</option><option value="card">Card</option><option value="bank">Bank transfer</option><option value="cheque">Cheque</option></select></label>
       <label class="f">Receipt no.<input id="ap-r" class="ro-auto" value="Rcpt-${new Date().getFullYear()}-… (automatic)" readonly tabindex="-1" aria-readonly="true"><span class="small muted">The next number is given on save</span></label></div>
-    ${pend.length ? `<label class="f">Allocate to invoice <span class="muted small">(${pend.length} pending)</span><select id="ap-pi"><option value="">— Agreement balance (not against an invoice)</option>${pend.map(x => `<option value="${esc(x.inv.id)}" data-bal="${x.bal}" ${x.inv.id === pre ? 'selected' : ''}>${esc(x.inv.number)} · ${esc(piDmy(x.inv.date))} · balance AED ${pi2(x.bal)}</option>`).join('')}</select></label>` : ''}
+    ${pend.length ? `<p class="small" style="margin:6px 0 0;color:#8A6A26">🧾 This agreement has ${pend.length} unpaid invoice${pend.length === 1 ? '' : 's'} — the receipt settles the invoice first.</p><label class="f">Allocate to invoice <span class="muted small">(${pend.length} pending)</span><select id="ap-pi"><option value="">— Agreement balance (not against an invoice)</option>${pend.map(x => `<option value="${esc(x.inv.id)}" data-bal="${x.bal}" ${x.inv.id === pre ? 'selected' : ''}>${esc(x.inv.number)} · ${esc(piDmy(x.inv.date))} · balance AED ${pi2(x.bal)}</option>`).join('')}</select></label>` : ''}
     <label class="f">Reference <span class="muted small">(card slip, cheque no., transfer ref.)</span><input id="ap-ref" placeholder="e.g. ADCB TFR 22831"></label>
     <label class="f">Description <input id="ap-n" placeholder="e.g. rent for Dec, security deposit, traffic fine, cheque no. 123456"></label>
     <p class="err" id="ap-err"></p><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn primary" id="ap-ok">Save receipt</button></div>`);
@@ -4119,8 +4122,12 @@ ACT.addpay = async ({ id }) => {
       await db.doc('finance/' + id).set({ payments: FV.arrayUnion(p) }, { merge: true });
       await rcptSave(b, id, p); S.rcAll = null; S.rcFor = null; S.rcTodayD = null;
       if (piX) { try { await piRcptLine(piX.inv.id, rcpt, { date: d, amount: a, method: PI_C2M[p.method] || p.method, ref: [rcpt, p.ref].filter(Boolean).join(' · ') }); } catch (x) { toast('Receipt saved, but the invoice could not be updated: ' + friendlyError(x)); } }
+      /* 5.13.0: invoice settled but the agreement bill is higher → tell the user to adjust the agreement (one tap adds the discount) */
+      if (piX && a >= piX.bal - 0.005) { const left = r2(due - a), otherPend = pend.filter(x => x.inv.id !== piX.inv.id).reduce((t, x) => t + x.bal, 0);
+        if (left - otherPend > 0.5) S.rcAdjust = { id, diff: r2(left - otherPend), piNo: piX.inv.number, rcpt }; }
       try { await db.doc('bookings/' + id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `Receipt ${rcpt}: AED ${money(a)} ${p.method}` }) }); } catch (x) { }
       closeSheet(); toast(`✓ ${rcpt} saved · AED ${money(a)}`, 'ok');
+      if (S.rcAdjust) return rcAdjustPrompt();
       if (await ask({ title: `Receipt ${esc(rcpt)}`, text: 'Print it or send it to the client now?', ok: '🧾 Open receipt' })) ACT['rcpt-view']({ id, r: rcpt });
     } catch (e) { ev.target.disabled = false; o.querySelector('#ap-err').textContent = friendlyError(e); }
   };
@@ -5121,6 +5128,21 @@ const kmDef = () => ({ month: +(S.settings.kmMonth || 5000), day: +(S.settings.k
 const kmNum = v => parseInt(String(v == null ? '' : v).replace(/[^\d]/g, ''), 10) || 0;
 /* the limit on this agreement: { per: 'day' | 'month', val } or null when unlimited */
 const kmLimitOf = b => { if (!b || b.kmUnlimited) return null; const per = rtypeOf(b); return { per, val: +(b.kmLimit || kmDef()[per]), own: !!b.kmLimit }; };
+/* 5.13.2: daily rentals default to 300 km/day. For a LUXURY car the app asks once when the car is delivered: 250 or 300 km per day */
+async function kmLuxAsk(id) {
+  const b = getB(id) || S.cache.get(id); if (!b || b.kmLimit || b.kmUnlimited || b.kmAsked || rtypeOf(b) !== 'day') return;
+  const c = S.cars.find(x => x.id === b.carId) || {}; if (!/luxury/i.test(c.category || '')) return;
+  const o = openSheet(`<h2>🚗 KM limit — luxury car</h2><p class="small muted" style="margin:4px 0 0"><span class="plate">${esc(b.plate || '')}</span> ${esc(b.carName || '')} · ${esc(b.oldRef ? 'RA# ' + b.oldRef : b.ref || '')} · ${esc(b.clientName || '')}</p>
+    <p style="margin:12px 0 6px">How many KM per day are allowed on this rental?</p>
+    <div class="kml-pick"><button class="kml-b" data-v="250"><b>250</b><span>km per day</span></button><button class="kml-b on" data-v="300"><b>300</b><span>km per day (default)</span></button></div>
+    <p class="small muted" style="margin:8px 0 0">Extra KM is flagged when the car is picked up. You can change it later in the agreement's KM limit box.</p>
+    <p class="err" id="kml-err"></p>`);
+  o.querySelectorAll('.kml-b').forEach(btn => btn.onclick = async () => {
+    const v = +btn.dataset.v; o.querySelectorAll('.kml-b').forEach(x => x.disabled = true);
+    try { await db.doc('bookings/' + id).update({ ...(v === kmDef().day ? {} : { kmLimit: v }), kmAsked: true, updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: `KM limit ${v} km per day` }) });
+      Object.assign(b, v === kmDef().day ? { kmAsked: true } : { kmLimit: v, kmAsked: true }); closeSheet(); toast(`KM limit: ${v} km per day.`, 'ok'); render(); }
+    catch (e) { o.querySelectorAll('.kml-b').forEach(x => x.disabled = false); o.querySelector('#kml-err').textContent = friendlyError(e); } });
+}
 const kmLimitTxt = b => { const l = kmLimitOf(b); return l ? `${money0(l.val)} km per ${l.per}${l.own ? '' : ' (default)'}` : 'Unlimited'; };
 /* allowed KM for the period from delivery to `endAt` (days counted like the rent: 24 h days, 3 h grace) */
 const kmDaysFor = (b, endAt) => { const st = parseDT(b.deliveredAt || b.deliveryAt).getTime(), en = endAt ? parseDT(endAt).getTime() : Date.now(); return st ? Math.max(1, Math.ceil((en - st - 3 * 3600e3) / 864e5)) : +b.days || 1; };
@@ -5650,8 +5672,8 @@ function viewReceipts() {
   const row = r => `<tr class="${r.void ? 'rc-void' : ''}"><td class="nw">${esc(fmtDate(r.date))}</td>
       <td class="nw"><a href="#" data-act="rcpt-view" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" class="rcpt-no">🧾 ${esc(r.rcpt)}</a>${r.void ? ' <span class="chip late">Cancelled</span>' : r.editedBy ? ' <span class="muted small" title="Edited by ' + esc(r.editedBy) + '">✎</span>' : ''}</td>
       <td><b>${esc(r.client)}</b>${r.void && r.voidWhy ? `<small>${esc(r.voidWhy)}</small>` : r.note ? `<small>${esc(r.note)}</small>` : ''}</td>
-      <td class="nw"><a href="#/booking/${esc(r.bookingId)}">${esc(r.ra || r.ref)}</a>${r.stage && r.stage !== 'receipt' ? `<small>at ${esc(r.stage)}</small>` : ''}</td><td class="nw">${esc(r.plate)}</td>
-      <td class="nw">${esc(M[r.method] || r.method)}${r.ref ? `<small>${esc(r.ref)}</small>` : ''}</td><td class="nw">${esc(r.by)}</td><td class="r nw"><b>${money(r.amount)}</b></td>
+      <td class="nw">${(ra => ra ? `<a href="#/booking/${esc(r.bookingId)}" title="Rental agreement">RA# ${esc(ra)}</a>` : `<a href="#/booking/${esc(r.bookingId)}" title="Booking — no agreement yet">${esc(r.ref)}</a><small>booking</small>`)(rcRa(r))}${r.piNo ? `<small>${esc(r.piNo)}</small>` : ''}</td><td class="nw">${esc(r.plate)}</td>
+      <td class="nw">${esc(M[r.method] || r.method)}${r.ref2 ? `<small>${esc(r.ref2)}</small>` : ''}</td><td class="nw">${esc(r.by)}</td><td class="r nw"><b>${money(r.amount)}</b></td>
       <td class="r svl-act"><button class="btn sm" data-act="rcpt-view" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" title="View / print / WhatsApp">🧾</button>${!r.void && rcCanEdit(r) ? `<button class="btn sm" data-act="rc-edit" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}">✎ Edit</button>` : ''}${!r.void && isStaff() ? `<button class="btn sm" data-act="rc-void" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}">⊘ Cancel</button>` : ''}${isAdmin() ? `<button class="btn sm danger-t" data-act="rc-del" data-id="${esc(r.bookingId)}" data-r="${esc(r.rcpt)}" title="Delete">🗑</button>` : ''}</td></tr>`;
   const body = list.map(row).join('');  /* 4.93: plain list — filter by month / day / method / staff / search on top */
   const table = `<table class="svl rc-tbl"><colgroup><col style="width:8.5%"><col style="width:13%"><col style="width:17%"><col style="width:9%"><col style="width:7.5%"><col style="width:8%"><col style="width:11%"><col style="width:8%"><col style="width:18%"></colgroup>
@@ -5689,6 +5711,12 @@ const rcDocId = r => 'receipts/' + String(r).replace(/[\/#?]/g, '-');
 /* 5.12.3: every team member can edit or cancel a receipt (with a reason, kept in the log); delete stays admin + PIN */
 const rcCanEdit = r => isStaff();
 async function rcFin(bookingId) { const d = await db.doc('finance/' + bookingId).get(); return d.exists ? d.data() : {}; }
+/* 5.13.0: one reference per receipt — the RA# once the agreement is open (even for an advance taken at booking), else the booking no.
+   Receipts saved before the agreement opened get the RA# written onto them the first time they are listed. */
+function rcRa(r) { const b = getB(r.bookingId) || (S.cache && S.cache.get(r.bookingId)); const ra = (b && b.oldRef) || r.ra || '';
+  if (!b && !r.ra && r.bookingId) { S.rcLook = S.rcLook || new Set(); if (!S.rcLook.has(r.bookingId)) { S.rcLook.add(r.bookingId); db.doc('bookings/' + r.bookingId).get().then(d => { if (d.exists) { S.cache.set(d.id, { id: d.id, ...d.data() }); if (d.data().oldRef) { clearTimeout(S.rcLookT); S.rcLookT = setTimeout(render, 300); } } }).catch(() => { }); } }
+  if (ra && !r.ra && isStaff()) { r.ra = ra; S.rcFix = S.rcFix || new Set(); if (!S.rcFix.has(r.rcpt)) { S.rcFix.add(r.rcpt); db.doc(rcDocId(r.rcpt)).set({ ra }, { merge: true }).catch(() => { }); } }
+  return ra; }
 function rcAfter(r, patch) { [S.rcList, S.rcAll].forEach(l => (l || []).forEach(x => { if (x.rcpt === r && patch) Object.assign(x, patch); })); S.rcTodayD = null; S.fin && S.fin.clear && S.fin.clear(); closeSheet(); render(); }
 ACT['rc-edit'] = async ({ id, r }) => {
   const f = await rcFin(id), p = (f.payments || []).find(x => x.rcpt === r); if (!p) return toast('Receipt not found (it may be cancelled).');
@@ -8399,6 +8427,38 @@ ACT['pi-mark'] = async ({ id, s }) => {
   }
   try { await piWrite({ ...inv, status: s, [s + 'At']: new Date().toISOString() }); toast(`✓ ${inv.number} marked ${PI_ST[s][0]}`, 'ok'); ACT['pi-view']({ id }); } catch (e) { toast(friendlyError(e)); }
 };
+/* 5.13.1: agreement bill higher than the invoice → first choice: correct the rent rate (so the real rate reaches the Reporting app);
+   second choice: add a discount line; or leave the balance due */
+async function rcAdjustPrompt() {
+  const x = S.rcAdjust; if (!x) return; S.rcAdjust = null; const b = getB(x.id) || S.cache.get(x.id) || {};
+  let f = S.fin.get(x.id); try { const d = await db.doc('finance/' + x.id).get(); if (d.exists) f = d.data(); } catch (e) { } f = f || {};
+  const rent = rentAmount(b, f), canRate = rent > 0 && !(f.rateChanges || []).length && !dispOn(b) && +b.days > 0;
+  const dRent = f.vatMode === 'plus' ? x.diff / (1 + vatRate()) : x.diff, newRent = r2(rent - dRent);
+  const per = f.rateType === 'month' ? 'month' : 'day', newRate = canRate && newRent > 0 ? r2(per === 'month' ? newRent * 30 / +b.days : newRent / +b.days) : null;
+  const o = openSheet(`<h2>⚠ Adjust the agreement bill</h2><p class="small muted" style="margin:4px 0 0">${esc(b.oldRef ? 'RA# ' + b.oldRef : b.ref || '')} · ${esc(b.clientName || '')}</p>
+    <p style="margin:10px 0 0">Invoice <b>${esc(x.piNo)}</b> is fully settled by <b>${esc(x.rcpt)}</b>, but the agreement still shows <b style="color:#B42318">AED ${money(x.diff)}</b> due — the agreement bill is higher than what was invoiced.</p>
+    ${newRate != null ? `<div class="adj-opt adj-main"><b>1 · Correct the rent rate</b> <span class="chip done">recommended</span><p class="small" style="margin:4px 0 0">Rate ${money(f.rate)} → <b>${money(newRate)}</b> per ${per} (${esc(String(b.days))} days, ${MODE_LABEL[f.vatMode || 'plus'] || ''}). The agreement and the Reporting app then show the rent actually charged.</p>
+      <label class="f">New rate per ${per}<input id="ra-rate" type="number" step="0.01" inputmode="decimal" value="${newRate}"></label><button class="btn primary" id="ra-rt">Change rate to <span id="ra-rt-v">${money(newRate)}</span></button></div>` : `<p class="small muted" style="margin:8px 0 0">The rate can't be changed here (rate changes or a disputed period on this agreement) — use a discount.</p>`}
+    <div class="adj-opt"><b>${newRate != null ? '2 · ' : ''}Add a discount line</b><p class="small" style="margin:4px 0 0">Keeps the rate; adds "Discount AED ${money(x.diff)}" to the charges.</p>
+      <label class="f">Discount reason<input id="ra-why" value="Discount as per invoice ${esc(x.piNo)}"></label><button class="btn" id="ra-ok">Add discount AED ${money(x.diff)}</button></div>
+    <p class="err" id="ra-err"></p><div class="btnrow"><button class="btn" data-act="close">Leave it — client still owes it</button></div>`);
+  const logIt = t => db.doc('bookings/' + x.id).update({ updatedAt: FV.serverTimestamp(), log: FV.arrayUnion({ at: nowLocal(), by: S.me.name, text: t }) }).catch(() => { });
+  const rIn = o.querySelector('#ra-rate'); if (rIn) rIn.oninput = () => { o.querySelector('#ra-rt-v').textContent = money(+rIn.value || 0); };
+  const rt = o.querySelector('#ra-rt'); if (rt) rt.onclick = async ev => {
+    const nr = r2(+rIn.value || 0); if (!(nr > 0)) { o.querySelector('#ra-err').textContent = 'Enter the new rate.'; return; }
+    ev.target.disabled = true;
+    try { await db.doc('finance/' + x.id).set({ rate: nr, rateAdj: FV.arrayUnion({ from: +f.rate || 0, to: nr, at: nowLocal(), by: S.me.name, why: `Matched to invoice ${x.piNo}` }) }, { merge: true });
+      const ff = S.fin.get(x.id); if (ff) ff.rate = nr; logIt(`Rate changed ${money(f.rate)} → ${money(nr)} per ${per} to match invoice ${x.piNo}`);
+      const left = r2(r2(estimate(b, { ...f, rate: nr }).gross + chargesGross(f)) - paidSoFar(f));
+      closeSheet(); toast(`Rate changed to ${money(nr)} per ${per}.${Math.abs(left) > 0.5 ? ` Balance now AED ${money(left)}.` : ' Agreement balance is now 0.'}`, 'ok'); render(); }
+    catch (e) { ev.target.disabled = false; o.querySelector('#ra-err').textContent = friendlyError(e); } };
+  o.querySelector('#ra-ok').onclick = async ev => { ev.target.disabled = true;
+    const c = { type: 'discount', amount: -x.diff, mode: 'incl', label: o.querySelector('#ra-why').value.trim(), stage: 'later', by: S.me.name || '', at: nowLocal(), cid: 'ch' + Date.now().toString(36) };
+    try { await db.doc('finance/' + x.id).set({ extras: FV.arrayUnion(c) }, { merge: true }); const ff = S.fin.get(x.id); if (ff && !(ff.extras || []).some(e => e.cid === c.cid)) ff.extras = [...(ff.extras || []), c];
+      logIt(`Discount AED ${money(x.diff)} — ${c.label}`);
+      closeSheet(); toast(`Discount AED ${money(x.diff)} added — the agreement now matches the invoice.`, 'ok'); render(); }
+    catch (e) { ev.target.disabled = false; o.querySelector('#ra-err').textContent = friendlyError(e); } };
+}
 ACT['pi-pay'] = async ({ id }) => {
   /* 5.12.0: a payment on an invoice is always a receipt — saved on the agreement (RA#) and in Receipts, with its no. on the invoice */
   const inv = piById(id); if (!inv) return; const b = await piBookingOf(inv);
