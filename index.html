@@ -1938,7 +1938,7 @@ thead .lsel{border-color:#c9d3e1;background:transparent}thead .lsel.on{backgroun
 /* Your Firebase keys and logo live in config.js, so this file can be replaced freely. */
 const FIREBASE_CONFIG = window.FIREBASE_CONFIG || { apiKey: 'PASTE_API_KEY' }; // set in config.js
 const LOGO_URL = window.LOGO_URL || '';                                          // set in config.js
-const APP_VERSION = '5.13.3';
+const APP_VERSION = '5.14.2';
 const APP_CREDIT = `© ${new Date().getFullYear()} Thomson Rent A Car LLC · Designed &amp; developed in-house`;
 const APP_DEV = 'Sajid';
 /* branding comes from config.js, so the same app works for any company */
@@ -4168,7 +4168,7 @@ ACT['rcpt-view'] = async ({ id, r }) => {
     <div class="rv-h">Payment summary</div>
     <div class="rv-sum"><div><span>Agreement total</span><b>AED ${money(tot)}</b></div><div><span>Paid so far</span><b>AED ${money(paid)}</b></div><div><span>Balance due</span><b style="color:${bal > 0 ? '#C8102E' : '#1F7A4D'}">AED ${money(bal)}</b></div></div>
     <div class="p-sign"><div>Received by: <b>${esc(p.by || '')}</b><br><br>Client signature</div><div>For ${esc(S.settings.companyName || COMPANY)}<br><br>Authorised signature</div></div>
-    <p style="text-align:center;font-size:10.5px;color:#7a6a45;margin:18px 0 0;letter-spacing:.04em">This is a computer-generated receipt. Thank you for your business.</p></div>${printFoot()}`, false, `${p.rcpt}-${(b.clientName || '').replace(/[^\w]+/g, '-').slice(0, 30)}`,
+    <p style="text-align:center;font-size:10.5px;color:#7a6a45;margin:18px 0 0;letter-spacing:.04em">This is a computer-generated receipt. Thank you for your business.</p>${isAdmin() ? rcMadeBy(p) : ''}</div>${printFoot()}`, false, `${p.rcpt}-${(b.clientName || '').replace(/[^\w]+/g, '-').slice(0, 30)}`,
     false, null, { wa: `Payment receipt ${p.rcpt}: AED ${money(p.amount)} received from ${b.clientName || ''}${b.oldRef ? ` for agreement ${b.oldRef}` : ''}. Thank you — ${S.settings.companyName || COMPANY}` });
 };
 /* 4.89: amount in words — "UAE Dirhams Two Thousand Nine Hundred Twenty-Five and 50/100 Only" */
@@ -8217,7 +8217,10 @@ function piCcSync(inv) {
   return ch ? { ...inv, lines: nl } : inv;
 }
 /* fully paid: marked Paid, or the payments cover the total */
-const piIsPaid = (inv, k) => { k = k || piCalc(inv); return inv.status !== 'cancelled' && (inv.status === 'paid' || (k.total > 0 && k.balance <= 0.005)); };
+/* 5.14.1: an invoice is PAID only when the payments cover the total. Part-paid stays pending even if its status says paid.
+   Exception: an old invoice the admin marked paid with NO payment lines at all still counts as paid. */
+const piIsPaid = (inv, k) => { k = k || piCalc(inv); if (inv.status === 'cancelled') return false; if (k.total > 0 && k.balance <= 0.005) return true;
+  return inv.status === 'paid' && !(k.payments || []).some(p => pnum(p.amount) > 0); };
 function piRemark(inv, k) {
   k = k || piCalc(inv);
   if (inv.status === 'cancelled') return '<span class="pi-rm off">Cancelled</span>';
@@ -8364,7 +8367,7 @@ function viewInvoices() {
   if (F.rep === 'paid') rows = rows.filter(r => piIsPaid(r.i, r.k));
   else if (F.rep === 'unpaid') rows = rows.filter(r => r.i.status !== 'cancelled' && !piIsPaid(r.i, r.k));
   else if (F.rep === 'total') rows = rows.filter(r => r.i.status !== 'cancelled');
-  else if (F.st !== 'all') rows = rows.filter(r => piSt(r.i) === F.st);
+  else if (F.st !== 'all') rows = rows.filter(r => (r.i.status === 'cancelled' ? 'cancelled' : piIsPaid(r.i, r.k) ? 'paid' : piSt(r.i) === 'paid' ? 'issued' : piSt(r.i)) === F.st);
   if (q) rows = rows.filter(({ i }) => [i.number, i.customerName, i.hirerName, i.raNumber, i.plate, i.vehicleName].join(' ').toLowerCase().includes(q));
   rows.sort((a, b) => String(b.i.date).localeCompare(String(a.i.date)) || pnum(b.i.seq) - pnum(a.i.seq));
   S.piNav = rows.map(r => r.i.id);
@@ -8434,7 +8437,7 @@ ACT['pi-view'] = async ({ id }) => {
     o.querySelector('#pv-acts').innerHTML = [
       can && live ? `<button class="btn sm" data-act="pi-edit" data-id="${inv.id}" title="${esc(piCanChange(inv) ? 'Edit' : piLockMsg(inv))}">${piCanChange(inv) ? '✎ Edit' : '🔒 Edit'}</button>` : '',
       can && piSt(inv) === 'issued' ? `<button class="btn sm" data-act="pi-mark" data-id="${inv.id}" data-s="sent">📤 Mark Sent</button>` : '',
-      can && live && !piIsPaid(inv, k) ? `<button class="btn sm" data-act="pi-pay" data-id="${inv.id}">💵 Add Payment</button><button class="btn sm" data-act="pi-mark" data-id="${inv.id}" data-s="paid">✔ Mark Paid</button>` : '',
+      can && live && !piIsPaid(inv, k) ? `<button class="btn sm" data-act="pi-pay" data-id="${inv.id}">💵 Add Payment</button><button class="btn sm" data-act="pi-mark" data-id="${inv.id}" data-s="paid" ${isAdmin() ? '' : 'hidden'}>✔ Mark Paid</button>` : '',
       `<button class="btn sm primary" id="pv-print">🖨 Print</button><button class="btn sm" id="pv-pdf">⬇ Save PDF</button><button class="btn sm wa" id="pv-wa">🟢 WhatsApp</button>`,
       can && live ? `<button class="btn sm" style="color:#B42318" data-act="pi-cancel" data-id="${inv.id}">Cancel</button>` : (isAdmin() && !live ? `<button class="btn sm" data-act="pi-restore" data-id="${inv.id}">Restore</button>` : ''),
       isAdmin() ? `<button class="btn sm" style="color:#B42318" data-act="pi-del" data-id="${inv.id}" title="Delete (Admin only)">🗑</button>` : '',
@@ -8450,11 +8453,14 @@ ACT['pi-view'] = async ({ id }) => {
   show();
 };
 /* staff may change an invoice for 3 days after it is issued; once paid only the admin (the admin: any time) */
-const piLockDate = inv => { const d = new Date(String(inv.createdAt || inv.date).slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() + 3); return d.toISOString().slice(0, 10); };
-const piCanChange = inv => isAdmin() || (!piIsPaid(inv) && todayIso() <= piLockDate(inv));
-const piLockMsg = inv => piIsPaid(inv) ? `🔒 ${inv.number} is paid — it can't be changed. Contact the system administrator.` : `🔒 Invoices can be changed for 3 days after they are issued (this one until ${fmtDate(piLockDate(inv))}). Contact the system administrator.`;
+/* 5.14.0: users can edit a proforma for 2 days (48 hours) after it was made; the admin can edit any time */
+const piLockAt = inv => { const t = Date.parse(inv.createdAt || '') || Date.parse(String(inv.date || todayIso()) + 'T12:00:00'); return t + 48 * 3600e3; };
+const piLockDate = inv => new Date(piLockAt(inv)).toISOString().slice(0, 10);
+const piCanChange = inv => isAdmin() || (!piIsPaid(inv) && Date.now() <= piLockAt(inv));
+const piLockMsg = inv => piIsPaid(inv) ? `🔒 ${inv.number} is paid — it can't be changed. Contact the system administrator.` : `🔒 Invoices can be changed for 2 days after they are made (this one until ${fmtDT(new Date(piLockAt(inv) + 4 * 3600e3).toISOString().slice(0, 16))}). Contact the system administrator.`;
 ACT['pi-mark'] = async ({ id, s }) => {
   const inv = piById(id); if (!inv) return;
+  if (s === 'paid' && !isAdmin()) return toast('Only the admin can mark an invoice paid. Make a receipt instead (🧾 Receipt).');
   if (s === 'paid') {  /* 4.60: ask the payment date — it goes on the PAID stamp */
     const k = piCalc(inv), lastPay = (k.payments.slice(-1)[0] || {}).date;
     const o = openSheet(`<h2>✔ Mark ${esc(inv.number)} paid</h2><p class="muted small">${esc(inv.customerName || '')} · total AED ${pi2(k.total)}${k.balance > 0.005 ? ` · balance AED ${pi2(k.balance)}` : ''}</p>
@@ -8473,6 +8479,12 @@ ACT['pi-mark'] = async ({ id, s }) => {
 };
 /* 5.13.1: agreement bill higher than the invoice → first choice: correct the rent rate (so the real rate reaches the Reporting app);
    second choice: add a discount line; or leave the balance due */
+/* 5.14.2: who made the receipt, and when (real time, taken from the receipt's id) — tiny line, shown to the admin only */
+function rcMadeBy(p) {
+  const t = /^rc[0-9a-z]+$/.test(p.id || '') ? parseInt(p.id.slice(2), 36) : NaN, made = !isNaN(t) && t > 1.6e12 ? new Date(t + 4 * 3600e3).toISOString().slice(0, 16) : (p.at || '');
+  const ed = (p.edits || []).slice(-1)[0] || (p.editedBy ? { by: p.editedBy, at: p.editedAt } : null);
+  return `<p style="text-align:right;font-size:7.5px;color:#9AA1AA;margin:10px 0 0;letter-spacing:.02em">Made by ${esc(p.by || '—')} · ${esc(made ? fmtDT(made) : '—')}${ed && ed.by ? ` · last edit ${esc(ed.by)}${ed.at ? ' ' + esc(fmtDT(String(ed.at).slice(0, 16))) : ''}` : ''}</p>`;
+}
 async function rcAdjustPrompt() {
   const x = S.rcAdjust; if (!x) return; S.rcAdjust = null; const b = getB(x.id) || S.cache.get(x.id) || {};
   let f = S.fin.get(x.id); try { const d = await db.doc('finance/' + x.id).get(); if (d.exists) f = d.data(); } catch (e) { } f = f || {};
@@ -8509,11 +8521,11 @@ ACT['pi-pay'] = async ({ id }) => {
   if (b) { S.rcPi = inv.id; S.cache.set(b.id, b); return ACT.addpay({ id: b.id }); }
   const k = piCalc(inv);
   const o = openSheet(`<h2>💵 Add payment</h2><p class="muted small">${esc(inv.number)} · ${esc(inv.customerName || '')} · balance due <b>AED ${pi2(k.balance)}</b></p>
-    <p class="warn small" style="margin:8px 0 0">This invoice is not linked to an agreement (RA#), so no receipt can be made. Edit the invoice and add the RA# to issue a receipt — or save the payment on the invoice only.</p>
+    <p class="warn small" style="margin:8px 0 0">This invoice is not linked to an agreement (RA#), so no receipt can be made. Edit the invoice and add the RA# to issue a receipt — then make the receipt.</p>
     <div class="grid2"><label class="f">Date<input id="pp-d" type="date" value="${todayIso()}"></label><label class="f">Amount (AED)<input id="pp-a" type="number" inputmode="decimal" step="0.01" value="${k.balance > 0 ? Math.round(k.balance * 100) / 100 : ''}"></label></div>
     <div class="grid2"><label class="f">Method<select id="pp-m"><option value="">—</option>${PI_METHODS.map(m => `<option>${m}</option>`).join('')}</select></label><label class="f">Reference / note<input id="pp-r" placeholder="optional"></label></div>
-    <p class="err" id="pp-err"></p><div class="btnrow"><button class="btn" data-act="pi-view" data-id="${esc(id)}">Back</button><button class="btn" data-act="pi-edit" data-id="${esc(id)}">✎ Add RA#</button><button class="btn primary" id="pp-ok">Save on invoice only</button></div>`);
-  o.querySelector('#pp-ok').onclick = async ev => {
+    <p class="err" id="pp-err"></p><div class="btnrow"><button class="btn" data-act="pi-view" data-id="${esc(id)}">Back</button><button class="btn primary" data-act="pi-edit" data-id="${esc(id)}">✎ Add RA#</button></div>`);
+  if (o.querySelector('#pp-ok')) o.querySelector('#pp-ok').onclick = async ev => {
     const a = pnum(o.querySelector('#pp-a').value); if (!a) { o.querySelector('#pp-err').textContent = 'Enter the amount.'; return; }
     ev.target.disabled = true;
     const n = { ...inv, payments: [...(inv.payments || []), { id: piUid('pp'), date: o.querySelector('#pp-d').value || todayIso(), amount: a, method: o.querySelector('#pp-m').value, ref: o.querySelector('#pp-r').value.trim() }] };
@@ -8573,7 +8585,7 @@ async function piFromBooking(e, b) {
   return piSetPeriod({ ...e, bookingId: b.id, raNumber: String(b.oldRef || ''), hirerName: name, customerName: e.billToOther ? e.customerName : name, customerPhone: e.billToOther ? e.customerPhone : (b.clientPhone || e.customerPhone), vehicleName: vName, plate: b.plate || '',
     rentMode: f.rateType === 'month' ? 'monthly' : 'daily', vatMode: f.vatMode === 'incl' ? 'incl' : 'excl', rentalTypeCustom: false, lines: [rentLine, ...(e.lines || []).filter(l => !l.rent)],
     /* 4.66: what the client already paid on this agreement comes across — receipt no., date, amount, method */
-    payments: (e.payments && e.payments.length) ? e.payments : [...(+f.advance ? [{ id: piUid('pp'), date: String(b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().toISOString() : b.deliveryAt || '').slice(0, 10), amount: +f.advance, method: f.advanceMethod === 'card' ? 'Card' : f.advanceMethod === 'bank' ? 'Bank transfer' : 'Cash', ref: 'Advance at booking' }] : []),
+    payments: (e.payments && e.payments.length) ? e.payments : [], raPaid: paidSoFar(f) || 0, raRcpts: (f.payments || []).map(p => p.rcpt).filter(Boolean).join(', '), _oldCopy: [...(+f.advance ? [{ id: piUid('pp'), date: String(b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().toISOString() : b.deliveryAt || '').slice(0, 10), amount: +f.advance, method: f.advanceMethod === 'card' ? 'Card' : f.advanceMethod === 'bank' ? 'Bank transfer' : 'Cash', ref: 'Advance at booking' }] : []),
       ...(f.payments || []).map(p => ({ id: piUid('pp'), date: String(p.at || '').slice(0, 10), amount: +p.amount || 0, method: { cash: 'Cash', card: 'Card', bank: 'Bank transfer', cheque: 'Cheque' }[p.method] || p.method || '', ref: p.rcpt || (p.stage ? 'Paid at ' + p.stage : '') }))] }, { periodFrom: from, periodTo: to });
 }
 async function piForm(e0, bid) {
@@ -8614,8 +8626,8 @@ async function piForm(e0, bid) {
       <div class="pf-lines" id="pf-lines"></div>
       <div class="pf-addrow"><div class="pi-add"><button type="button" class="btn sm pf-addbtn" id="pf-add">+ Add item ▾</button><div class="pi-add-menu hidden" id="pf-menu">${PI_ITEMS.map(it => `<button type="button" data-it="${esc(it[0])}"><span>${esc(it[0])}</span><small>VAT ${it[1]}%</small></button>`).join('')}</div></div>
         <div class="pf-tot" id="pf-tot"></div></div>
-      <div class="pf-sec">Payments received <span class="pf-hint">— each payment with its date (e.g. 2,000 on 10 Nov, 3,000 on 15 Nov)</span></div>
-      <div id="pf-pays"></div><button type="button" class="btn sm" id="pf-addpay">+ Add payment</button>
+      <div class="pf-sec">Payments received <span class="pf-hint">— recorded only by making a receipt (🧾 Receipt on the invoice); they cannot be typed here</span></div>
+      <div id="pf-pays"></div>
       <div class="pf-sec">Notes &amp; Terms <span class="pf-hint">— one per line; printed at the bottom</span></div>
       <textarea id="pf-notes" rows="4">${esc(e.notes ?? '')}</textarea>
     </div>
@@ -8660,7 +8672,7 @@ async function piForm(e0, bid) {
     totals();
   };
   const pays = () => {
-    g('#pf-pays').innerHTML = (pnum(e.advance) > 0 ? `<p class="small muted">Earlier advance entered: ${pi2(e.advance)}</p>` : '') + (e.payments || []).map(pm => `<div class="pf-pay" data-p="${pm.id}"><input type="date" data-k="date" value="${esc(pm.date || '')}"><input type="number" inputmode="decimal" data-k="amount" placeholder="Amount" value="${esc(pm.amount)}"><select data-k="method"><option value="">Method</option>${PI_METHODS.map(m => `<option ${pm.method === m ? 'selected' : ''}>${m}</option>`).join('')}</select><input data-k="ref" placeholder="Reference / note (optional)" value="${esc(pm.ref || '')}"><button type="button" class="pl-x">✕</button></div>`).join('');
+    g('#pf-pays').innerHTML = (e.payments || []).length ? `<table class="pi-pay" style="width:100%"><tbody>${e.payments.map(pm => `<tr><td>${piDmy(pm.date)}</td><td><b>${esc(pm.rcpt || '—')}</b></td><td>${esc([pm.method, pm.ref].filter(Boolean).join(' · '))}</td><td class="n">${pi2(pm.amount)}</td></tr>`).join('')}</tbody></table>` : (e.raPaid ? `<p class="small" style="color:#8A6A26;margin:4px 0">ℹ RA# ${esc(e.raNumber)} already has AED ${pi2(e.raPaid)} received (${esc(e.raRcpts || '')}). It is not put on this invoice by itself — make the receipt against this invoice if it is for this bill.</p>` : '<p class="small muted" style="margin:4px 0">No payment yet.</p>');
   };
   const all = () => { fields(); lines(); pays(); };
   const need = () => {
@@ -8723,7 +8735,7 @@ async function piForm(e0, bid) {
     lines(); const last = o.querySelector('.pl-row:last-child [data-k=rate]'); last && last.focus();
   });
   /* payments */
-  g('#pf-addpay').onclick = () => { e.payments = [...(e.payments || []), { id: piUid('pp'), date: todayIso(), amount: '', method: '', ref: '' }]; pays(); totals(); };
+  /* 5.14.0: payments are shown read-only in the form */
   const payOf = el => { const r = el.closest('[data-p]'); return r && (e.payments || []).find(p => p.id === r.dataset.p); };
   g('#pf-pays').addEventListener('input', ev => { const p = payOf(ev.target), k = ev.target.dataset.k; if (p && k) { p[k] = ev.target.value; totals(); } });
   g('#pf-pays').addEventListener('change', ev => { const p = payOf(ev.target), k = ev.target.dataset.k; if (p && k) { p[k] = ev.target.value; totals(); } });
@@ -8745,7 +8757,7 @@ async function piForm(e0, bid) {
         try { const s = await db.collection('proformas').where('number', '==', nx.number).get(); if (s.docs.some(d => !d.data().deleted)) { nx.seq += 1; nx.number = `PI-${nx.seq}/${nx.year}`; } } catch (x) { }
         rec = { ...e, ...nx, createdBy: S.me.name || '', createdAt: now }; delete rec.isNew;
       } else rec = { ...e, editedBy: S.me.name || '', editedAt: now };
-      if (piCalc(rec).balance <= 0.005 && piCalc(rec).total > 0 && rec.status !== 'paid' && rec.status !== 'cancelled') { rec.status = 'paid'; rec.paidAt = now; rec.paidOn = (rec.payments.slice(-1)[0] || {}).date || todayIso(); }
+      delete rec._oldCopy; delete rec.raPaid; delete rec.raRcpts; /* 5.14.0: saving an invoice never marks it paid — only receipts (or the admin) do */
       await piWrite(rec);
       toast(e.isNew ? `✓ Proforma ${rec.number} saved` : '✓ Proforma updated', 'ok');
       S.piNav = [rec.id, ...(S.piNav || []).filter(x => x !== rec.id)];
